@@ -1,0 +1,133 @@
+name: Aggiorna banca dati
+
+# Ogni giorno alle 6:30 (ora italiana, circa): notizie e Gazzetta Ufficiale (RSS).
+# Ogni lunedì alle 5:00: prassi AdE, INPS, MEF, vettori ed esportazione dei testi su Google Drive;
+# il primo lunedì del mese anche norme, collezioni Normattiva, delibere, SARI, ATECO, vigenza e schede.
+# Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
+on:
+  schedule:
+    - cron: "30 5 * * *"
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "Cosa aggiornare"
+        type: choice
+        options: [settimanale, settimanale e mensile, solo notizie]
+        default: settimanale
+
+concurrency:
+  group: banca-dati
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # solo per il commit vuoto che tiene attiva la pianificazione
+
+env:
+  BANCA_DATI_FISCALE: ${{ github.workspace }}/dati
+  FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.modelli
+  PYTHONIOENCODING: utf-8
+  MOTORE: "gdrive:Banca dati fiscale - motore"
+  TESTI: "gdrive:Banca dati fiscale"
+  PRECEDENTE: "gdrive:Banca dati fiscale - motore (precedente)"
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Librerie
+        run: pip install -r requirements.txt
+
+      - name: Modello per la ricerca per significato (cache)
+        uses: actions/cache@v4
+        with:
+          path: .modelli
+          key: modelli-potion-multilingual-128M
+
+      - name: rclone e accesso a Google Drive
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+          if [ -z "$RCLONE_CONF" ]; then echo "::error::Manca il secret RCLONE_CONF"; exit 1; fi
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          chmod 600 ~/.config/rclone/rclone.conf
+
+      - name: Tipo di aggiornamento
+        id: tipo
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            case "${{ inputs.tipo }}" in
+              "solo notizie") echo "args=--solo-notizie" >> $GITHUB_OUTPUT ;;
+              "settimanale e mensile") echo "args=--mensile si" >> $GITHUB_OUTPUT ;;
+              *) echo "args=--mensile no" >> $GITHUB_OUTPUT ;;
+            esac
+          elif [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then
+            echo "args=--solo-notizie" >> $GITHUB_OUTPUT
+          else
+            echo "args=--mensile auto" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Scarica il database da Drive
+        run: |
+          mkdir -p motore dati
+          rclone copy "$MOTORE" motore --include "indice.sqlite.gz" --include "vettori.tar.gz" --include "drive_manifest.json"
+          test -s motore/indice.sqlite.gz || { echo "::error::indice.sqlite.gz non trovato su Drive"; exit 1; }
+          gunzip -c motore/indice.sqlite.gz > dati/indice.sqlite
+          [ -f motore/vettori.tar.gz ] && tar -xzf motore/vettori.tar.gz -C dati || true
+          python -c "import sqlite3; db=sqlite3.connect('dati/indice.sqlite'); print('documenti:', db.execute('select count(*) from documenti').fetchone()[0]); assert db.execute('pragma quick_check').fetchone()[0]=='ok'"
+
+      - name: Aggiornamento
+        run: python aggiorna_cloud.py ${{ steps.tipo.outputs.args }}
+
+      - name: Testi su Google Drive (solo i file cambiati)
+        if: steps.tipo.outputs.args != '--solo-notizie'
+        run: |
+          N=$(find "dati/drive/Banca dati fiscale" -type f | wc -l)
+          echo "File esportati: $N"
+          # protezione: se l'esportazione è incompleta non sincronizzare (eviterebbe cancellazioni in massa)
+          if [ "$N" -lt 25000 ]; then echo "::error::Esportazione incompleta ($N file): Drive non aggiornato"; exit 1; fi
+          rclone sync "dati/drive/Banca dati fiscale" "$TESTI" --checksum --fast-list --transfers 8 \
+            --max-delete 3000 --stats 60s --stats-one-line
+
+      - name: Salva il database su Drive (la versione precedente va nella cartella "precedente")
+        if: success()
+        run: |
+          python -c "import sqlite3; db=sqlite3.connect('dati/indice.sqlite'); db.execute('pragma wal_checkpoint(TRUNCATE)'); db.close()"
+          rm -rf salva && mkdir salva
+          gzip -c dati/indice.sqlite > salva/indice.sqlite.gz
+          [ -d dati/vettori ] && tar -czf salva/vettori.tar.gz -C dati vettori || true
+          [ -f dati/drive/drive_manifest.json ] && cp dati/drive/drive_manifest.json salva/ || true
+          cp dati/riepilogo.md salva/ultimo_riepilogo.md
+          rclone copy salva "$MOTORE" --backup-dir "$PRECEDENTE" --stats-one-line
+
+      - name: Mantieni attiva la pianificazione (GitHub la sospende dopo 60 giorni senza commit)
+        if: success() && steps.tipo.outputs.args != '--solo-notizie'
+        run: |
+          ULTIMO=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - ULTIMO )) -gt $((45*86400)) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Promemoria di attività per la pianificazione"
+            git push
+          fi
+
+      - name: Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-${{ github.run_id }}
+          path: |
+            dati/log/
+            dati/riepilogo.md
+          retention-days: 30
+          if-no-files-found: ignore

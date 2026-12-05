@@ -1,0 +1,122 @@
+"""Aggiornamento della banca dati fiscale in cloud (GitHub Actions).
+
+Esegue gli stessi download dell'attività settimanale del PC, poi aggiorna i vettori ed esporta
+i file di testo per Google Drive. Scrive un riepilogo in Markdown (riepilogo.md e, se disponibile,
+nel riepilogo del job di GitHub Actions).
+
+Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie]
+La cartella dati è in BANCA_DATI_FISCALE (deve contenere indice.sqlite scaricato da Drive).
+Un comando che fallisce non ferma gli altri: l'errore finisce nel riepilogo.
+"""
+import argparse
+import os
+import sqlite3
+import subprocess
+import sys
+import time
+from datetime import date
+from pathlib import Path
+
+QUI = Path(__file__).resolve().parent
+S = QUI / "scripts"
+BASE = Path(os.environ.get("BANCA_DATI_FISCALE", "dati"))
+LOG = BASE / "log"
+
+
+def esegui(nome, argomenti, esiti, timeout=3 * 3600):
+    LOG.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    print(f"\n::group::{nome}", flush=True)
+    with open(LOG / f"{nome.split()[0]}.log", "a", encoding="utf-8") as f:
+        f.write(f"\n===== {date.today()} {' '.join(argomenti)}\n")
+        try:
+            p = subprocess.Popen([sys.executable, *argomenti], cwd=S, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+            righe = []
+            for riga in p.stdout:
+                print(riga, end="")
+                f.write(riga)
+                righe.append(riga.rstrip())
+            p.wait(timeout=timeout)
+            codice = p.returncode
+        except Exception as e:  # timeout o errore di avvio
+            codice, righe = -1, [f"! {type(e).__name__}: {e}"]
+    print("::endgroup::", flush=True)
+    errori = [r for r in righe if r.lstrip().startswith("!")]
+    esiti.append((nome, codice, round((time.time() - t0) / 60, 1), errori[-5:], righe[-1] if righe else ""))
+    return codice
+
+
+def conta(db):
+    return dict(db.execute("SELECT tipo, COUNT(*) FROM documenti GROUP BY tipo").fetchall())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mensile", choices=["auto", "si", "no"], default="auto")
+    ap.add_argument("--solo-notizie", action="store_true", help="solo notizie e Gazzetta Ufficiale (RSS)")
+    a = ap.parse_args()
+    oggi = date.today()
+    anno = oggi.year
+    mensile = a.mensile == "si" or (a.mensile == "auto" and oggi.day <= 7 and oggi.weekday() == 0)
+
+    db = sqlite3.connect(BASE / "indice.sqlite")
+    prima, max_id = conta(db), db.execute("SELECT COALESCE(MAX(id),0) FROM documenti").fetchone()[0]
+    db.close()
+
+    esiti = []
+    if a.solo_notizie:
+        esegui("news", ["bdf.py", "news"], esiti)
+    else:
+        esegui("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
+        esegui("inps", ["bdf.py", "inps", "--anni", str(anno)], esiti)
+        esegui("mef", ["bdf.py", "mef", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
+        if mensile:
+            esegui("leggi-base", ["bdf.py", "leggi-base", "--aggiorna"], esiti)
+            esegui("collezione consigliate", ["bdf.py", "collezione", "--consigliate", "--aggiorna"], esiti)
+            esegui("collezione fiscali", ["bdf.py", "collezione", "--fiscali", "--aggiorna"], esiti)
+            esegui("delibere", ["bdf.py", "delibere", "--anni", f"{anno}-{anno + 1}"], esiti)
+            esegui("sari", ["bdf.py", "sari", "--camera", "na", "--aggiorna"], esiti)
+            esegui("ateco", ["bdf.py", "ateco"], esiti)
+            esegui("vigenza", ["bdf.py", "vigenza"], esiti)
+            esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
+        esegui("vettori", ["bdf.py", "vettori"], esiti)
+        esegui("esporta drive", ["esporta_drive.py"], esiti)
+
+    db = sqlite3.connect(BASE / "indice.sqlite")
+    db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    dopo = conta(db)
+    nuovi = db.execute("SELECT tipo, titolo, oggetto FROM documenti WHERE id > ? AND tipo != 'news' "
+                       "ORDER BY tipo, data DESC", (max_id,)).fetchall()
+    n_news = db.execute("SELECT COUNT(*) FROM documenti WHERE id > ? AND tipo = 'news'", (max_id,)).fetchone()[0]
+    db.close()
+
+    r = [f"# Aggiornamento banca dati del {oggi.strftime('%d/%m/%Y')}",
+         "Solo notizie e Gazzetta Ufficiale" if a.solo_notizie else
+         ("Settimanale + mensile" if mensile else "Settimanale"), "",
+         "| Passo | Esito | Minuti | Ultima riga |", "|---|---|---|---|"]
+    for nome, codice, minuti, errori, ultima in esiti:
+        r.append(f"| {nome} | {'ok' if codice == 0 else f'ERRORE ({codice})'} | {minuti} | {ultima[:120].replace('|', '/')} |")
+    errori = [(n, e) for n, _, _, ee, _ in esiti for e in ee]
+    if errori:
+        r += ["", "## Avvisi e errori"] + [f"- {n}: {e.strip()[:200]}" for n, e in errori]
+    r += ["", f"## Nuovi atti: {len(nuovi)}" + (f" (più {n_news} notizie)" if n_news else "")]
+    for tipo, titolo, oggetto in nuovi[:300]:
+        r.append(f"- [{tipo}] {titolo}" + (f" - {(oggetto or '')[:150]}" if oggetto and oggetto != titolo else ""))
+    variati = {t: dopo.get(t, 0) - prima.get(t, 0) for t in set(prima) | set(dopo) if dopo.get(t, 0) != prima.get(t, 0)}
+    if variati:
+        r += ["", "## Variazioni per tipo"] + [f"- {t}: {v:+d}" for t, v in sorted(variati.items())]
+    r.append(f"\nTotale atti: {sum(dopo.values())}")
+    testo = "\n".join(r) + "\n"
+    (BASE / "riepilogo.md").write_text(testo, encoding="utf-8")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(testo)
+    print(testo)
+    # l'esportazione per Drive è indispensabile: se fallisce, il workflow non sincronizza Drive
+    if not a.solo_notizie and any(n == "esporta drive" and c != 0 for n, c, *_ in esiti):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
