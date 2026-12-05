@@ -36,7 +36,7 @@ import esporta_pagina as ep  # noqa: E402
 
 RADICE = "Banca dati fiscale"
 LIMITE = 60_000          # caratteri massimi per file (oltre si divide in parti)
-MAX_VOCI_INDICE = 400    # atti elencati per scheda di argomento
+MAX_VOCI_INDICE = 200    # atti elencati per scheda di argomento
 
 MATERIE_NOME = {m[0]: m[1] for m in ep.MATERIE}
 MATERIE_PADRE = {m[0]: (m[3] if len(m) > 3 else None) for m in ep.MATERIE}
@@ -229,6 +229,39 @@ def intestazione(did, d, data, materie, idx, vig, note, parte, parti, etichetta)
     return "\n".join(r)
 
 
+def spezza(t: str, limite: int = LIMITE - 2000) -> list[str]:
+    """Divide un testo troppo lungo in pezzi <= limite, preferibilmente a fine riga."""
+    out = []
+    while len(t) > limite:
+        taglio = t.rfind("\n", limite // 2, limite)
+        if taglio < 0:
+            taglio = t.rfind(" ", limite // 2, limite)
+        if taglio < 0:
+            taglio = limite
+        out.append(t[:taglio])
+        t = t[taglio:].lstrip("\n")
+    out.append(t)
+    return out
+
+
+def scrivi_a_pezzi(sc, rel: str, testa: str, righe: list[str], limite: int = 120_000):
+    """Scrive un indice; se supera il limite lo divide in file 'parte N' con la stessa intestazione."""
+    blocchi, cur, dim = [], [], 0
+    for r in righe:
+        if cur and dim + len(r) > limite:
+            blocchi.append(cur)
+            cur, dim = [], 0
+        cur.append(r)
+        dim += len(r) + 1
+    blocchi.append(cur)
+    if len(blocchi) == 1:
+        sc.scrivi(rel, testa + "\n".join(blocchi[0]) + "\n")
+        return
+    for k, b in enumerate(blocchi, 1):
+        sc.scrivi(re.sub(r"\.txt$", f" - parte {k} di {len(blocchi)}.txt", rel),
+                  testa.replace("\n", f" - parte {k} di {len(blocchi)}\n", 1) + "\n".join(b) + "\n")
+
+
 def dividi(frammenti, norma: bool):
     """Raggruppa i frammenti [(pos, testo)] in parti <= LIMITE, senza spezzare un articolo/pagina."""
     blocchi = []  # (pos_base, testo)
@@ -241,10 +274,24 @@ def dividi(frammenti, norma: bool):
             blocchi[-1][1].append(t)
         else:
             blocchi.append((b, [t]))
-    parti, cur, dim = [], [], 0
+    # unità indivisibili: un articolo/pagina intero; se da solo supera il limite (es. leggi di bilancio
+    # con un articolo di centinaia di commi) si divide per frammenti, che iniziano con il numero di comma
+    unita = []  # (pos_base, testo, primo dell'articolo?, comma iniziale)
     for b, ts in blocchi:
-        corpo = "\n".join(ts)
-        if norma and b:
+        if sum(len(t) for t in ts) > LIMITE:
+            k = 0
+            for t in ts:
+                for pezzo_t in spezza(t):
+                    m = re.match(r"\s*(\d+(?:-\w+)?)\.\s", pezzo_t)
+                    unita.append((b, pezzo_t, k == 0, m.group(1) if m else ""))
+                    k += 1
+        else:
+            unita.append((b, "\n".join(ts), True, ""))
+    parti, cur, dim = [], [], 0
+    for b, corpo, primo, comma in unita:
+        if not primo:
+            pezzo = corpo + "\n"
+        elif norma and b:
             pezzo = f"\n-----\n{corpo}\n" if corpo.startswith(b) else f"\n----- {b} -----\n{corpo}\n"
         elif b and len(blocchi) > 1:
             pezzo = f"\n[{b}]\n{corpo}\n"
@@ -253,7 +300,9 @@ def dividi(frammenti, norma: bool):
         if cur and dim + len(pezzo) > LIMITE:
             parti.append(cur)
             cur, dim = [], 0
-        cur.append((b, pezzo))
+        if not primo and not cur and norma:   # parte che riprende un articolo spezzato
+            pezzo = f"\n----- {b} (segue) -----\n" + pezzo
+        cur.append((b, pezzo, comma))
         dim += len(pezzo)
     if cur:
         parti.append(cur)
@@ -261,13 +310,18 @@ def dividi(frammenti, norma: bool):
     for p in parti:
         et = ""
         if norma:
-            arts = [num_articolo(b) for b, _ in p if num_articolo(b)]
-            if arts:
+            arts = list(dict.fromkeys(num_articolo(b) for b, _, _ in p if num_articolo(b)))
+            commi = [c for _, _, c in p if c]
+            if len(arts) == 1 and commi:
+                et = f"Art. {arts[0]}, commi {commi[0]}-{commi[-1]}" if commi[-1] != commi[0] else f"Art. {arts[0]}, comma {commi[0]}"
+            elif arts:
                 et = f"Art. {arts[0]}" + (f" - Art. {arts[-1]}" if arts[-1] != arts[0] else "")
         else:
-            if p[0][0] and len(p) > 1:
+            if p[0][0] and p[-1][0] != p[0][0]:
                 et = f"{p[0][0]} - {p[-1][0]}"
-        out.append((et, "".join(x for _, x in p)))
+            elif p[0][0] and len(p) > 1:
+                et = p[0][0]
+        out.append((et, "".join(x for _, x, _ in p)))
     return out or [("", "")]
 
 
@@ -503,8 +557,9 @@ def scrivi_indici(sc, db, base, elenco, a):
     gruppi = defaultdict(list)
     for e in elenco:
         tipo = e[1]
+        anno = (e[2] or "")[:4]
         if tipo == "norma":
-            g = "Norme"
+            g = f"Norme {anno[:3]}0-{anno[:3]}9" if anno else "Norme senza data"
         elif tipo.startswith("gu-") or tipo == "min-decreto":
             g = "Gazzetta Ufficiale e decreti"
         elif tipo.startswith("inps"):
@@ -512,31 +567,37 @@ def scrivi_indici(sc, db, base, elenco, a):
         elif tipo.startswith("mef"):
             g = "MEF Dipartimento Finanze"
         elif tipo == "delibere-comunali":
-            g = "Comuni (delibere tributi locali)"
+            g = f"Comuni - {e[3]['cartella'][1]}"
         elif tipo in ep.SCHEDE_OP or tipo == "ateco":
             g = "Schede operative e ATECO"
         else:
-            g = f"Prassi AdE - {PLURALE.get(tipo, tipo)}"
+            g = f"Prassi AdE - {PLURALE.get(tipo, tipo)} {anno or 'senza data'}"
         gruppi[g].append(e)
     for g, voci in gruppi.items():
-        voci.sort(key=lambda e: (e[2], e[3]["estremi"]), reverse=g != "Comuni (delibere tributi locali)")
+        voci.sort(key=lambda e: (e[2], e[3]["estremi"]), reverse=not g.startswith("Comuni"))
         if g.startswith("Comuni"):
             voci.sort(key=lambda e: e[3]["estremi"])
-        r = [f"=== ESTREMI: {g} === ({len(voci)} atti, aggiornato al {oggi})",
-             "Formato: data | estremi | oggetto | vigenza | file", ""]
+        testa = (f"=== ESTREMI: {g} === ({len(voci)} atti, aggiornato al {oggi})\n"
+                 "Formato: data | estremi | oggetto | vigenza | file\n\n")
+        r = []
         for did, tipo, data, d, _, _, v, primo, np_ in voci:
-            r.append(" | ".join([it(data), d["estremi"], (d.get("titolo") or "")[:160].replace("|", "/"),
+            r.append(" | ".join([it(data), d["estremi"], (d.get("titolo") or "")[:120].replace("|", "/"),
                                  STATO_VIG.get(v[0], "vigente") if v else "", primo + (f" (+{np_ - 1} parti)" if np_ > 1 else "")]))
-        sc.scrivi(f"_Indici/Estremi/{pulisci_nome(g)}.txt", "\n".join(r) + "\n")
+        scrivi_a_pezzi(sc, f"_Indici/Estremi/{pulisci_nome(g)}.txt", testa, r)
 
     # norme abrogate o modificate
     abr = [e for e in elenco if e[6] and e[6][0] not in ("vigente", "non-su-normattiva")]
-    r = [f"=== NORME ABROGATE, CONFLUITE O MODIFICATE === ({len(abr)} atti, verifica su Normattiva)", ""]
-    for e in sorted(abr, key=lambda e: e[2], reverse=True):
-        st, da, dett, conv, q = e[6]
-        r.append(f"- {e[3]['estremi']}: {STATO_VIG.get(st, st)}" + (f" - da: {da}" if da else "") +
-                 (f" ({dett})" if dett else "") + f"\n    file: {e[7]}")
-    sc.scrivi("_Indici/Norme abrogate o modificate.txt", "\n".join(r) + "\n")
+    per_dec = defaultdict(list)
+    for e in abr:
+        per_dec[f"{e[2][:3]}0-{e[2][:3]}9" if e[2] else "senza data"].append(e)
+    for dec, voci in per_dec.items():
+        testa = f"=== NORME ABROGATE, CONFLUITE O MODIFICATE - atti del {dec} === ({len(voci)} atti, verifica su Normattiva)\n\n"
+        r = []
+        for e in sorted(voci, key=lambda e: e[2], reverse=True):
+            st, da, dett, conv, q = e[6]
+            r.append(f"- {e[3]['estremi']}: {STATO_VIG.get(st, st)}" + (f" - da: {da}" if da else "") +
+                     (f" ({dett[:200]})" if dett else "") + f"\n    file: {e[7]}")
+        scrivi_a_pezzi(sc, f"_Indici/Norme abrogate o modificate/Atti del {dec}.txt", testa, r)
 
     # leggimi
     conta = defaultdict(int)
@@ -567,9 +628,9 @@ COME CERCARE
 1. Per argomento: apri _Indici/Argomenti/<argomento>.txt (o _Indici/Materie/...). Elenca norme e prassi con il
    percorso del file; in fondo, gli atti collegati per significato.
 2. Per estremi: cerca "circolare 9/E 2026", "interpello 238/2026", "DPR 633/1972" oppure apri
-   _Indici/Estremi/<gruppo>.txt.
+   _Indici/Estremi/<gruppo e anno>.txt (es. "Prassi AdE - Circolari 2026", "Norme 2020-2029", "Comuni - Campania").
 3. Per parole del testo: la ricerca di Google Drive cerca nel contenuto dei file; usa più formulazioni e sinonimi.
-4. Vigenza: _Indici/Norme abrogate o modificate.txt. Il testo delle norme è quello vigente alla data del download:
+4. Vigenza: _Indici/Norme abrogate o modificate/Atti del <decennio>.txt. Il testo delle norme è quello vigente alla data del download:
    per le versioni storiche e le modifiche più recenti verificare su Normattiva.
 
 CONTENUTO
