@@ -35,8 +35,8 @@ sys.path.insert(0, str(QUI))
 import esporta_pagina as ep  # noqa: E402
 
 RADICE = "Banca dati fiscale"
-LIMITE = 60_000          # caratteri massimi per file (oltre si divide in parti)
-MAX_VOCI_INDICE = 200    # atti elencati per scheda di argomento
+LIMITE = 35_000          # caratteri massimi per file (oltre si divide in parti)
+MAX_VOCI_INDICE = 400    # atti elencati per scheda di argomento
 
 MATERIE_NOME = {m[0]: m[1] for m in ep.MATERIE}
 MATERIE_PADRE = {m[0]: (m[3] if len(m) > 3 else None) for m in ep.MATERIE}
@@ -244,7 +244,7 @@ def spezza(t: str, limite: int = LIMITE - 2000) -> list[str]:
     return out
 
 
-def scrivi_a_pezzi(sc, rel: str, testa: str, righe: list[str], limite: int = 120_000):
+def scrivi_a_pezzi(sc, rel: str, testa: str, righe: list[str], limite: int = 33_000):
     """Scrive un indice; se supera il limite lo divide in file 'parte N' con la stessa intestazione."""
     blocchi, cur, dim = [], [], 0
     for r in righe:
@@ -453,7 +453,7 @@ def riga_atto(e, con_oggetto=True):
     did, tipo, data, d, materie, idx, v, primo, np_ = e
     s = f"- {d['estremi']}"
     if con_oggetto and d.get("titolo") and d["titolo"] != d["estremi"]:
-        s += f" - {d['titolo'][:220]}"
+        s += f" - {d['titolo'][:160]}"
     if v and v[0] not in ("vigente",):
         s += f" [{STATO_VIG.get(v[0], v[0])}]"
     s += f"\n    file: {primo}" + (f" (+ altre {np_ - 1} parti)" if np_ > 1 else "")
@@ -475,9 +475,10 @@ def ordina(voci):
 
 def scheda_indice(titolo, descr, voci, correlati=None):
     voci = ordina(voci)
-    r = [f"=== INDICE: {titolo} ===", descr,
+    t = [f"=== INDICE: {titolo} ===", descr,
          f"Atti trovati: {len(voci)}" + (f" (elencati i primi {MAX_VOCI_INDICE})" if len(voci) > MAX_VOCI_INDICE else ""),
          "Per leggere un atto apri il file indicato (percorso dentro la cartella 'Banca dati fiscale').", ""]
+    r = []
     norme = [e for e in voci if e[1] in ("norma", "gu-norma")]
     prassi = [e for e in voci if e[1] not in ("norma", "gu-norma")]
     lim = MAX_VOCI_INDICE
@@ -492,7 +493,7 @@ def scheda_indice(titolo, descr, voci, correlati=None):
     if correlati:
         r.append("## Altri atti collegati per significato (ricerca semantica, da verificare)")
         r += [riga_atto(e) for e in correlati]
-    return "\n".join(r) + "\n"
+    return "\n".join(t) + "\n", r
 
 
 def scrivi_indici(sc, db, base, elenco, a):
@@ -541,8 +542,7 @@ def scrivi_indici(sc, db, base, elenco, a):
     for i, nome, _ in ep.INDICE:
         voci = per_arg.get(i, [])
         if voci:
-            sc.scrivi(f"_Indici/Argomenti/{pulisci_nome(nome)}.txt",
-                      scheda_indice(nome, "Atti il cui titolo o oggetto riguarda l'argomento (indice A-Z della banca dati).",
+            scrivi_a_pezzi(sc, f"_Indici/Argomenti/{pulisci_nome(nome)}.txt", *scheda_indice(nome, "Atti il cui titolo o oggetto riguarda l'argomento (indice A-Z della banca dati).",
                                     voci, sem(nome, voci)))
     print("indici per argomento scritti", flush=True)
     for m, nome, *_ in ep.MATERIE:
@@ -550,8 +550,7 @@ def scrivi_indici(sc, db, base, elenco, a):
         if voci:
             padre = MATERIE_PADRE.get(m)
             tit = f"{MATERIE_NOME[padre]} - {nome}" if padre else nome
-            sc.scrivi(f"_Indici/Materie/{pulisci_nome(tit)}.txt",
-                      scheda_indice(tit, "Atti classificati nella materia (tassonomia della banca dati).", voci))
+            scrivi_a_pezzi(sc, f"_Indici/Materie/{pulisci_nome(tit)}.txt", *scheda_indice(tit, "Atti classificati nella materia (tassonomia della banca dati).", voci))
 
     # tabelle degli estremi
     gruppi = defaultdict(list)

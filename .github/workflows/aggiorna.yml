@@ -95,7 +95,7 @@ jobs:
           N=$(find "dati/drive/Banca dati fiscale" -type f | wc -l)
           echo "File esportati: $N"
           # protezione: se l'esportazione è incompleta non sincronizzare (eviterebbe cancellazioni in massa)
-          if [ "$N" -lt 25000 ]; then echo "::error::Esportazione incompleta ($N file): Drive non aggiornato"; exit 1; fi
+          if [ "$N" -lt 30000 ]; then echo "::error::Esportazione incompleta ($N file): Drive non aggiornato"; exit 1; fi
           rclone sync "dati/drive/Banca dati fiscale" "$TESTI" --checksum --fast-list --transfers 8 \
             --max-delete 3000 --stats 60s --stats-one-line
 
