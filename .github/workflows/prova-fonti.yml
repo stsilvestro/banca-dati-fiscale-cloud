@@ -1,0 +1,21 @@
+name: Prova fonti dal cloud
+
+# Avvio manuale: scheda Actions → "Prova fonti dal cloud" → Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prova di raggiungibilità delle fonti
+        run: python prova_fonti.py --json risultati.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: risultati-prova-fonti
+          path: risultati.json
