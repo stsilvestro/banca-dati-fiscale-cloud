@@ -51,7 +51,9 @@ FONTE_NOME = {"normattiva": "Normattiva (testo vigente)", "gu": "Gazzetta Uffici
               "mef": "MEF - Dipartimento delle Finanze", "sari": "SARI - Registro Imprese (CCIAA Napoli)",
               "ade-schede": "Agenzia delle Entrate - schede informative", "cndcec": "CNDCEC",
               "suap": "Impresainungiorno (SUAP)", "ader": "Agenzia Entrate-Riscossione", "ateco": "ISTAT/InfoCamere - ATECO 2025",
-              "ade": "Agenzia delle Entrate"}
+              "ade": "Agenzia delle Entrate", "anac": "ANAC (CC BY 4.0)", "inail": "INAIL",
+              "lavoro": "Ministero del Lavoro e delle Politiche Sociali", "adm": "Agenzia delle Dogane e dei Monopoli",
+              "ade-modelli": "Agenzia delle Entrate - modelli e istruzioni"}
 STATO_VIG = {"abrogato": "ABROGATO", "parzialmente-abrogato": "parzialmente abrogato",
              "abrogazione-parziale-programmata": "abrogazione parziale programmata", "confluito": "confluito in altro atto",
              "non-su-normattiva": "non verificabile su Normattiva", "possibile-abrogazione": "possibile abrogazione (da verificare)"}
@@ -161,6 +163,17 @@ def descrivi(did, tipo, titolo, oggetto, data, url, fonte, note, vig):
             nome, estremi, tit = f"{titolo.replace('INPS ', '')} - {oggetto}", titolo, oggetto
             if num and anno:
                 d["chiavi"] += [f"{lab.replace(' INPS', '')} INPS {num}/{anno}", f"{lab} n. {num} del {anno}"]
+        elif tipo.startswith(("anac-", "inail-", "lavoro-", "adm-")):
+            ente = {"anac": "ANAC", "inail": "INAIL", "lavoro": "Ministero del Lavoro",
+                    "adm": "Agenzia Dogane e Monopoli"}[tipo.split("-")[0]]
+            cart = [ente, lab, anno or "senza data"]
+            breve = re.sub(r"^(ANAC|INAIL|Ministero del Lavoro|ADM(?: \w+)?) - ", "", titolo)
+            nome, estremi, tit = (f"{breve} - {oggetto}" if oggetto else breve), titolo, oggetto or titolo
+            if num and anno:
+                d["chiavi"] += [f"{lab} {num}/{anno}", f"{lab} n. {num} del {anno}"]
+        elif tipo == "modello-istruzioni":
+            cart = ["Istruzioni modelli dichiarativi", anno or "senza data"]
+            nome, estremi, tit = titolo, titolo, oggetto
         elif tipo.startswith("mef"):
             cart = ["MEF Dipartimento Finanze", lab, anno or "senza data"]
             nome, estremi, tit = f"{titolo} - {oggetto}", titolo, re.sub(r"^\d{2}\.\d{2}\.\d{4}\s*", "", oggetto)
@@ -562,7 +575,11 @@ def scrivi_indici(sc, db, base, elenco, a):
         elif tipo.startswith("gu-") or tipo == "min-decreto":
             g = "Gazzetta Ufficiale e decreti"
         elif tipo.startswith("inps"):
-            g = "INPS"
+            g = f"INPS {anno or 'senza data'}"
+        elif tipo.startswith(("anac-", "inail-", "lavoro-", "adm-")):
+            g = f"{e[3]['cartella'][0]} {anno[:3] + '0-' + anno[:3] + '9' if anno else 'senza data'}"
+        elif tipo == "modello-istruzioni":
+            g = "Istruzioni modelli dichiarativi"
         elif tipo.startswith("mef"):
             g = "MEF Dipartimento Finanze"
         elif tipo == "delibere-comunali":

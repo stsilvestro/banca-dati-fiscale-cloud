@@ -422,7 +422,19 @@ TIPO_LABEL = {"circolare": "Circolare", "risoluzione": "Risoluzione", "risposta-
               "gu-norma": "Atto normativo (GU)", "gu-testo-coordinato": "Testo coordinato",
               "gu-decreto": "Decreto (GU)", "gu-provvedimento": "Provvedimento (GU)", "gu-comunicato": "Comunicato (GU)",
               "gu-delibera": "Delibera (GU)", "gu-circolare": "Circolare (GU)", "gu-ordinanza": "Ordinanza (GU)",
-              "gu-atto": "Atto (GU)", "min-decreto": "Decreto ministeriale"}
+              "gu-atto": "Atto (GU)", "min-decreto": "Decreto ministeriale",
+              "anac-linee-guida": "Linee guida ANAC", "anac-regolamento": "Regolamento ANAC",
+              "anac-orientamento": "Orientamento ANAC", "anac-bando-tipo": "Bando tipo ANAC",
+              "anac-comunicato": "Comunicato del Presidente ANAC", "anac-determinazione": "Determinazione ANAC",
+              "anac-parere": "Parere ANAC", "anac-atto-presidente": "Atto del Presidente ANAC", "anac-delibera": "Delibera ANAC",
+              "inail-circolare": "Circolare INAIL", "inail-istruzione-operativa": "Istruzione operativa INAIL",
+              "lavoro-circolare": "Circolare Min. Lavoro", "lavoro-circolare-congiunta": "Circolare congiunta Min. Lavoro",
+              "lavoro-lettera-circolare": "Lettera circolare Min. Lavoro", "lavoro-nota": "Nota Min. Lavoro",
+              "lavoro-decreto-ministeriale": "Decreto ministeriale (Lavoro)",
+              "lavoro-decreto-interministeriale": "Decreto interministeriale (Lavoro)",
+              "lavoro-direttiva": "Direttiva Min. Lavoro", "lavoro-interpello": "Interpello Min. Lavoro",
+              "adm-circolare": "Circolare ADM", "adm-determinazione": "Determinazione ADM", "adm-risoluzione": "Risoluzione ADM",
+              "modello-istruzioni": "Istruzioni modello dichiarativo"}
 SCHEDE_OP = ("scheda-ade", "cndcec-documento", "sari-scheda", "suap-scheda", "ader-pagina", "ader-documento")  # sezione "Schede operative"
 
 # fonte del documento (campo `fonte` del database) -> id della fonte nella pagina
@@ -451,6 +463,10 @@ def fonte_id(tipo: str, fonte: str) -> str:
         return "ader"
     if tipo == "ateco":
         return "ateco"
+    for pre, fid in (("anac-", "anac"), ("inail-", "inail"), ("lavoro-", "lavoro"), ("adm-", "adm"),
+                     ("modello-", "ade-modelli")):
+        if tipo.startswith(pre):
+            return fid
     return "ade"
 
 
@@ -464,6 +480,32 @@ def estremi_prassi(tipo: str, titolo: str):
     if m:
         num = m.group(1).replace(" ", "")
     return TIPO_LABEL.get(tipo, tipo.title()), num
+
+
+# La pagina pubblica resta sul perimetro di prima (limite di 256 MiB per la pubblicazione):
+# le fonti aggiunte il 07/12/2026 (normativa vigente completa, INPS completo, ANAC, INAIL, Lavoro, ADM,
+# istruzioni dei modelli) vanno solo nell'archivio su Drive per la chat.
+_PAGINA_CONSIGLIATE = {"Testi Unici", "Leggi finanziarie e di bilancio", "Codici"}
+_PAGINA_FISCALI = {"Decreti Legislativi", "DL e leggi di conversione", "DL proroghe",
+                   "Leggi delega e relativi provvedimenti delegati", "Regolamenti governativi", "Regolamenti ministeriali"}
+
+
+def nella_pagina(tipo: str, oggetto: str, fonte: str) -> bool:
+    import bdf
+    import fonti
+    if tipo.startswith(("anac-", "inail-", "lavoro-", "adm-", "modello-")):
+        return False
+    if tipo.startswith("inps"):
+        return bool(fonti.FILTRO_INPS.search(oggetto or ""))
+    if tipo == "norma":
+        f = fonte or ""
+        if f == "Normattiva":
+            return True
+        coll = f.replace("Normattiva - ", "", 1)
+        if coll in _PAGINA_CONSIGLIATE:
+            return True
+        return coll in _PAGINA_FISCALI and bool(bdf.FILTRO_FISCALE.search(oggetto or ""))
+    return True
 
 
 def tipo_norma(titolo: str):
@@ -520,12 +562,14 @@ def main():
         shutil.rmtree(arch / "testi")
     (arch / "testi").mkdir(parents=True, exist_ok=True)
 
-    righe = db.execute("SELECT id,tipo,titolo,oggetto,data,url,fonte,note FROM documenti WHERE tipo!='news' "
-                       "ORDER BY data DESC, id DESC").fetchall()
+    righe = [r for r in db.execute("SELECT id,tipo,titolo,oggetto,data,url,fonte,note FROM documenti WHERE tipo!='news' "
+                                   "ORDER BY data DESC, id DESC").fetchall() if nella_pagina(r[1], r[3], r[6])]
+    ammessi = {r[0] for r in righe}
     # una sola lettura di tutti i frammenti (doc_id non è indicizzato nella tabella FTS)
     testi: dict[int, list] = {}
     for did, pos, t in db.execute("SELECT doc_id, posizione, testo FROM frammenti ORDER BY rowid"):
-        testi.setdefault(int(did), []).append((pos, t))
+        if int(did) in ammessi:
+            testi.setdefault(int(did), []).append((pos, t))
     # schede operative: link alle sottopagine delle schede AdE e PDF dei documenti CNDCEC
     sez_ade: dict[str, list] = {}
     allegati: dict[str, list] = {}
@@ -634,9 +678,11 @@ def main():
 
     (arch / "atti.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in atti) + "\n]", encoding="utf-8")
     cop = {}
-    for (tipo, n, amin, amax) in db.execute("SELECT tipo, COUNT(*), MIN(anno), MAX(anno) FROM documenti "
-                                            "WHERE tipo!='news' GROUP BY tipo"):
-        cop[tipo] = (n, amin, amax)
+    for (did, tipo, titolo, oggetto, data, url, fonte, note) in righe:
+        anno = int(data[:4]) if data and data[:4].isdigit() else None
+        n, amin, amax = cop.get(tipo, (0, None, None))
+        cop[tipo] = (n + 1, min(x for x in (amin, anno) if x) if (amin or anno) else None,
+                     max(x for x in (amax, anno) if x) if (amax or anno) else None)
     def cop_di(pred):
         return "; ".join(f"{TIPO_LABEL.get(t, t)} {v[1]}-{v[2]} ({v[0]})" for t, v in sorted(cop.items()) if pred(t))
     prassi_cop = cop_di(lambda t: fonte_id(t, "") == "ade")

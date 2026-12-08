@@ -69,12 +69,14 @@ def main():
         esegui("news", ["bdf.py", "news"], esiti)
     else:
         esegui("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
-        esegui("inps", ["bdf.py", "inps", "--anni", str(anno)], esiti)
+        esegui("inps", ["bdf.py", "inps", "--anni", str(anno), "--tutte-le-gestioni"], esiti)
+        esegui("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], esiti)
+        esegui("prassi enti (INAIL, Lavoro, ADM, istruzioni modelli)", ["bdf.py", "prassi-enti"], esiti)
         esegui("mef", ["bdf.py", "mef", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
         if mensile:
             esegui("leggi-base", ["bdf.py", "leggi-base", "--aggiorna"], esiti)
-            esegui("collezione consigliate", ["bdf.py", "collezione", "--consigliate", "--aggiorna"], esiti)
-            esegui("collezione fiscali", ["bdf.py", "collezione", "--fiscali", "--aggiorna"], esiti)
+            esegui("normattiva collezioni", ["bdf.py", "normattiva", "--solo-collezioni", "--rinnova"], esiti,
+                   timeout=5 * 3600)
             esegui("delibere", ["bdf.py", "delibere", "--anni", f"{anno}-{anno + 1}"], esiti)
             esegui("sari", ["bdf.py", "sari", "--camera", "na", "--aggiorna"], esiti)
             esegui("ateco", ["bdf.py", "ateco"], esiti)

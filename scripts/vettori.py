@@ -6,7 +6,8 @@ I vettori stanno nella cartella <banca dati>/vettori/, separati da indice.sqlite
   meta.json   modello, dimensione, numero di vettori, data dell'ultimo calcolo
   ids.npy     rowid dei frammenti (int64)
   hash.npy    impronta del testo di ogni frammento (int64), per ricalcolare i frammenti cambiati
-  emb.npy     vettori normalizzati (float16, N x dim)
+  emb.npy     vettori normalizzati, quantizzati in int8 (valore x 127, N x dim);
+              i file più vecchi in float16 restano leggibili
 
 Comandi:
   bdf.py vettori [--rifai]          calcola i vettori dei frammenti nuovi o cambiati
@@ -70,14 +71,44 @@ def carica(base: Path):
     return meta, np.load(c / "ids.npy"), np.load(c / "hash.npy"), np.load(c / "emb.npy", mmap_mode="r")
 
 
+SCALA = 127.0
+
+
+def a_float(emb):
+    """Vettori come float32, qualunque sia il formato salvato (int8 quantizzato o float16)."""
+    np = _np()
+    a = np.asarray(emb)
+    if a.dtype == np.int8:
+        return a.astype(np.float32) / SCALA
+    return a.astype(np.float32)
+
+
+def quantizza(emb):
+    np = _np()
+    a = np.asarray(emb)
+    if a.dtype == np.int8:
+        return a
+    return np.clip(np.rint(a.astype(np.float32) * SCALA), -127, 127).astype(np.int8)
+
+
 def salva(base: Path, ids, hs, emb, dim):
     np = _np()
     c = cartella(base)
+    emb = quantizza(emb)
     for nome, arr in (("ids", ids), ("hash", hs), ("emb", emb)):
         tmp = c / f"{nome}.tmp.npy"
         np.save(tmp, arr)
-        tmp.replace(c / f"{nome}.npy")
+        for n in range(10):  # il file appena scritto può restare bloccato qualche secondo (antivirus)
+            try:
+                tmp.replace(c / f"{nome}.npy")
+                break
+            except PermissionError:
+                if n == 9:
+                    raise
+                import time
+                time.sleep(3 * (n + 1))
     (c / "meta.json").write_text(json.dumps({"modello": MODELLO, "dim": int(dim), "vettori": int(len(ids)),
+                                             "formato": "int8", "scala": SCALA,
                                              "aggiornato": datetime.now().isoformat(timespec="seconds")},
                                             ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -124,7 +155,7 @@ def cmd_vettori(args, apri_db, cartella_dati):
     emb_n = np.concatenate(parti) if parti else np.zeros((0, dim), np.float16)
     if tieni:
         idx = np.array([k for _, _, k in tieni])
-        emb_t = np.asarray(att[3][idx])
+        emb_t = a_float(att[3][idx]).astype(np.float16)
     else:
         emb_t = np.zeros((0, dim), np.float16)
     ids = np.array([r for r, _, _ in tieni] + [r for r, _, _ in nuovi], dtype=np.int64)
@@ -146,7 +177,10 @@ def cerca_significato(base: Path, db, query: str, limite: int, filtro_sql: str =
         sys.exit("I vettori sono stati calcolati con un altro modello: esegui  python bdf.py vettori --rifai")
     q = np.array(list(modello().query_embed([query]))[0], dtype=np.float32)
     q /= np.linalg.norm(q) + 1e-9
-    sim = np.asarray(emb, dtype=np.float32) @ q
+    # prodotto a blocchi: con milioni di frammenti evita di convertire tutto in float32 insieme
+    sim = np.empty(len(emb), dtype=np.float32)
+    for i in range(0, len(emb), 200_000):
+        sim[i:i + 200_000] = a_float(emb[i:i + 200_000]) @ q
     # prende molti candidati e poi applica i filtri (tipo, anni) sul database
     k = min(len(sim), max(limite * 20, 2000) if filtro_sql else limite)
     top = np.argpartition(-sim, k - 1)[:k]

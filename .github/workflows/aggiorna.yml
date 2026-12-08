@@ -27,9 +27,12 @@ env:
   BANCA_DATI_FISCALE: ${{ github.workspace }}/dati
   FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.modelli
   PYTHONIOENCODING: utf-8
-  MOTORE: "gdrive:Banca dati fiscale - motore"
+  # motore (database, vettori, copia di riserva) sul secondo account Google; i testi per la chat sul principale
+  MOTORE: "gdrive_b:Banca dati fiscale - motore"
   TESTI: "gdrive:Banca dati fiscale"
-  PRECEDENTE: "gdrive:Banca dati fiscale - motore (precedente)"
+  PRECEDENTE: "gdrive_b:Banca dati fiscale - motore (precedente)"
+  # i file sostituiti o eliminati su Drive non vanno nel cestino (occuperebbero spazio per 30 giorni)
+  RCLONE_DRIVE_USE_TRASH: "false"
 
 jobs:
   aggiorna:
@@ -37,6 +40,11 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
+
+      - name: Libera spazio sul disco della macchina (database e testi occupano diversi GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h "$GITHUB_WORKSPACE" | tail -1
 
       - uses: actions/setup-python@v5
         with:
@@ -80,10 +88,12 @@ jobs:
       - name: Scarica il database da Drive
         run: |
           mkdir -p motore dati
-          rclone copy "$MOTORE" motore --include "indice.sqlite.gz" --include "vettori.tar.gz" --include "drive_manifest.json"
-          test -s motore/indice.sqlite.gz || { echo "::error::indice.sqlite.gz non trovato su Drive"; exit 1; }
-          gunzip -c motore/indice.sqlite.gz > dati/indice.sqlite
-          [ -f motore/vettori.tar.gz ] && tar -xzf motore/vettori.tar.gz -C dati || true
+          rclone copy "$MOTORE" motore --include "indice.sqlite.xz" --include "indice.sqlite.gz" --include "vettori.tar.gz" --include "drive_manifest.json" --include "conteggio_file.txt"
+          if [ -s motore/indice.sqlite.xz ]; then xz -dc -T0 motore/indice.sqlite.xz > dati/indice.sqlite
+          elif [ -s motore/indice.sqlite.gz ]; then gunzip -c motore/indice.sqlite.gz > dati/indice.sqlite
+          else echo "::error::database (indice.sqlite.xz) non trovato su Drive"; exit 1; fi
+          rm -f motore/indice.sqlite.xz motore/indice.sqlite.gz
+          [ -f motore/vettori.tar.gz ] && tar -xzf motore/vettori.tar.gz -C dati && rm -f motore/vettori.tar.gz || true
           python -c "import sqlite3; db=sqlite3.connect('dati/indice.sqlite'); print('documenti:', db.execute('select count(*) from documenti').fetchone()[0]); assert db.execute('pragma quick_check').fetchone()[0]=='ok'"
 
       - name: Aggiornamento
@@ -94,8 +104,12 @@ jobs:
         run: |
           N=$(find "dati/drive/Banca dati fiscale" -type f | wc -l)
           echo "File esportati: $N"
-          # protezione: se l'esportazione è incompleta non sincronizzare (eviterebbe cancellazioni in massa)
-          if [ "$N" -lt 30000 ]; then echo "::error::Esportazione incompleta ($N file): Drive non aggiornato"; exit 1; fi
+          # protezione: se l'esportazione è incompleta non sincronizzare (eviterebbe cancellazioni in massa).
+          # Soglia: almeno 30.000 file e almeno il 90% di quelli della volta precedente.
+          PREC=$(cat motore/conteggio_file.txt 2>/dev/null || echo 0)
+          MIN=$(( PREC * 9 / 10 )); [ "$MIN" -lt 30000 ] && MIN=30000
+          if [ "$N" -lt "$MIN" ]; then echo "::error::Esportazione incompleta ($N file, attesi almeno $MIN): Drive non aggiornato"; exit 1; fi
+          echo "$N" > motore/conteggio_file.txt
           rclone sync "dati/drive/Banca dati fiscale" "$TESTI" --checksum --fast-list --transfers 8 \
             --max-delete 3000 --stats 60s --stats-one-line
 
@@ -104,11 +118,23 @@ jobs:
         run: |
           python -c "import sqlite3; db=sqlite3.connect('dati/indice.sqlite'); db.execute('pragma wal_checkpoint(TRUNCATE)'); db.close()"
           rm -rf salva && mkdir salva
-          gzip -c dati/indice.sqlite > salva/indice.sqlite.gz
-          [ -d dati/vettori ] && tar -czf salva/vettori.tar.gz -C dati vettori || true
+          # xz comprime il database circa il 25-30% meglio di gzip
+          xz -c -T0 -6 dati/indice.sqlite > salva/indice.sqlite.xz
+          rm -f dati/indice.sqlite-wal dati/indice.sqlite-shm
           [ -f dati/drive/drive_manifest.json ] && cp dati/drive/drive_manifest.json salva/ || true
+          [ -f motore/conteggio_file.txt ] && cp motore/conteggio_file.txt salva/ || true
           cp dati/riepilogo.md salva/ultimo_riepilogo.md
+          # copia di riserva solo del database: la versione sostituita va in "precedente"
           rclone copy salva "$MOTORE" --backup-dir "$PRECEDENTE" --stats-one-line
+          # i vettori si ricalcolano dal database: niente copia di riserva
+          if [ -d dati/vettori ]; then
+            mkdir -p vett && tar -czf vett/vettori.tar.gz -C dati vettori
+            rclone copy vett "$MOTORE" --stats-one-line
+          fi
+          # il vecchio formato gzip non serve più
+          rclone deletefile "$MOTORE/indice.sqlite.gz" 2>/dev/null || true
+          rclone deletefile "$PRECEDENTE/vettori.tar.gz" 2>/dev/null || true
+          rclone deletefile "$PRECEDENTE/indice.sqlite.gz" 2>/dev/null || true
 
       - name: Mantieni attiva la pianificazione (GitHub la sospende dopo 60 giorni senza commit)
         if: success() && steps.tipo.outputs.args != '--solo-notizie'

@@ -583,9 +583,12 @@ def testo_pdf(dati: bytes) -> list[str]:
         return []
 
 
-def indicizza(db, doc_id: int, titolo: str, pezzi: list[tuple[str, str]]):
-    """pezzi = [(posizione, testo)]; spezza testi lunghi in frammenti da ~2500 caratteri."""
-    db.execute("DELETE FROM frammenti WHERE doc_id = ?", (doc_id,))
+def indicizza(db, doc_id: int, titolo: str, pezzi: list[tuple[str, str]], nuovo: bool = False):
+    """pezzi = [(posizione, testo)]; spezza testi lunghi in frammenti da ~2500 caratteri.
+    nuovo=True: documento appena inserito, senza frammenti da cancellare. La DELETE su doc_id
+    (colonna non indicizzata della tabella FTS) scorre tutto l'indice: ~2 s a documento."""
+    if not nuovo:
+        db.execute("DELETE FROM frammenti WHERE doc_id = ?", (doc_id,))
     for pos, testo in pezzi:
         testo = re.sub(r"[ \t]+", " ", testo).strip()
         if not testo:
@@ -1277,6 +1280,10 @@ def main():
     fonti.registra(sp)
     import schede  # schede operative AdE e CNDCEC
     schede.registra(sp)
+    import normattiva  # normativa vigente completa
+    normattiva.registra(sp)
+    import fonti_extra  # ANAC, INAIL, Lavoro, ADM, istruzioni modelli
+    fonti_extra.registra(sp)
     import vettori  # ricerca per significato e ibrida
     vettori.registra(sp, apri_db, cartella_dati)
 

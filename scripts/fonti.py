@@ -64,7 +64,7 @@ def _inserisci(db, tipo, titolo, oggetto, data, url, file, fonte, pezzi, pagine=
             " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (tipo, titolo, oggetto, data, anno, url, file, fonte, _ora(), pagine, note)).lastrowid
     intest = f"{titolo} - {oggetto}" if oggetto else titolo
-    indicizza(db, doc_id, intest[:600], pezzi)
+    indicizza(db, doc_id, intest[:600], pezzi, nuovo=riga is None)
     return doc_id
 
 
