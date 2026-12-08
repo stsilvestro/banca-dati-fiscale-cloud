@@ -88,7 +88,8 @@ jobs:
       - name: Scarica il database da Drive
         run: |
           mkdir -p motore dati
-          rclone copy "$MOTORE" motore --include "indice.sqlite.xz" --include "indice.sqlite.gz" --include "vettori.tar.gz" --include "drive_manifest.json" --include "conteggio_file.txt"
+          rclone copy "$MOTORE" motore --include "indice.sqlite.xz" --include "indice.sqlite.gz" --include "vettori.tar.gz" --include "drive_manifest.json" --include "conteggio_file.txt" --include "vigenza_articoli.json"
+          [ -f motore/vigenza_articoli.json ] && mv motore/vigenza_articoli.json dati/ || true
           if [ -s motore/indice.sqlite.xz ]; then xz -dc -T0 motore/indice.sqlite.xz > dati/indice.sqlite
           elif [ -s motore/indice.sqlite.gz ]; then gunzip -c motore/indice.sqlite.gz > dati/indice.sqlite
           else echo "::error::database (indice.sqlite.xz) non trovato su Drive"; exit 1; fi
@@ -124,6 +125,7 @@ jobs:
           [ -f dati/drive/drive_manifest.json ] && cp dati/drive/drive_manifest.json salva/ || true
           [ -f motore/conteggio_file.txt ] && cp motore/conteggio_file.txt salva/ || true
           cp dati/riepilogo.md salva/ultimo_riepilogo.md
+          [ -f dati/vigenza_articoli.json ] && cp dati/vigenza_articoli.json salva/ || true
           # copia di riserva solo del database: la versione sostituita va in "precedente"
           rclone copy salva "$MOTORE" --backup-dir "$PRECEDENTE" --stats-one-line
           # i vettori si ricalcolano dal database: niente copia di riserva
