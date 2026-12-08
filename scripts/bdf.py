@@ -1286,6 +1286,8 @@ def main():
     fonti_extra.registra(sp)
     import dottrina  # EC News: titolo, sintesi e link
     dottrina.registra(sp)
+    import vigenza  # date di vigenza degli articoli (Normattiva Open Data)
+    vigenza.registra(sp)
     import vettori  # ricerca per significato e ibrida
     vettori.registra(sp, apri_db, cartella_dati)
 

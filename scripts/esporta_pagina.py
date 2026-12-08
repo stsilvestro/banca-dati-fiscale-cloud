@@ -542,6 +542,33 @@ def esporta_notizie(db, arch: Path, giorni: int) -> int:
     return len(notizie)
 
 
+SIGLE_URN = {"legge": "L.", "decreto.legislativo": "D.Lgs.", "decreto.legge": "D.L.",
+             "decreto.del.presidente.della.repubblica": "D.P.R.",
+             "decreto.del.presidente.del.consiglio.dei.ministri": "D.P.C.M."}
+
+
+def esporta_vigenza(base: Path, arch: Path) -> None:
+    """Date di vigenza per articolo (comando vigenza-articoli) in archivio/vigenza.json, per il controllo
+    delle fonti della chat: {aggiornato, fonte, atti: {urn: {nome, art: {num: [inizio, fine, commi]}}}}."""
+    src = base / "vigenza_articoli.json"
+    if not src.exists():
+        return
+    import re
+    v = json.loads(src.read_text(encoding="utf-8"))
+    atti = {}
+    for urn, a in v.get("atti", {}).items():
+        m = re.search(r":([\w.]+):(\d{4})-\d\d-\d\d;(\d+)", urn)
+        etich = str(a.get("nome", "")).split(" - ")[0].strip()
+        sigla = f"{SIGLE_URN.get(m.group(1), m.group(1))} {m.group(3)}/{m.group(2)}" if m else ""
+        nome = f"{etich} ({sigla})" if etich and sigla and etich != sigla else (sigla or etich or urn)
+        atti[urn] = {"nome": nome, "art": a.get("art", {})}
+    agg = v.get("aggiornato", "")
+    (arch / "vigenza.json").write_text(json.dumps({"aggiornato": agg, "fonte": v.get("fonte", ""), "atti": atti},
+                                                  ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Date di vigenza di {sum(len(a['art']) for a in atti.values())} articoli di {len(atti)} norme "
+          f"in {arch / 'vigenza.json'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.environ.get("BANCA_DATI_FISCALE") or str(Path.home() / "Documents" / "BancaDatiFiscale"))
@@ -777,6 +804,7 @@ def main():
         dati = base64.b64encode(gzip.compress(f.read_bytes(), compresslevel=9, mtime=0))
         f.with_name(f.name + ".gz.txt").write_bytes(dati)
         f.unlink()
+    esporta_vigenza(base, arch)
     compr = sum(f.stat().st_size for f in arch.rglob("*.gz.txt"))
     senza = sum(1 for r in atti if not r["materie"])
     print(f"{len(atti)} atti esportati ({senza} senza materia), {k} file di testo per {tot / 1e6:.1f} MB "

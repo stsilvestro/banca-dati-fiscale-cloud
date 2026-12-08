@@ -82,6 +82,8 @@ def main():
             esegui("sari", ["bdf.py", "sari", "--camera", "na", "--aggiorna"], esiti)
             esegui("ateco", ["bdf.py", "ateco"], esiti)
             esegui("vigenza", ["bdf.py", "vigenza"], esiti)
+            # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
+            esegui("vigenza articoli", ["bdf.py", "vigenza-articoli"], esiti, timeout=3 * 3600)
             esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
         esegui("vettori", ["bdf.py", "vettori"], esiti)
         esegui("esporta drive", ["esporta_drive.py"], esiti)
