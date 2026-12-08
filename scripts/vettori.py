@@ -162,6 +162,15 @@ def cmd_vettori(args, apri_db, cartella_dati):
     hs = np.array([h for _, h, _ in tieni] + [h for _, h, _ in nuovi], dtype=np.int64)
     emb = np.concatenate([emb_t, emb_n])
     ordine = np.argsort(ids)
+    # Windows non lascia sostituire un file aperto in memoria (np.load mmap): chiudo il vecchio emb.npy prima di salvare
+    if att is not None:
+        mm = att[3]
+        att = emb0 = None
+        if getattr(mm, "_mmap", None) is not None:
+            mm._mmap.close()
+        del mm
+        import gc
+        gc.collect()
     salva(base, ids[ordine], hs[ordine], emb[ordine], dim)
     print(f"Fatto in {time.time() - t0:.0f} s: {len(ids)} vettori in {base / 'vettori'}")
 

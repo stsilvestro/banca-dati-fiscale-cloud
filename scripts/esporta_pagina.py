@@ -434,7 +434,8 @@ TIPO_LABEL = {"circolare": "Circolare", "risoluzione": "Risoluzione", "risposta-
               "lavoro-decreto-interministeriale": "Decreto interministeriale (Lavoro)",
               "lavoro-direttiva": "Direttiva Min. Lavoro", "lavoro-interpello": "Interpello Min. Lavoro",
               "adm-circolare": "Circolare ADM", "adm-determinazione": "Determinazione ADM", "adm-risoluzione": "Risoluzione ADM",
-              "modello-istruzioni": "Istruzioni modello dichiarativo"}
+              "modello-istruzioni": "Istruzioni modello dichiarativo",
+              "dottrina-fiscale": "Dottrina EC News (fiscale)", "dottrina-lavoro": "Dottrina EC News (lavoro)"}
 SCHEDE_OP = ("scheda-ade", "cndcec-documento", "sari-scheda", "suap-scheda", "ader-pagina", "ader-documento")  # sezione "Schede operative"
 
 # fonte del documento (campo `fonte` del database) -> id della fonte nella pagina
@@ -464,7 +465,7 @@ def fonte_id(tipo: str, fonte: str) -> str:
     if tipo == "ateco":
         return "ateco"
     for pre, fid in (("anac-", "anac"), ("inail-", "inail"), ("lavoro-", "lavoro"), ("adm-", "adm"),
-                     ("modello-", "ade-modelli")):
+                     ("modello-", "ade-modelli"), ("dottrina-", "ecnews")):
         if tipo.startswith(pre):
             return fid
     return "ade"
@@ -493,7 +494,7 @@ _PAGINA_FISCALI = {"Decreti Legislativi", "DL e leggi di conversione", "DL proro
 def nella_pagina(tipo: str, oggetto: str, fonte: str) -> bool:
     import bdf
     import fonti
-    if tipo.startswith(("anac-", "inail-", "lavoro-", "adm-", "modello-")):
+    if tipo.startswith(("anac-", "inail-", "lavoro-", "adm-", "modello-", "dottrina-")):
         return False
     if tipo.startswith("inps"):
         return bool(fonti.FILTRO_INPS.search(oggetto or ""))

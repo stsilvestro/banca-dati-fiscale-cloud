@@ -53,7 +53,8 @@ FONTE_NOME = {"normattiva": "Normattiva (testo vigente)", "gu": "Gazzetta Uffici
               "suap": "Impresainungiorno (SUAP)", "ader": "Agenzia Entrate-Riscossione", "ateco": "ISTAT/InfoCamere - ATECO 2025",
               "ade": "Agenzia delle Entrate", "anac": "ANAC (CC BY 4.0)", "inail": "INAIL",
               "lavoro": "Ministero del Lavoro e delle Politiche Sociali", "adm": "Agenzia delle Dogane e dei Monopoli",
-              "ade-modelli": "Agenzia delle Entrate - modelli e istruzioni"}
+              "ade-modelli": "Agenzia delle Entrate - modelli e istruzioni",
+              "ecnews": "EC News - Euroconference (dottrina: titolo, sintesi e link)"}
 STATO_VIG = {"abrogato": "ABROGATO", "parzialmente-abrogato": "parzialmente abrogato",
              "abrogazione-parziale-programmata": "abrogazione parziale programmata", "confluito": "confluito in altro atto",
              "non-su-normattiva": "non verificabile su Normattiva", "possibile-abrogazione": "possibile abrogazione (da verificare)"}
@@ -171,6 +172,11 @@ def descrivi(did, tipo, titolo, oggetto, data, url, fonte, note, vig):
             nome, estremi, tit = (f"{breve} - {oggetto}" if oggetto else breve), titolo, oggetto or titolo
             if num and anno:
                 d["chiavi"] += [f"{lab} {num}/{anno}", f"{lab} n. {num} del {anno}"]
+        elif tipo.startswith("dottrina-"):
+            area = "Lavoro" if tipo == "dottrina-lavoro" else "Fiscale"
+            cart = ["Dottrina EC News", area, anno or "senza data"]
+            nome, estremi, tit = titolo, titolo, oggetto
+            cat = "Dottrina"
         elif tipo == "modello-istruzioni":
             cart = ["Istruzioni modelli dichiarativi", anno or "senza data"]
             nome, estremi, tit = titolo, titolo, oggetto
@@ -580,6 +586,8 @@ def scrivi_indici(sc, db, base, elenco, a):
             g = f"{e[3]['cartella'][0]} {anno[:3] + '0-' + anno[:3] + '9' if anno else 'senza data'}"
         elif tipo == "modello-istruzioni":
             g = "Istruzioni modelli dichiarativi"
+        elif tipo.startswith("dottrina-"):
+            g = f"Dottrina EC News {e[3]['cartella'][1]} {anno or 'senza data'}"
         elif tipo.startswith("mef"):
             g = "MEF Dipartimento Finanze"
         elif tipo == "delibere-comunali":

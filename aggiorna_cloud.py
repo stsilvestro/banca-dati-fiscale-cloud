@@ -73,6 +73,7 @@ def main():
         esegui("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], esiti)
         esegui("prassi enti (INAIL, Lavoro, ADM, istruzioni modelli)", ["bdf.py", "prassi-enti"], esiti)
         esegui("mef", ["bdf.py", "mef", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
+        esegui("dottrina EC News (titolo, sintesi e link)", ["bdf.py", "dottrina"], esiti)
         if mensile:
             esegui("leggi-base", ["bdf.py", "leggi-base", "--aggiorna"], esiti)
             esegui("normattiva collezioni", ["bdf.py", "normattiva", "--solo-collezioni", "--rinnova"], esiti,

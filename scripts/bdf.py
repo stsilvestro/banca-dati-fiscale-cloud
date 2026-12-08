@@ -1284,6 +1284,8 @@ def main():
     normattiva.registra(sp)
     import fonti_extra  # ANAC, INAIL, Lavoro, ADM, istruzioni modelli
     fonti_extra.registra(sp)
+    import dottrina  # EC News: titolo, sintesi e link
+    dottrina.registra(sp)
     import vettori  # ricerca per significato e ibrida
     vettori.registra(sp, apri_db, cartella_dati)
 
