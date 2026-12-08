@@ -54,7 +54,8 @@ FONTE_NOME = {"normattiva": "Normattiva (testo vigente)", "gu": "Gazzetta Uffici
               "ade": "Agenzia delle Entrate", "anac": "ANAC (CC BY 4.0)", "inail": "INAIL",
               "lavoro": "Ministero del Lavoro e delle Politiche Sociali", "adm": "Agenzia delle Dogane e dei Monopoli",
               "ade-modelli": "Agenzia delle Entrate - modelli e istruzioni",
-              "ecnews": "EC News - Euroconference (dottrina: titolo, sintesi e link)"}
+              "ecnews": "EC News - Euroconference (dottrina: titolo, sintesi e link)",
+              "cortecost": "Corte costituzionale (open data, CC BY-SA 3.0)"}
 STATO_VIG = {"abrogato": "ABROGATO", "parzialmente-abrogato": "parzialmente abrogato",
              "abrogazione-parziale-programmata": "abrogazione parziale programmata", "confluito": "confluito in altro atto",
              "non-su-normattiva": "non verificabile su Normattiva", "possibile-abrogazione": "possibile abrogazione (da verificare)"}
@@ -177,6 +178,13 @@ def descrivi(did, tipo, titolo, oggetto, data, url, fonte, note, vig):
             cart = ["Dottrina EC News", area, anno or "senza data"]
             nome, estremi, tit = titolo, titolo, oggetto
             cat = "Dottrina"
+        elif tipo.startswith("corte-cost"):
+            cart = ["Giurisprudenza", "Corte costituzionale", anno or "senza data"]
+            nome, estremi, tit = f"{titolo} - {oggetto}", titolo, oggetto
+            cat = "Giurisprudenza"
+            m = re.search(r"n\. (\d+)/(\d{4})", titolo)
+            if m:
+                d["chiavi"] += [f"Corte cost. {m[1]}/{m[2]}", f"sentenza {m[1]}/{m[2]}", f"C. cost. n. {m[1]} del {m[2]}"]
         elif tipo == "modello-istruzioni":
             cart = ["Istruzioni modelli dichiarativi", anno or "senza data"]
             nome, estremi, tit = titolo, titolo, oggetto
@@ -584,6 +592,8 @@ def scrivi_indici(sc, db, base, elenco, a):
             g = f"INPS {anno or 'senza data'}"
         elif tipo.startswith(("anac-", "inail-", "lavoro-", "adm-")):
             g = f"{e[3]['cartella'][0]} {anno[:3] + '0-' + anno[:3] + '9' if anno else 'senza data'}"
+        elif tipo.startswith("corte-cost"):
+            g = f"Corte costituzionale {anno[:3] + '0-' + anno[:3] + '9' if anno else 'senza data'}"
         elif tipo == "modello-istruzioni":
             g = "Istruzioni modelli dichiarativi"
         elif tipo.startswith("dottrina-"):

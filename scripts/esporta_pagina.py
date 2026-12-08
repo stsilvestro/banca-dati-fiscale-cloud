@@ -409,7 +409,8 @@ def classifica(tipo: str, titolo: str, oggetto: str) -> list[str]:
     return voci[:6]
 
 
-TIPO_LABEL = {"circolare": "Circolare", "risoluzione": "Risoluzione", "risposta-interpello": "Risposta a interpello",
+TIPO_LABEL = {"corte-cost-sentenza": "Sentenza Corte cost.", "corte-cost-ordinanza": "Ordinanza Corte cost.",
+              "corte-cost-pronuncia": "Pronuncia Corte cost.", "circolare": "Circolare", "risoluzione": "Risoluzione", "risposta-interpello": "Risposta a interpello",
               "principio-di-diritto": "Principio di diritto", "consulenza-giuridica": "Consulenza giuridica",
               "provvedimento": "Provvedimento",
               "inps-circolare": "Circolare INPS", "inps-messaggio": "Messaggio INPS", "inps-delibera": "Delibera INPS",
@@ -464,6 +465,8 @@ def fonte_id(tipo: str, fonte: str) -> str:
         return "ader"
     if tipo == "ateco":
         return "ateco"
+    if tipo.startswith("corte-cost"):
+        return "cortecost"
     for pre, fid in (("anac-", "anac"), ("inail-", "inail"), ("lavoro-", "lavoro"), ("adm-", "adm"),
                      ("modello-", "ade-modelli"), ("dottrina-", "ecnews")):
         if tipo.startswith(pre):
@@ -573,7 +576,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.environ.get("BANCA_DATI_FISCALE") or str(Path.home() / "Documents" / "BancaDatiFiscale"))
     ap.add_argument("--out", default=None)
-    ap.add_argument("--blocco-mb", type=float, default=1.0, help="dimensione indicativa di ogni file di testo")
+    ap.add_argument("--blocco-mb", type=float, default=2.5, help="dimensione indicativa di ogni file di testo")
     ap.add_argument("--giorni-notizie", type=int, default=60, help="notizie degli ultimi N giorni nella pagina")
     ap.add_argument("--solo-notizie", action="store_true",
                     help="rigenera solo archivio/notizie.json.gz.txt (aggiornamento quotidiano)")
@@ -664,6 +667,8 @@ def main():
                 rec["cat"], rec["_loc"] = "Atti locali", 1
             if tipo == "ateco":
                 rec["cat"] = "Guide operative"
+            if tipo.startswith("corte-cost"):
+                rec["cat"], rec["rif"] = "Giurisprudenza", (note or "").split(" · ")[0]
             if tipo in SCHEDE_OP:
                 rec["cat"] = "Schede operative"
                 if tipo == "scheda-ade":
@@ -783,13 +788,18 @@ def main():
          "testo delle pagine su funzioni e requisiti del SUAP (DPR 160/2010), avvio di impresa, SCIA e ComUnica, "
          "SSU e procedimenti delle amministrazioni centrali, guide dell'Help Desk e regole tecniche. "
          "Il DPR 160/2010 è nella normativa (Normattiva)."),
+        ("cortecost", "Corte costituzionale", "Giurisprudenza", "https://dati.cortecostituzionale.it/",
+         lambda t: t.startswith("corte-cost"),
+         "Sentenze e ordinanze dal 2001 in materia tributaria, previdenziale e d'impresa, con testo integrale "
+         "(epigrafe, motivazione e dispositivo) dagli open data ufficiali della Corte, licenza CC BY-SA 3.0. "
+         "Il link apre la scheda della pronuncia sul sito della Corte"),
         ("ateco", "ATECO 2025 (InfoCamere/ISTAT)", "Guide operative", "https://ateco.infocamere.it/",
          lambda t: t == "ateco", "Classificazione completa con note di inclusione ed esclusione, una scheda per divisione."),
     ]
     for o, (fid, nome, cat, url, pred, descr) in enumerate(extra, 3):
         n = n_di(pred)
         if n:
-            c = cop_di(pred) if fid in ("inps", "mef", "gu", "ministeri") else f"{n} schede"
+            c = cop_di(pred) if fid in ("inps", "mef", "gu", "ministeri", "cortecost") else f"{n} schede"
             base_json["fonti"].append({"id": fid, "nome": nome, "cat": cat, "url": url, "copertura": f"{c}. {descr}", "ord": o})
     (arch / "base.json").write_text(json.dumps(base_json, ensure_ascii=False, indent=0), encoding="utf-8")
     tot = sum(f.stat().st_size for f in (arch / "testi").glob("*.json"))

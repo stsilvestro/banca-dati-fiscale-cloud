@@ -1288,6 +1288,8 @@ def main():
     dottrina.registra(sp)
     import vigenza  # date di vigenza degli articoli (Normattiva Open Data)
     vigenza.registra(sp)
+    import giurisprudenza  # Corte costituzionale (open data CC BY-SA 3.0)
+    giurisprudenza.registra(sp)
     import vettori  # ricerca per significato e ibrida
     vettori.registra(sp, apri_db, cartella_dati)
 
