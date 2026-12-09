@@ -649,11 +649,15 @@ def main():
     for (did, tipo, titolo, oggetto, data, url, fonte, note) in righe:
         aid = f"d{did}"
         if tipo == "norma":
-            rec = {"id": aid, "cat": "Normativa", "fonte": "normattiva", "tipo": tipo_norma(oggetto or titolo),
+            tn = tipo_norma(titolo or "")
+            rec = {"id": aid, "cat": "Normativa", "fonte": "normattiva",
+                   "tipo": tn if tn != "Atto normativo" else tipo_norma(oggetto or ""),
                    "num": (re.search(r"n\. ?(\d+)", titolo or "") or re.search(r"n\. ?(\d+)", oggetto or "") or [None, ""])[1],
                    "data": data or "", "titolo": (oggetto or titolo or "").strip().rstrip("."),
                    "sintesi": titolo if oggetto and titolo != oggetto else "",
-                   "rif": note or "", "url": url or ""}
+                   "rif": note or "", "url": url or "",
+                   # collezione di Normattiva da cui viene l'atto (le norme fondamentali scaricate una per una: "")
+                   "coll": (fonte or "").replace("Normattiva - ", "", 1) if (fonte or "").startswith("Normattiva - ") else ""}
         elif tipo.startswith("gu-") or tipo == "min-decreto":
             # Gazzetta Ufficiale: testo originario come pubblicato (titolo = estremi, oggetto = rubrica dell'atto).
             # min-decreto: decreti pubblicati solo sul sito del ministero, stessa forma
