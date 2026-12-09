@@ -348,6 +348,19 @@ NORME_FISSE = [
 FISCALE_NORMA = re.compile(r"impost|tribut|fiscal|iva\b|valore aggiunto|redditi|accertament|riscossion|sanzion|registro|"
                            r"bilancio|societ|crisi|contabil|revision|finanziaria|tuir|dogan|accis|bollo|successio|catast")
 
+# norme che citano nel testo le leggi tributarie principali: entrano nella pagina anche se il titolo
+# non è fiscale (leggi di settore, decreti sisma, regolamenti con articoli fiscali)
+CITA_FISCALI = ['"1986 n 917"', '"testo unico delle imposte sui redditi"', '"1972 n 633"', '"1973 n 600"',
+                '"1973 n 602"', '"1997 n 471"', '"1997 n 472"', '"1992 n 546"', '"1997 n 241"', '"1997 n 446"',
+                '"2000 n 212"', '"1986 n 131"', '"1990 n 346"', '"1972 n 642"', '"1998 n 322"', '"2023 n 111"']
+
+
+def norme_citanti(db) -> set[int]:
+    ids: set[int] = set()
+    for q in CITA_FISCALI:
+        ids.update(int(d) for (d,) in db.execute("SELECT doc_id FROM frammenti WHERE frammenti MATCH ?", (q,)))
+    return ids
+
 
 def senza_accenti(s: str) -> str:
     import unicodedata
@@ -593,8 +606,10 @@ def main():
         shutil.rmtree(arch / "testi")
     (arch / "testi").mkdir(parents=True, exist_ok=True)
 
+    citanti = norme_citanti(db)
     righe = [r for r in db.execute("SELECT id,tipo,titolo,oggetto,data,url,fonte,note FROM documenti WHERE tipo!='news' "
-                                   "ORDER BY data DESC, id DESC").fetchall() if nella_pagina(r[1], r[3], r[6])]
+                                   "ORDER BY data DESC, id DESC").fetchall()
+             if nella_pagina(r[1], r[3], r[6]) or (r[1] == "norma" and r[0] in citanti)]
     ammessi = {r[0] for r in righe}
     # una sola lettura di tutti i frammenti (doc_id non è indicizzato nella tabella FTS)
     testi: dict[int, list] = {}
@@ -695,7 +710,7 @@ def main():
             ix += [i for i in sorted(ix_testo.get(did, ())) if i not in ix]
             if ix:
                 rec["idx"] = ix
-        if tipo == "norma" and not rec["materie"] and not rec.get("idx") and not FISCALE_NORMA.search(senza_accenti(rec["titolo"])):
+        if tipo == "norma" and did not in citanti and not rec["materie"] and not rec.get("idx") and not FISCALE_NORMA.search(senza_accenti(rec["titolo"])):
             rec["_alt"] = 1  # atto non fiscale: nascosto di default
         sez = testi.get(did, [])
         if sez:
@@ -734,7 +749,8 @@ def main():
              "copertura": f"{cop.get('norma', (0,))[0]} atti in testo vigente: 15 leggi tributarie fondamentali e le collezioni "
                           "Testi Unici, Leggi finanziarie e di bilancio, Codici, più gli atti di materia fiscale, "
                           "previdenziale e societaria delle raccolte Decreti legislativi, DL e leggi di conversione, "
-                          "DL proroghe, Leggi delega e decreti delegati, Regolamenti governativi e ministeriali "
+                          "DL proroghe, Leggi delega e decreti delegati, Regolamenti governativi e ministeriali, "
+                          "e le altre norme che nel testo citano le leggi tributarie principali "
                           "(Open Data, CC BY 4.0).", "ord": 2},
         ],
     }
