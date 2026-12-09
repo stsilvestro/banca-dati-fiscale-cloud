@@ -509,11 +509,9 @@ _PAGINA_FISCALI = {"Decreti Legislativi", "DL e leggi di conversione", "DL proro
 
 def nella_pagina(tipo: str, oggetto: str, fonte: str) -> bool:
     import bdf
-    import fonti
     if tipo.startswith(("anac-", "inail-", "lavoro-", "adm-", "modello-", "dottrina-")):
         return False
-    if tipo.startswith("inps"):
-        return bool(fonti.FILTRO_INPS.search(oggetto or ""))
+    # INPS: tutta la prassi, senza filtro per gestione (scelta dell'utente del 09/12/2026)
     if tipo == "norma":
         f = fonte or ""
         if f == "Normattiva":
@@ -772,8 +770,7 @@ def main():
          "Verifica sul sito del ministero eventuali modifiche successive"),
         ("inps", "INPS", "Prassi", "https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa.html",
          lambda t: t.startswith("inps"),
-         "Gestioni artigiani e commercianti, lavoratori autonomi e professionisti, Gestione separata; "
-         "inoltre ISEE, RED e solleciti, 730, NASpI e DIS-COLL, assegno unico e assegni per il nucleo familiare. "
+         "Circolari, messaggi, note operative e delibere di tutte le gestioni, dal 2010. "
          "Testo integrale dal portale INPS."),
         ("mef", "MEF – Dipartimento delle Finanze", "Prassi",
          "https://www.finanze.gov.it/it/fiscalita/fiscalita-regionale-e-locale/",
