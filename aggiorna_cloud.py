@@ -14,7 +14,8 @@ import sqlite3
 import subprocess
 import sys
 import time
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
@@ -56,7 +57,8 @@ def main():
     ap.add_argument("--mensile", choices=["auto", "si", "no"], default="auto")
     ap.add_argument("--solo-notizie", action="store_true", help="solo notizie e Gazzetta Ufficiale (RSS)")
     a = ap.parse_args()
-    oggi = date.today()
+    # data italiana: l'aggiornamento del lunedì parte alle 00:30, cioè domenica sera in ora UTC
+    oggi = datetime.now(ZoneInfo("Europe/Rome")).date()
     anno = oggi.year
     mensile = a.mensile == "si" or (a.mensile == "auto" and oggi.day <= 7 and oggi.weekday() == 0)
 

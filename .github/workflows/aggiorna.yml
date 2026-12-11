@@ -1,13 +1,13 @@
 name: Aggiorna banca dati
 
 # Ogni giorno alle 6:30 (ora italiana, circa): notizie e Gazzetta Ufficiale (RSS).
-# Ogni lunedì alle 5:00: prassi AdE, INPS, MEF, Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive;
+# Ogni lunedì alle 00:30 (domenica 23:30 UTC; con l'ora legale le 01:30): prassi AdE, INPS, MEF, Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive;
 # il primo lunedì del mese anche norme, collezioni Normattiva, delibere, SARI, ATECO, vigenza e schede.
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
 on:
   schedule:
     - cron: "30 5 * * *"
-    - cron: "0 4 * * 1"
+    - cron: "30 23 * * 0"   # lunedì alle 00:30 ora solare italiana (01:30 con l'ora legale)
   workflow_dispatch:
     inputs:
       tipo:
