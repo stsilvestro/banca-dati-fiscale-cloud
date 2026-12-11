@@ -84,9 +84,11 @@ def main():
             esegui("vigenza", ["bdf.py", "vigenza"], esiti)
             # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
             esegui("vigenza articoli", ["bdf.py", "vigenza-articoli"], esiti, timeout=3 * 3600)
-            # sentenze e ordinanze della Corte costituzionale (open data, CC BY-SA 3.0): solo le nuove
-            esegui("corte costituzionale", ["bdf.py", "corte-costituzionale"], esiti, timeout=2 * 3600)
             esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
+        # sentenze e ordinanze della Corte costituzionale (open data, CC BY-SA 3.0): solo le nuove, ogni settimana
+        esegui("corte costituzionale", ["bdf.py", "corte-costituzionale"], esiti, timeout=2 * 3600)
+        # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
+        esegui("ocr pdf scansionati", ["ocr_senza_testo.py"], esiti)
         esegui("vettori", ["bdf.py", "vettori"], esiti)
         esegui("esporta drive", ["esporta_drive.py"], esiti)
 
