@@ -1,0 +1,29 @@
+name: Prova secret Cloudflare
+
+# Avvio manuale: controlla in pochi secondi token e ID account, senza mostrarli e senza pubblicare nulla.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Controllo
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          U: ${{ secrets.SITO_UTENTI }}
+        run: |
+          echo "Lunghezza ID account: ${#ACC} (attesa 32)"
+          echo "$ACC" | grep -Eq '^[0-9a-f]{32}$' && echo "ID account: formato corretto" || echo "::error::ID account in formato non valido"
+          echo "Lunghezza token: ${#T}"
+          case "$T" in *" "*|*$'\n'*) echo "::warning::Il token contiene spazi o a capo: ricopialo";; esac
+          curl -s -H "Authorization: Bearer $T" https://api.cloudflare.com/client/v4/user/tokens/verify \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);print('Token:', (d.get('result') or {}).get('status') or 'NON VALIDO', '|', '; '.join(e.get('message','') for e in d.get('errors',[])))"
+          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$ACC/pages/projects" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);print('Cloudflare Pages su questo account:', 'OK' if d.get('success') else 'NO', '|', '; '.join(f\"{e.get('code')} {e.get('message','')}\" for e in d.get('errors',[])))"
+          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts?per_page=5" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);r=d.get('result') or [];print('Account visibili dal token:', len(r));import os;a=os.environ['ACC'];print('L ID account inserito è tra questi:', any(x.get('id')==a for x in r))"
+          N=$(printf '%s' "$U" | tr ';' '\n' | grep -c ':' || true); echo "Utenti in SITO_UTENTI: $N"
