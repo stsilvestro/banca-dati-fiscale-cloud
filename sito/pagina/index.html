@@ -500,7 +500,7 @@ button.nvstep:not(:disabled):hover{background:var(--tealbg)}
       <div class="hmhero">
         <div>
           <h1 id="hmT">L'intelligenza artificiale per il commercialista. Risposte fondate su fonti ufficiali.</h1>
-          <p>Norme vigenti da Normattiva, prassi di Agenzia delle Entrate, INPS e MEF, giurisprudenza e notizie del giorno in un'unica banca dati dello studio. <span class="nosito">La Chat AI risponde citando gli atti, e ogni citazione apre il testo da cui nasce.</span><span class="solosito-i">Le domande si fanno su claude.ai, che cerca in questa banca dati e risponde citando gli atti.</span></p>
+          <p>Norme vigenti da Normattiva, prassi di Agenzia delle Entrate, INPS e MEF, giurisprudenza e notizie del giorno in un'unica banca dati dello studio. <span class="nosito">La Chat AI risponde citando gli atti, e ogni citazione apre il testo da cui nasce.</span><span class="solosito-i">Le domande si fanno nella Chat AI della pagina su claude.ai, che cerca in questa banca dati e risponde citando gli atti.</span></p>
           <div class="hmcta"><a class="hmb p" href="#indice">Entra nella banca dati</a><a class="hmb s" href="#chat">Apri la Chat AI</a></div>
         </div>
         <div class="hmfig" aria-label="La banca dati oggi">
@@ -543,16 +543,16 @@ button.nvstep:not(:disabled):hover{background:var(--tealbg)}
   <section class="view" id="v-chat">
     <div class="dom solosito" aria-labelledby="domT">
       <h2 class="sec" id="domT">Fai una domanda</h2>
-      <p class="lead">Le domande si fanno nella chat di claude.ai, con il tuo account: Claude cerca nella banca dati dello studio, aggiornata ogni giorno in automatico, e se serve sul web con Perplexity, e risponde citando norme e prassi con i link agli atti.</p>
+      <p class="lead">Le domande si fanno nella Chat AI della banca dati, sulla pagina dello studio in claude.ai (serve l'accesso con il tuo account Claude): cerca nell'archivio e, se serve, sul web con Perplexity, risponde citando norme e prassi con i link agli atti e salva la conversazione con le altre.</p>
       <label for="domQ" class="note">Scrivi la domanda come la faresti a un collega</label>
       <textarea id="domQ" placeholder="Es.: un forfetario che supera 85.000 euro di ricavi in corso d'anno da quando esce dal regime?"></textarea>
-      <div class="azioni"><a id="domVai" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Chiedi su claude.ai</a><button type="button" id="domCopia">Copia la domanda</button></div>
+      <div class="azioni"><a id="domVai" href="https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat" target="_blank" rel="noopener noreferrer">Chiedi alla Chat AI della banca dati</a><button type="button" id="domCopia">Copia la domanda</button></div>
       <ol>
-        <li>Si apre claude.ai con la domanda già scritta: controllala e inviala.</li>
-        <li>La skill dello studio per i quesiti fiscali si attiva da sola; se vuoi, inizia la domanda con «Usa la banca dati dello studio».</li>
-        <li>Se claude.ai non riceve il testo, incollalo tu: con «Copia la domanda» è già negli appunti.</li>
+        <li>Si apre la Chat AI della pagina su claude.ai con la domanda già scritta: controllala e inviala.</li>
+        <li>La domanda viene anche copiata negli appunti: se il campo della chat è vuoto, incollala con Ctrl+V.</li>
+        <li>Per una domanda generale, non legata alla banca dati, puoi usare <a id="domNew" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">una nuova chat di claude.ai</a>.</li>
       </ol>
-      <p class="note">Le chat, le pratiche e le fonti personali salvate in passato restano nella <a href="https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w" target="_blank" rel="noopener noreferrer">pagina su claude.ai</a>.</p>
+      <p class="note">Le chat, le pratiche e le fonti personali restano nella <a href="https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w" target="_blank" rel="noopener noreferrer">pagina su claude.ai</a>.</p>
     </div>
     <div class="chat">
       <aside class="chside" aria-label="Le tue chat">
@@ -1140,13 +1140,20 @@ function route(){
 /* Sito fuori da claude.ai: niente Chat AI integrata, si chiede su claude.ai con la domanda già scritta */
 if(typeof claude==='undefined'){document.body.classList.add('sito');
   for(const a of document.querySelectorAll('a[href="#chat"]')){const t=[...a.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());
-    if(t)t.textContent=t.textContent.replace(/Apri la Chat AI|Chat AI/,m=>m==='Chat AI'?'Fai una domanda':'Fai una domanda');const b=a.querySelector('b');if(b&&b.textContent==='Chat AI'){b.textContent='Fai una domanda';const s=a.querySelector('span');if(s)s.textContent='La domanda si apre nella chat di claude.ai, che cerca nella banca dati dello studio e risponde citando gli atti.'}}
-  const q=$('#domQ'),vai=$('#domVai'),url=()=>'https://claude.ai/new'+(q.value.trim()?'?q='+encodeURIComponent(q.value.trim()):'');
-  q.addEventListener('input',()=>{vai.href=url()});
+    if(t)t.textContent=t.textContent.replace(/Apri la Chat AI|Chat AI/,m=>m==='Chat AI'?'Fai una domanda':'Fai una domanda');const b=a.querySelector('b');if(b&&b.textContent==='Chat AI'){b.textContent='Fai una domanda';const s=a.querySelector('span');if(s)s.textContent='La domanda si apre nella Chat AI della pagina su claude.ai, che cerca nella banca dati e risponde citando gli atti.'}}
+  const q=$('#domQ'),vai=$('#domVai'),nw=$('#domNew'),testo=()=>q.value.trim().slice(0,4000),
+    url=()=>'https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(testo()?'?q='+encodeURIComponent(testo()):''),
+    urlNew=()=>'https://claude.ai/new'+(testo()?'?q='+encodeURIComponent(testo()):'');
+  q.addEventListener('input',()=>{vai.href=url();nw.href=urlNew()});
+  nw.addEventListener('click',()=>{nw.href=urlNew()});
   vai.addEventListener('click',()=>{vai.href=url();if(q.value.trim()&&navigator.clipboard)navigator.clipboard.writeText(q.value.trim()).catch(()=>{})});
   $('#domCopia').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(q.value.trim());toast('Domanda copiata')}catch(e){q.select();toast('Seleziona e copia con Ctrl+C')}});
 }
-window.addEventListener('hashchange',route);route();
+/* domanda passata dall'indirizzo (#chat?q=...), per esempio dal sito della banca dati: si scrive nel campo, non si invia */
+function chDaURL(){const[v,qs]=location.hash.slice(1).split('?');if(v!=='chat'||!qs)return;const q=new URLSearchParams(qs).get('q');if(!q)return;
+  const t=$('#chQ');if(t&&!t.value.trim()){t.value=q.slice(0,4000);t.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>t.focus(),50)}
+  try{history.replaceState(null,'','#chat')}catch(e){}}
+window.addEventListener('hashchange',route);route();chDaURL();window.addEventListener('hashchange',chDaURL);
 
 /* Parole nel testo: si scaricano i blocchi degli atti filtrati; oltre 12 blocchi si chiede conferma */
 let TXQ={q:'',fatti:new Set(),hit:new Set(),corsa:null,ok:false};
