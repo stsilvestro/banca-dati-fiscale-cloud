@@ -1,0 +1,261 @@
+{
+ "aggiornato": "10/12/2026",
+ "nota": "Testate delle voci dell'Indice scritte sugli atti della banca dati (norme Normattiva e prassi ufficiale). Testo originale dello studio: non deriva da fonti a pagamento. Le esporta esporta_pagina.py in archivio/testate_indice.json.",
+ "voci": {
+  "fisco:accertamento": {
+   "t": "L'accertamento è l'attività con cui l'amministrazione finanziaria controlla le dichiarazioni e rettifica redditi, IVA e altre imposte quando risultano omessi, incompleti o infedeli. Per le imposte sui redditi la disciplina è nel D.P.R. 600/1973 (in particolare artt. 32, 33, 37-43), per l'IVA negli artt. 51-57 del D.P.R. 633/1972.\n\nLa voce comprende i poteri istruttori (accessi, ispezioni, verifiche, questionari e indagini finanziarie), i metodi di accertamento (analitico, analitico-induttivo, induttivo, sintetico) e le garanzie del contribuente previste dallo Statuto (L. 212/2000), tra cui il contraddittorio preventivo dell'art. 6-bis. Gli strumenti deflativi sono l'accertamento con adesione (D.Lgs. 218/1997) e l'autotutela."
+  },
+  "fisco:acconti-d-imposta": {
+   "t": "Gli acconti sono versamenti anticipati dell'imposta dovuta per il periodo in corso, calcolati di norma sull'imposta dell'anno precedente (metodo storico) oppure su quella che si prevede di dovere (metodo previsionale). Per IRPEF, IRES e IRAP la regola generale è nella L. 97/1977 e nell'art. 17 del D.P.R. 435/2001; i termini di versamento seguono quelli delle imposte sui redditi.\n\nLa cartella raccoglie le regole dei singoli acconti: IRPEF, IRES, IRAP, cedolare secca, imposte sostitutive dei forfetari e dei minimi, IVIE, IVAFE e imposta sulle cripto-attività. Un acconto insufficiente si regolarizza con il ravvedimento operoso (art. 13 D.Lgs. 472/1997)."
+  },
+  "fisco:agevolazione-per-acquisto-di-beni-strumentali-c-d-sabatini": {
+   "t": "La \"Nuova Sabatini\" (art. 2 del D.L. 69/2013) sostiene le micro, piccole e medie imprese che acquistano, anche in leasing, macchinari, impianti, attrezzature e beni strumentali nuovi, compresi hardware, software e tecnologie digitali. L'impresa ottiene un finanziamento bancario o un leasing e il Ministero delle imprese e del made in Italy concede un contributo in conto impianti commisurato agli interessi.\n\nLa voce tratta requisiti delle imprese e dei beni, caratteristiche del finanziamento, misura del contributo, procedura di domanda ed erogazione, cumulabilità con altre agevolazioni e trattamento contabile e fiscale del contributo."
+  },
+  "fisco:agricoltura": {
+   "t": "Il settore agricolo ha regole proprie nelle imposte sui redditi, nell'IVA e nell'IRAP. Il reddito dei terreni si determina su base catastale come reddito dominicale e agrario (artt. 25-37 TUIR); l'art. 32 definisce le attività agricole, comprese quelle connesse dell'art. 2135 c.c., e l'art. 56-bis disciplina alcune attività connesse con determinazione forfetaria.\n\nAi fini IVA il regime speciale dei produttori agricoli (art. 34 D.P.R. 633/1972) consente la detrazione forfetaria in base alle percentuali di compensazione; l'art. 34-bis riguarda le attività agricole connesse. La voce comprende anche adempimenti contabili, registri obbligatori e IRAP del settore."
+  },
+  "fisco:agriturismo": {
+   "t": "L'agriturismo è l'attività di ricezione e ospitalità svolta dall'imprenditore agricolo attraverso la propria azienda, in rapporto di connessione con l'attività agricola, che deve restare principale (L. 96/2006). Le regioni disciplinano requisiti, autorizzazioni e aspetti igienico-sanitari.\n\nSul piano fiscale l'art. 5 della L. 413/1991 prevede la determinazione forfetaria del reddito, salvo opzione per il regime ordinario, e un regime IVA forfetario con detrazione in misura fissa. La voce tratta inoltre le attività assimilate, gli adempimenti contabili e l'IRAP."
+  },
+  "fisco:agroenergie": {
+   "t": "Le agroenergie sono l'energia elettrica, il calore, i carburanti e i prodotti chimici di origine agroforestale prodotti e ceduti dall'imprenditore agricolo. L'art. 1, comma 423, della L. 266/2005 le considera attività agricole connesse ai sensi dell'art. 2135 c.c.: entro i limiti previsti producono reddito agrario, mentre oltre quei limiti il reddito si determina in modo forfetario.\n\nLa voce indica soggetti interessati e attività agevolabili e spiega il trattamento ai fini delle imposte sui redditi, dell'IRAP e dell'IVA."
+  },
+  "fisco:ammortamenti": {
+   "t": "L'ammortamento ripartisce il costo dei beni a utilità pluriennale tra gli esercizi in cui vengono utilizzati. Per le imprese la deducibilità fiscale delle quote è regolata dagli artt. 102 (beni materiali), 102-bis e 103 (beni immateriali e avviamento) del TUIR, con i coefficienti del D.M. 31 dicembre 1988; per i professionisti vale l'art. 54 del TUIR.\n\nIn bilancio l'ammortamento segue i principi contabili (OIC 16 e OIC 24). La voce tratta anche le agevolazioni sugli investimenti, i beni in affitto d'azienda e le differenze tra valori civilistici e fiscali."
+  },
+  "fisco:antiriciclaggio": {
+   "t": "La normativa antiriciclaggio (D.Lgs. 231/2007) impone ai professionisti, tra cui commercialisti, esperti contabili e consulenti del lavoro, obblighi di adeguata verifica della clientela, di conservazione dei dati e di segnalazione delle operazioni sospette all'UIF. L'intensità dei controlli dipende dal rischio: verifica semplificata, ordinaria o rafforzata.\n\nLa voce comprende identificazione del cliente e del titolare effettivo, valutazione del rischio, regole tecniche degli organismi di autoregolamentazione, limiti all'uso del contante (art. 49) e sanzioni."
+  },
+  "fisco:associati-in-partecipazione": {
+   "t": "Con l'associazione in partecipazione (artt. 2549-2554 c.c.) l'associante attribuisce all'associato una partecipazione agli utili della propria impresa in cambio di un apporto. Dal 2015 (D.Lgs. 81/2015) l'associato persona fisica non può più apportare lavoro, nemmeno in parte.\n\nSul piano fiscale gli utili spettanti all'associato con apporto di capitale sono redditi di capitale (art. 44 TUIR); per l'associante la deducibilità segue l'art. 109 TUIR. La voce riepiloga anche l'inquadramento previdenziale e assistenziale dei rapporti ancora in essere."
+  },
+  "fisco:autoveicoli": {
+   "t": "Per gli autoveicoli la deduzione dei costi e la detrazione dell'IVA dipendono da chi li utilizza e per quale attività. Nelle imposte sui redditi l'art. 164 TUIR distingue i veicoli strumentali, quelli dati in uso promiscuo ai dipendenti e quelli a deducibilità limitata, con tetti di costo e percentuali diverse; l'IVA sull'acquisto e sulle spese è detraibile secondo l'art. 19-bis1 del D.P.R. 633/1972.\n\nLa voce tratta classificazione dei veicoli, agenti e rappresentanti di commercio, professionisti, fringe benefit per i dipendenti (art. 51, comma 4, TUIR) e acquisti, noleggi e cessioni di veicoli, anche usati o dall'estero."
+  },
+  "fisco:bilancio": {
+   "t": "Il bilancio d'esercizio delle società di capitali è composto da stato patrimoniale, conto economico, rendiconto finanziario e nota integrativa ed è redatto secondo gli artt. 2423-2435-ter c.c. e i principi contabili OIC. Le imprese minori possono usare la forma abbreviata (art. 2435-bis) e le micro-imprese quella semplificata (art. 2435-ter).\n\nLa voce spiega schemi e criteri di valutazione, documenti da allegare (relazione sulla gestione, relazioni degli organi di controllo), deposito al Registro imprese e rendicontazione di sostenibilità per le imprese obbligate."
+  },
+  "fisco:bonus-arredo": {
+   "t": "Il bonus mobili è una detrazione IRPEF per l'acquisto di mobili e grandi elettrodomestici destinati a un immobile oggetto di interventi di recupero edilizio agevolati. È previsto dall'art. 16, comma 2, del D.L. 63/2013, più volte prorogato e modificato nell'importo massimo di spesa.\n\nLa voce indica a chi spetta, quali beni sono agevolabili, il collegamento necessario con i lavori sull'immobile, i pagamenti tracciabili richiesti, la documentazione da conservare e le modalità di detrazione in dichiarazione."
+  },
+  "fisco:bonus-facciate-fino-al-2022": {
+   "t": "Il bonus facciate (art. 1, commi 219-224, della L. 160/2019) era una detrazione per gli interventi di recupero o restauro della facciata esterna degli edifici situati nelle zone A e B o assimilate. La misura è cessata con le spese sostenute nel 2022; per le spese di quegli anni le rate di detrazione continuano.\n\nLa voce ricostruisce ambito di applicazione, interventi agevolabili, adempimenti e regole fiscali, utili per controllare le detrazioni ancora in corso e le opzioni di cessione o sconto in fattura esercitate."
+  },
+  "fisco:bonus-verde-fino-al-2024": {
+   "t": "Il bonus verde (art. 1, commi 12-15, della L. 205/2017) era una detrazione IRPEF per la sistemazione a verde di aree scoperte private, giardini e coperture a verde, prorogata fino alle spese del 2024. Per le spese sostenute fino a quella data la detrazione prosegue in rate annuali.\n\nLa voce riepiloga soggetti e immobili interessati, interventi agevolabili, limiti di spesa, pagamenti tracciabili e documentazione da conservare."
+  },
+  "fisco:cedolare-secca": {
+   "t": "La cedolare secca è un regime opzionale per i canoni di locazione di immobili abitativi: sostituisce IRPEF e addizionali e, per i contratti a cui si applica, anche l'imposta di registro e di bollo. È disciplinata dall'art. 3 del D.Lgs. 23/2011; per i contratti a canone concordato è prevista un'aliquota ridotta, collegata alla L. 431/1998.\n\nLa voce spiega chi può scegliere il regime, la comunicazione al conduttore della rinuncia agli aggiornamenti del canone, la determinazione e il versamento dell'imposta, la revoca dell'opzione, le sanzioni e il ravvedimento."
+  },
+  "fisco:certificazioni-del-sostituto": {
+   "t": "Il sostituto d'imposta che opera ritenute deve certificarle al percipiente e comunicarle all'Agenzia delle Entrate. La Certificazione Unica (art. 4, commi 6-ter e seguenti, del D.P.R. 322/1998) attesta redditi corrisposti e ritenute operate; il modello 770 riepiloga ritenute, versamenti e compensazioni dell'anno.\n\nLa voce tratta termini di consegna e di invio telematico, contenuto dei modelli, CUPE per gli utili e i proventi equiparati, e sanzioni per l'omessa, tardiva o errata trasmissione."
+  },
+  "fisco:cessione-del-credito-e-sconto-in-fattura": {
+   "t": "Con l'art. 121 del D.L. 34/2020 i beneficiari delle detrazioni edilizie potevano scegliere, al posto della detrazione, lo sconto in fattura dal fornitore o la cessione del credito d'imposta. Interventi successivi, tra cui il D.L. 11/2023, hanno bloccato queste opzioni per i nuovi interventi, salvo eccezioni e regole transitorie, e limitato le cessioni successive.\n\nLa voce tratta ambito soggettivo, visto di conformità e asseverazioni, controlli e responsabilità dei cessionari (art. 121, commi 4-6), correzione degli errori nelle comunicazioni e regime dei crediti già ceduti."
+  },
+  "fisco:co-co-co": {
+   "t": "Le collaborazioni coordinate e continuative sono rapporti di lavoro autonomo prestati in modo continuativo e coordinato con il committente (art. 409 c.p.c.). Dal 2016, se le modalità di esecuzione sono organizzate dal committente, si applica la disciplina del lavoro subordinato (art. 2 D.Lgs. 81/2015).\n\nSul piano fiscale i compensi sono redditi assimilati al lavoro dipendente (art. 50, comma 1, lett. c-bis, TUIR); sul piano previdenziale sono iscritti alla Gestione separata INPS (art. 2, comma 26, L. 335/1995). La voce spiega anche gli adempimenti del committente."
+  },
+  "fisco:codici-ateco": {
+   "t": "La classificazione ATECO dell'ISTAT individua l'attività economica dell'impresa o del professionista ed è usata nelle comunicazioni al Registro imprese, nelle dichiarazioni fiscali, negli ISA e nel regime forfetario (coefficienti di redditività). Dal 2025 è in vigore la classificazione ATECO 2025, che ha sostituito ATECO 2007.\n\nLa voce aiuta a individuare il codice corretto e a confrontare le due versioni; la banca dati contiene la classificazione ATECO 2025 completa, con le note di inclusione ed esclusione."
+  },
+  "fisco:compensazione-tra-crediti-e-debiti": {
+   "t": "La compensazione consente di usare i crediti d'imposta e contributivi per pagare altri debiti tramite il modello F24. È orizzontale quando il credito paga un tributo diverso (art. 17 D.Lgs. 241/1997), verticale quando riduce lo stesso tributo.\n\nLa voce tratta il limite annuo compensabile, il visto di conformità per i crediti oltre le soglie previste, l'obbligo di usare i servizi telematici dell'Agenzia, il divieto di compensare in presenza di debiti iscritti a ruolo oltre la soglia di legge (art. 31 D.L. 78/2010) e le sanzioni per l'uso di crediti non spettanti o inesistenti."
+  },
+  "fisco:concordato-preventivo-biennale": {
+   "t": "Il concordato preventivo biennale (D.Lgs. 13/2024) permette ai contribuenti che applicano gli ISA, e per il solo 2024 ai forfetari, di accettare una proposta dell'Agenzia delle Entrate che fissa il reddito d'impresa o di lavoro autonomo e il valore della produzione IRAP per due periodi d'imposta. Il maggior reddito effettivo non è tassato; un reddito inferiore non riduce le imposte.\n\nLa voce spiega requisiti e cause di esclusione, adesione, effetti su imposte e contributi, cause di cessazione e decadenza; il D.Lgs. 81/2025 ha modificato più punti della disciplina."
+  },
+  "fisco:condominio-aspetti-civilistici": {
+   "t": "Il condominio negli edifici è regolato dagli artt. 1117-1139 del codice civile e dalle disposizioni di attuazione, riformati dalla L. 220/2012. Le norme definiscono le parti comuni, i diritti e gli obblighi dei condomini, la ripartizione delle spese secondo le tabelle millesimali e il funzionamento dell'assemblea.\n\nLa voce tratta nomina, compiti e responsabilità dell'amministratore, regolamento di condominio, maggioranze per le delibere, innovazioni e uso delle parti comuni."
+  },
+  "fisco:condominio-aspetti-fiscali": {
+   "t": "Il condominio non svolge attività d'impresa ma è sostituto d'imposta: sui corrispettivi per appalti di opere o servizi opera una ritenuta d'acconto (art. 25-ter D.P.R. 600/1973), la versa e la certifica, e presenta il modello 770 e la Certificazione Unica.\n\nLa voce tratta anche la tenuta della contabilità, la comunicazione all'Agenzia delle spese per interventi sulle parti comuni, che consente ai condomini di fruire delle detrazioni edilizie, e i redditi delle parti comuni produttive di reddito."
+  },
+  "fisco:conservazione-elettronica": {
+   "t": "La conservazione elettronica garantisce nel tempo integrità, autenticità e leggibilità dei documenti informatici, comprese fatture elettroniche, libri e registri contabili. Le regole sono nel Codice dell'amministrazione digitale (D.Lgs. 82/2005), nelle linee guida AgID e, per gli effetti fiscali, nel D.M. 17 giugno 2014.\n\nLa voce spiega la procedura di conservazione, i documenti interessati, i termini e il servizio gratuito dell'Agenzia delle Entrate per le fatture elettroniche."
+  },
+  "fisco:contabilita-semplificata-per-cassa": {
+   "t": "La contabilità semplificata è il regime naturale delle imprese individuali e delle società di persone che non superano i limiti di ricavi dell'art. 18 del D.P.R. 600/1973. Dal 2017 il reddito si determina per cassa, cioè come differenza tra ricavi incassati e spese pagate nel periodo, con le correzioni previste dall'art. 66 TUIR.\n\nLa voce tratta obblighi contabili e registri, determinazione del reddito, riporto delle perdite (art. 8 TUIR, modificato dalla L. 145/2018), correzione degli errori contabili e rapporti con il concordato preventivo biennale."
+  },
+  "fisco:contenzioso": {
+   "t": "Il processo tributario è regolato dal D.Lgs. 546/1992, riformato dalla L. 130/2022 e dai decreti attuativi della riforma fiscale. Si svolge davanti alle Corti di giustizia tributaria di primo e secondo grado e, per i motivi di legittimità, davanti alla Corte di Cassazione; dal 2019 è interamente telematico.\n\nLa voce tratta atti impugnabili, termini e contenuto del ricorso, reclamo e mediazione dove ancora applicabili, conciliazione, sospensione dell'atto, appello, ricorso per Cassazione e processo tributario telematico."
+  },
+  "fisco:contributi-previdenziali": {
+   "t": "Imprenditori, lavoratori autonomi e collaboratori versano contributi alle gestioni previdenziali in base all'attività svolta: gestioni artigiani e commercianti dell'INPS (IVS), Gestione separata (art. 2, comma 26, L. 335/1995), gestioni agricole ed ENASARCO per gli agenti di commercio.\n\nLa voce spiega soggetti obbligati, minimali e massimali, aliquote, termini e modalità di versamento, riduzioni (ad esempio per i forfetari) e il collegamento con la dichiarazione dei redditi (quadro RR)."
+  },
+  "fisco:corrispettivi-telematici": {
+   "t": "Dal 2020 i commercianti al minuto e i soggetti assimilati dell'art. 22 del D.P.R. 633/1972 devono memorizzare e trasmettere telematicamente i corrispettivi giornalieri all'Agenzia delle Entrate (art. 2 D.Lgs. 127/2015), con registratori telematici o con la procedura web dell'Agenzia. Il documento commerciale ha sostituito scontrini e ricevute fiscali.\n\nLa voce tratta soggetti obbligati ed esonerati, strumenti tecnologici, adempimenti, casi particolari, collegamento con i pagamenti elettronici e sanzioni."
+  },
+  "fisco:crediti-d-imposta": {
+   "t": "I crediti d'imposta sono agevolazioni che danno diritto a ridurre imposte e contributi dovuti, di regola in compensazione con il modello F24 (art. 17 D.Lgs. 241/1997). Ogni credito ha una legge istitutiva propria, che fissa beneficiari, spese agevolabili, misura, limiti, modalità di utilizzo e obblighi di comunicazione.\n\nLa cartella raccoglie le principali misure per le imprese, tra cui Industria 4.0, Transizione 5.0, ricerca e sviluppo, Mezzogiorno e ZES, bonus POS. Indica per ciascuna requisiti, adempimenti, controlli e conseguenze dell'utilizzo di crediti non spettanti o inesistenti."
+  },
+  "fisco:cripto-attivita": {
+   "t": "Dal 2023 le cripto-attività hanno una disciplina fiscale espressa: le plusvalenze realizzate da persone fisiche fuori dall'attività d'impresa sono redditi diversi (art. 67, comma 1, lett. c-sexies, TUIR, introdotta dalla L. 197/2022) e le cripto-attività detenute vanno indicate nel quadro RW.\n\nLa voce tratta la definizione di cripto-attività, la determinazione delle plusvalenze e minusvalenze, l'imposta sul valore delle cripto-attività detenute e la sua alternativa all'IVAFE, e gli obblighi di monitoraggio fiscale."
+  },
+  "fisco:crisi-d-impresa": {
+   "t": "Il Codice della crisi d'impresa e dell'insolvenza (D.Lgs. 14/2019), in vigore dal 15 luglio 2022, ha sostituito la legge fallimentare. Prevede strumenti di allerta e di emersione anticipata, come la composizione negoziata della crisi, e procedure di regolazione: accordi di ristrutturazione, piano di ristrutturazione soggetto a omologazione, concordato preventivo e liquidazione giudiziale.\n\nLa voce tratta gli adeguati assetti organizzativi dell'impresa (art. 2086 c.c.), i doveri degli organi di controllo, la transazione fiscale e previdenziale, le procedure per i soggetti sovraindebitati e l'albo dei gestori delle procedure."
+  },
+  "fisco:detrazione-50-colonnine-ricarica-fino-al-2021": {
+   "t": "La detrazione per l'acquisto e la posa in opera di infrastrutture di ricarica dei veicoli elettrici (art. 16-ter del D.L. 63/2013, introdotto dalla L. 145/2018) spettava nella misura del 50% per le spese sostenute fino al 31 dicembre 2021, in dieci rate annuali. Per le spese successive le colonnine sono agevolate solo se trainate da interventi Superbonus.\n\nLa voce ricostruisce la disciplina in vigore fino al 2021, utile per le rate ancora in detrazione: soggetti, interventi agevolabili, limiti di spesa e adempimenti."
+  },
+  "fisco:detrazione-75-barriere-architettoniche-fino-al-2025": {
+   "t": "La detrazione del 75% per gli interventi che eliminano le barriere architettoniche in edifici esistenti (art. 119-ter del D.L. 34/2020, introdotto dalla L. 197/2022) riguardava le spese sostenute fino al 31 dicembre 2025, ripartite in cinque rate. Il D.L. 212/2023 ne ha ristretto l'ambito ai soli interventi su scale, rampe, ascensori, servoscala e piattaforme elevatrici.\n\nLa voce indica soggetti e immobili interessati, interventi agevolabili, limiti di spesa, asseverazioni e documentazione, utili per le rate ancora in corso."
+  },
+  "fisco:detrazione-per-interventi-di-recupero-edilizio": {
+   "t": "La detrazione IRPEF per gli interventi di recupero del patrimonio edilizio è disciplinata dall'art. 16-bis TUIR e, per percentuali e limiti di spesa in vigore anno per anno, dall'art. 16 del D.L. 63/2013, più volte modificato dalle leggi di bilancio. Spetta a chi possiede o detiene l'immobile e sostiene la spesa, in dieci rate annuali.\n\nLa voce tratta interventi agevolabili (manutenzione straordinaria, restauro, ristrutturazione, anche sulle parti comuni), pagamento con bonifico parlante, documentazione, comunicazione all'ENEA dove richiesta e passaggio delle rate residue in caso di vendita o successione."
+  },
+  "fisco:detrazioni-per-carichi-di-famiglia": {
+   "t": "Le detrazioni per carichi di famiglia (art. 12 TUIR) riducono l'IRPEF per il coniuge e gli altri familiari fiscalmente a carico, cioè con un reddito complessivo entro la soglia di legge. Dal marzo 2022, con l'assegno unico universale (D.Lgs. 230/2021), le detrazioni per i figli spettano solo dai 21 anni in su, oltre che per alcuni casi particolari.\n\nLa voce spiega chi è a carico, come si calcolano le detrazioni in base al reddito, la ripartizione tra i genitori e le regole per coniuge, figli e ascendenti conviventi."
+  },
+  "fisco:detrazioni-misure-e-regimi-a-favore-del-lavoro-dipendente-e-assimilati": {
+   "t": "Per i redditi di lavoro dipendente e assimilati il TUIR prevede detrazioni specifiche (art. 13) che decrescono al crescere del reddito, a cui negli ultimi anni le leggi di bilancio hanno affiancato misure di riduzione del cuneo fiscale e trattamenti integrativi.\n\nLa voce raccoglie queste misure insieme ai regimi agevolati per i lavoratori che trasferiscono la residenza in Italia (D.Lgs. 209/2023, che ha sostituito il regime degli impatriati del D.Lgs. 147/2015 per i nuovi trasferimenti) e alle regole per la mobilità internazionale."
+  },
+  "fisco:dichiarazioni-fiscali": {
+   "t": "Le dichiarazioni fiscali sono i modelli con cui i contribuenti comunicano redditi, imposte e dati all'Agenzia delle Entrate. Le regole generali su contenuto, termini e modalità di presentazione sono nel D.P.R. 322/1998; i modelli e le istruzioni sono approvati ogni anno con provvedimento dell'Agenzia.\n\nLa cartella tratta i singoli modelli: 730 e Redditi Persone fisiche, Redditi Società di persone, Società di capitali ed Enti non commerciali, IRAP, IVA e 770, con le novità dell'anno, la dichiarazione integrativa e le sanzioni per omissioni e infedeltà."
+  },
+  "fisco:diritto-annuale-cciaa": {
+   "t": "Il diritto annuale è il tributo dovuto ogni anno alla Camera di commercio dalle imprese iscritte o annotate nel Registro imprese e dai soggetti iscritti al REA (art. 18 della L. 580/1993). L'importo è fisso per alcune categorie e in proporzione al fatturato per le altre; le Camere possono applicare maggiorazioni.\n\nLa voce spiega importi per le imprese già iscritte e per le nuove iscrizioni, termini e modalità di versamento con F24, ravvedimento e sanzioni per l'omesso pagamento."
+  },
+  "fisco:ecobonus": {
+   "t": "L'ecobonus è la detrazione per gli interventi di riqualificazione energetica degli edifici esistenti, prevista dall'art. 14 del D.L. 63/2013 (originariamente dalla L. 296/2006). Le percentuali e le spese ammesse variano in base al tipo di intervento e all'anno di sostenimento della spesa; per i condomini sono previste aliquote maggiorate.\n\nLa voce tratta interventi agevolabili (cappotto termico, infissi, impianti di climatizzazione, schermature solari), requisiti tecnici, asseverazioni, comunicazione all'ENEA, pagamenti e documentazione."
+  },
+  "fisco:erogazioni-liberali-delle-imprese": {
+   "t": "Le erogazioni liberali delle imprese sono deducibili dal reddito d'impresa nei limiti dell'art. 100 TUIR, oppure danno diritto a crediti d'imposta previsti da leggi speciali, come l'Art bonus per la cultura (art. 1 del D.L. 83/2014). Le donazioni agli enti del Terzo settore seguono l'art. 83 del D.Lgs. 117/2017.\n\nLa voce indica i beneficiari, i limiti di deducibilità o la misura del credito, i pagamenti tracciabili richiesti e il trattamento IVA delle cessioni gratuite di beni."
+  },
+  "fisco:fatturazione-elettronica": {
+   "t": "Dal 2019 la fattura elettronica attraverso il Sistema di Interscambio è obbligatoria per le operazioni tra soggetti residenti (art. 1, comma 3, D.Lgs. 127/2015); dal 2024 l'obbligo riguarda anche i forfetari. Le operazioni con l'estero si comunicano con lo stesso sistema (esterometro integrato).\n\nLa voce spiega processo di fatturazione e formato XML, canali di trasmissione e ricezione, deleghe agli intermediari, soggetti obbligati ed esonerati, conservazione, adempimenti collegati e sanzioni."
+  },
+  "fisco:ilia-friuli-venezia-giulia": {
+   "t": "L'ILIA è l'imposta locale immobiliare autonoma della Regione Friuli Venezia Giulia, istituita dalla L.R. 17/2022, che dal 2023 sostituisce l'IMU nei comuni della regione. Riprende in larga parte la struttura dell'IMU (presupposto, soggetti passivi, base imponibile), con aliquote, agevolazioni e adempimenti definiti dalla legge regionale e dai comuni.\n\nLa voce tratta abitazione principale e pertinenze, base imponibile, aliquote, versamenti, dichiarazione, accertamento e contenzioso."
+  },
+  "fisco:imi-provincia-autonoma-di-bolzano": {
+   "t": "L'IMI è l'imposta municipale immobiliare della Provincia autonoma di Bolzano (L.P. 3/2014), applicata dal 2014 al posto dell'IMU. Presupposto, soggetti passivi e base imponibile ricalcano l'IMU, mentre aliquote, detrazioni ed esenzioni sono fissate dalla legge provinciale e dai comuni.\n\nLa voce tratta abitazione principale, fabbricati rurali, aliquote, versamenti, dichiarazione, accertamento e contenzioso."
+  },
+  "fisco:imis-provincia-autonoma-di-trento": {
+   "t": "L'IMIS è l'imposta immobiliare semplice della Provincia autonoma di Trento (L.P. 14/2014), applicata dal 2015 al posto dell'IMU e della TASI. Presupposto e soggetti passivi sono simili all'IMU, mentre aliquote, deduzioni ed esenzioni sono fissate dalla legge provinciale e dai comuni.\n\nLa voce tratta abitazione principale, fabbricati rurali, base imponibile, aliquote, versamenti, adempimenti dichiarativi, accertamento e contenzioso."
+  },
+  "fisco:imposta-di-bollo": {
+   "t": "L'imposta di bollo (D.P.R. 642/1972) colpisce atti, documenti e registri indicati nella tariffa allegata: in misura fissa (ad esempio sulle fatture non soggette a IVA oltre l'importo di legge) o proporzionale (ad esempio su estratti conto e prodotti finanziari). Si assolve con contrassegno, in modo virtuale o, per le fatture elettroniche, con versamento trimestrale in F24.\n\nLa voce tratta presupposto, principali casi di applicazione ed esenzione, modalità di pagamento, sanzioni e le modifiche introdotte dal 2025 con il riordino delle imposte indirette (D.Lgs. 139/2024)."
+  },
+  "fisco:imposta-di-registro": {
+   "t": "L'imposta di registro (D.P.R. 131/1986) si applica agli atti scritti e ad alcuni contratti verbali soggetti a registrazione, in misura proporzionale o fissa secondo la tariffa allegata, coordinandosi con l'IVA per il principio di alternatività (art. 40).\n\nLa voce tratta struttura e presupposto, base imponibile, principali atti (compravendite, locazioni, atti societari, transazioni, sentenze), termini e modalità di registrazione, accertamento, sanzioni e rimborsi, e le modifiche dal 2025 del D.Lgs. 139/2024."
+  },
+  "fisco:imposta-di-soggiorno": {
+   "t": "L'imposta di soggiorno (art. 4 del D.Lgs. 23/2011) può essere istituita dai comuni turistici e dai capoluoghi di provincia a carico di chi alloggia nelle strutture ricettive, per ogni pernottamento e fino a un massimo fissato dal regolamento comunale. Il gestore della struttura la riscuote ed è responsabile del versamento (art. 180 del D.L. 34/2020).\n\nLa voce tratta soggetti obbligati ed esenti, determinazione dell'imposta, termini di versamento, dichiarazione annuale e regole per le locazioni brevi e gli intermediari."
+  },
+  "fisco:imposta-ipotecaria-e-catastale": {
+   "t": "Le imposte ipotecaria e catastale (D.Lgs. 347/1990) sono dovute per le trascrizioni e iscrizioni nei registri immobiliari e per le volture catastali, ad esempio nei trasferimenti di immobili, nelle successioni e nelle donazioni. Si applicano in misura proporzionale o fissa, coordinandosi con l'imposta di registro e con l'IVA.\n\nLa voce tratta presupposto, soggetti obbligati, base imponibile e misura, esenzioni e agevolazioni (come quelle per la prima casa), termini, sanzioni e ravvedimento."
+  },
+  "fisco:imu": {
+   "t": "L'IMU è l'imposta comunale sul possesso di fabbricati, aree fabbricabili e terreni agricoli, disciplinata dall'art. 1, commi 738-783, della L. 160/2019, che dal 2020 ha unificato IMU e TASI. Non è dovuta sull'abitazione principale, salvo per le categorie catastali A/1, A/8 e A/9.\n\nLa voce tratta soggetti passivi, oggetto dell'imposta, base imponibile, aliquote che il comune fissa entro i limiti di legge, riduzioni e agevolazioni, versamenti in acconto e saldo, dichiarazione, accertamento e sanzioni. Le delibere comunali con le aliquote si trovano nella banca dati, nella ricerca per comune."
+  },
+  "fisco:incaricati-alla-vendita-a-domicilio": {
+   "t": "Gli incaricati alla vendita a domicilio promuovono e raccolgono ordini per conto di imprese di vendita diretta (L. 173/2005). Sui loro compensi l'impresa opera una ritenuta a titolo d'imposta sul 78% delle provvigioni (art. 25-bis, comma 6, D.P.R. 600/1973), se l'attività è occasionale e non supera i limiti di legge.\n\nLa voce tratta l'inquadramento civilistico, fiscale, previdenziale (Gestione separata oltre la soglia di reddito annuo) e assistenziale dell'attività."
+  },
+  "fisco:iper-ammortamento": {
+   "t": "L'iper ammortamento era la maggiorazione del costo fiscalmente ammortizzabile dei beni materiali strumentali nuovi ad alto contenuto tecnologico, inclusi negli allegati A e B della L. 232/2016 (paradigma Industria 4.0). Dal 2020 è stato sostituito dal credito d'imposta per investimenti in beni strumentali (L. 160/2019 e L. 178/2020).\n\nLa voce ricostruisce requisiti dei beni, interconnessione, perizia e documentazione, utili anche per le quote di maggiorazione ancora in deduzione."
+  },
+  "fisco:irap": {
+   "t": "L'IRAP è l'imposta regionale sulle attività produttive istituita dal D.Lgs. 446/1997. Colpisce il valore della produzione netta, determinato con regole diverse per società di capitali ed enti commerciali, società di persone e imprese individuali, banche e assicurazioni, enti non commerciali e amministrazioni pubbliche.\n\nDal 2022 non sono più soggette le persone fisiche esercenti attività d'impresa, arti o professioni (L. 234/2021). La voce tratta soggetti passivi, base imponibile, deduzioni per il personale, aliquote regionali, versamenti e dichiarazione."
+  },
+  "fisco:ires": {
+   "t": "L'IRES è l'imposta sul reddito delle società di capitali, degli enti commerciali e non commerciali e dei soggetti non residenti, disciplinata dagli artt. 72-181 TUIR. Il reddito si determina partendo dall'utile o dalla perdita del conto economico, con le variazioni in aumento e in diminuzione previste dalle norme fiscali (art. 83 TUIR).\n\nLa voce tratta soggetti passivi ed esclusi, base imponibile, aliquota ordinaria e, per il solo periodo d'imposta 2025, l'IRES premiale con aliquota ridotta per le società che accantonano e reinvestono gli utili (L. 207/2024)."
+  },
+  "fisco:irpef": {
+   "t": "L'IRPEF è l'imposta progressiva sul reddito delle persone fisiche, disciplinata dagli artt. 1-71 TUIR. Si applica al reddito complessivo, somma dei redditi delle varie categorie (fondiari, di capitale, di lavoro dipendente e autonomo, d'impresa, diversi) al netto degli oneri deducibili; dall'imposta lorda, calcolata per scaglioni, si sottraggono le detrazioni.\n\nLa riforma avviata con il D.Lgs. 216/2023 ha ridotto gli scaglioni a tre. La voce tratta soggetti passivi, residenza fiscale (art. 2 TUIR, riscritto dal D.Lgs. 209/2023), base imponibile, calcolo dell'imposta, addizionali, termini di dichiarazione e di versamento."
+  },
+  "fisco:isa": {
+   "t": "Gli indici sintetici di affidabilità fiscale (art. 9-bis del D.L. 50/2017) hanno sostituito dal 2018 studi di settore e parametri. Attribuiscono a imprese e professionisti un punteggio da 1 a 10 sulla base dei dati contabili ed extracontabili dichiarati; chi raggiunge i punteggi più alti accede ai benefici premiali, ad esempio l'esonero dal visto di conformità per compensazioni entro certi limiti e la riduzione dei termini di accertamento.\n\nLa voce spiega soggetti interessati e cause di esclusione, dati da comunicare, regime premiale e collegamento con il concordato preventivo biennale."
+  },
+  "fisco:iva": {
+   "t": "L'IVA è l'imposta sul valore aggiunto regolata dal D.P.R. 633/1972, in attuazione della direttiva 2006/112/CE. Si applica alle cessioni di beni e prestazioni di servizi effettuate nel territorio dello Stato da imprese e professionisti e alle importazioni; per le operazioni con altri Paesi UE valgono le norme del D.L. 331/1993.\n\nLa cartella tratta presupposti, momento di effettuazione, base imponibile e aliquote, esenzioni e non imponibilità, detrazione e rivalsa, regimi speciali, liquidazioni e versamenti, dichiarazione annuale, sanzioni e ravvedimento."
+  },
+  "fisco:iva-in-edilizia": {
+   "t": "Nel settore edilizio le aliquote IVA ridotte del 4% e del 10% dipendono dal tipo di immobile e di intervento (tabella A, parti II e III, del D.P.R. 633/1972 e art. 7, comma 1, lett. b, della L. 488/1999 per le manutenzioni). Per i subappalti e alcuni servizi si applica l'inversione contabile (art. 17, comma 6, D.P.R. 633/1972).\n\nLa voce tratta costruzione e cessione di fabbricati, interventi di recupero e di eliminazione delle barriere architettoniche, beni significativi, operazioni imponibili ed esenti sugli immobili (art. 10, nn. 8-bis e 8-ter) e limiti alla detrazione."
+  },
+  "fisco:ivafe": {
+   "t": "L'IVAFE è l'imposta sul valore delle attività finanziarie detenute all'estero da persone fisiche, enti non commerciali e società semplici residenti (art. 19, commi 18-22, del D.L. 201/2011). Si applica in proporzione al valore e alla quota e al periodo di detenzione, in misura fissa per conti correnti e libretti.\n\nLa voce tratta soggetti e attività interessate, base imponibile, calcolo dell'imposta, credito per le patrimoniali pagate all'estero, versamento con le imposte sui redditi e indicazione nel quadro RW."
+  },
+  "fisco:ivie": {
+   "t": "L'IVIE è l'imposta sul valore degli immobili situati all'estero posseduti da persone fisiche, enti non commerciali e società semplici residenti (art. 19, commi 13-17, del D.L. 201/2011). Si calcola in proporzione al valore dell'immobile, alla quota e al periodo di possesso, con esenzioni e detrazioni per l'abitazione principale.\n\nLa voce tratta soggetti passivi, base imponibile, determinazione dell'imposta, credito per le imposte patrimoniali pagate all'estero e versamento."
+  },
+  "fisco:lavoratore-sportivo": {
+   "t": "La riforma dello sport (D.Lgs. 36/2021, in vigore dal 1° luglio 2023) ha definito la figura del lavoratore sportivo, che può essere inquadrato come lavoratore subordinato, autonomo o collaboratore coordinato e continuativo, e ha distinto i volontari, ai quali spettano solo rimborsi spese.\n\nLa voce tratta la disciplina civilistica, fiscale (con la soglia di esenzione dei compensi nell'area del dilettantismo), previdenziale e assistenziale, oltre a personale amministrativo-gestionale, altri soggetti e adempimenti delle associazioni e società sportive dilettantistiche."
+  },
+  "fisco:lavoratori-autonomi-occasionali": {
+   "t": "Il lavoro autonomo occasionale è la prestazione d'opera svolta senza vincolo di subordinazione, senza coordinamento con il committente e senza abitualità (art. 2222 c.c.). I compensi sono redditi diversi (art. 67, comma 1, lett. l, TUIR) e, se il committente è sostituto d'imposta, sono soggetti a ritenuta d'acconto.\n\nLa voce tratta l'inquadramento civilistico e fiscale, l'iscrizione alla Gestione separata INPS oltre la soglia annua di reddito (art. 44, comma 2, D.L. 269/2003) e la comunicazione preventiva all'Ispettorato del lavoro prevista in alcuni casi."
+  },
+  "fisco:libri-e-registri-contabili": {
+   "t": "Le imprese in contabilità ordinaria tengono il libro giornale e il libro degli inventari (artt. 2214-2220 c.c.), le scritture ausiliarie e il registro dei beni ammortizzabili (artt. 14-16 D.P.R. 600/1973); ai fini IVA servono i registri delle fatture emesse, degli acquisti e dei corrispettivi (artt. 23-25 D.P.R. 633/1972).\n\nLa voce spiega contenuto e modalità di tenuta di ciascun libro, registri sezionali, numerazione, imposta di bollo, tenuta in forma elettronica e termini di conservazione."
+  },
+  "fisco:locazioni": {
+   "t": "La locazione di immobili ha una disciplina civilistica (artt. 1571 e seguenti c.c. e, per gli immobili abitativi, L. 431/1998) e una fiscale. Il canone è reddito fondiario per le persone fisiche non imprenditori (art. 37 TUIR), con possibilità di optare per la cedolare secca; per le imprese concorre al reddito d'impresa.\n\nLa voce tratta registrazione del contratto con il modello RLI, imposta di registro e di bollo, regime IVA delle locazioni effettuate da imprese (art. 10, n. 8, D.P.R. 633/1972), adempimenti successivi e tipologie particolari di contratto."
+  },
+  "fisco:locazioni-brevi": {
+   "t": "Le locazioni brevi sono contratti di locazione di immobili abitativi di durata non superiore a 30 giorni stipulati da persone fisiche fuori dall'esercizio d'impresa (art. 4 del D.L. 50/2017). Ai canoni si può applicare la cedolare secca; la L. 213/2023 ha elevato l'aliquota per le unità ulteriori alla prima.\n\nLa voce tratta ambito applicativo, regime fiscale, ritenuta e obblighi di comunicazione degli intermediari e dei portali, codice identificativo nazionale (CIN), adempimenti dei locatori, imposta di soggiorno e sanzioni."
+  },
+  "fisco:modelli-di-versamento": {
+   "t": "Imposte, contributi e altre somme dovute si pagano con i modelli F24, F24 Elementi identificativi (ELIDE) e F23. Il modello F24 (art. 17 D.Lgs. 241/1997) consente di versare in un'unica soluzione e di compensare crediti e debiti; dal 2014 i soggetti con compensazioni o saldo zero devono usare i servizi telematici (art. 11 D.L. 66/2014).\n\nLa voce spiega struttura e compilazione dei modelli, codici tributo, scelta del modello in base al tributo e modalità di presentazione."
+  },
+  "fisco:oneri-detraibili-e-deducibili": {
+   "t": "Gli oneri deducibili riducono il reddito complessivo (art. 10 TUIR); quelli detraibili riducono l'imposta lorda, di norma nella misura del 19% (art. 15 TUIR) o in percentuali diverse previste da norme specifiche. Dal 2020 molte detrazioni spettano solo se la spesa è pagata con strumenti tracciabili e si riducono per i redditi più alti.\n\nLa voce tratta spese sanitarie, istruzione, interessi su mutui, canoni di locazione, contributi previdenziali e per la previdenza complementare, erogazioni liberali, assicurazioni, detrazioni sugli immobili e altri oneri."
+  },
+  "fisco:perdite-e-riporto": {
+   "t": "Le perdite fiscali si possono portare in diminuzione dei redditi dei periodi successivi con regole diverse per i soggetti IRPEF (art. 8 TUIR) e IRES (art. 84 TUIR). Di regola il riporto è illimitato nel tempo ma entro l'80% del reddito di ciascun periodo; le perdite dei primi tre periodi d'imposta si usano per intero.\n\nLa voce tratta perdite delle imprese in contabilità semplificata, delle società trasparenti e in liquidazione, limiti antielusivi al riporto in caso di cambio di attività o di fusione (artt. 84, comma 3, e 172, comma 7, TUIR) e rapporti con le agevolazioni."
+  },
+  "fisco:privacy": {
+   "t": "La protezione dei dati personali è regolata dal Regolamento (UE) 2016/679 (GDPR), direttamente applicabile dal 25 maggio 2018, e dal Codice privacy (D.Lgs. 196/2003), adeguato al GDPR dal D.Lgs. 101/2018 che ne ha abrogato diversi articoli. Studi professionali e imprese devono individuare la base giuridica dei trattamenti, informare gli interessati e adottare misure di sicurezza adeguate.\n\nLa voce tratta figure (titolare, responsabile, DPO), adempimenti (informativa, registro dei trattamenti, valutazione d'impatto), diritti dell'interessato, poteri del Garante e sanzioni."
+  },
+  "fisco:regime-agevolato-per-i-pensionati-esteri": {
+   "t": "Le persone fisiche titolari di pensioni estere che trasferiscono la residenza in alcuni comuni del Mezzogiorno con meno di 20.000 abitanti o in determinate aree colpite dal sisma possono optare per un'imposta sostitutiva del 7% su tutti i redditi di fonte estera, per nove periodi d'imposta (art. 24-ter TUIR).\n\nLa voce tratta requisiti soggettivi e del comune di trasferimento, redditi interessati, esercizio dell'opzione in dichiarazione, versamento dell'imposta, esonero dal monitoraggio fiscale e cause di decadenza."
+  },
+  "fisco:regime-dei-minimi": {
+   "t": "Il regime fiscale di vantaggio per l'imprenditoria giovanile e i lavoratori in mobilità (art. 27, commi 1 e 2, del D.L. 98/2011), noto come regime dei minimi, prevede un'imposta sostitutiva del 5%. Dal 2016 non è più possibile accedervi: lo applica ancora solo chi vi era già entrato, fino alla scadenza del quinquennio o al compimento dei 35 anni.\n\nLa voce tratta il calcolo del reddito per cassa, l'esonero da IVA e IRAP e i casi di fuoriuscita dal regime, anche verso il regime forfetario."
+  },
+  "fisco:regime-forfetario": {
+   "t": "Il regime forfetario (art. 1, commi 54-89, della L. 190/2014) è riservato alle persone fisiche che esercitano attività d'impresa, arti o professioni con ricavi o compensi entro la soglia di legge e senza le cause di esclusione previste. Il reddito si determina applicando ai ricavi un coefficiente di redditività legato al codice ATECO ed è tassato con un'imposta sostitutiva del 15%, ridotta al 5% per i primi cinque anni di nuove attività.\n\nLa voce tratta accesso e cause ostative, determinazione del reddito, esonero da IVA, fatturazione elettronica, contributi previdenziali e fuoriuscita dal regime."
+  },
+  "fisco:registro-imprese-e-camera-di-commercio": {
+   "t": "Il Registro delle imprese, tenuto dalle Camere di commercio (art. 2188 c.c. e art. 8 della L. 580/1993), raccoglie gli atti e i fatti delle imprese soggetti a iscrizione o deposito e ne garantisce la pubblicità legale. Le pratiche si presentano in via telematica con la Comunicazione unica, che vale anche per Agenzia delle Entrate, INPS e INAIL.\n\nLa voce tratta funzioni del sistema camerale, iscrizioni e depositi (compreso il deposito del bilancio), REA, termini e sanzioni. Per le singole pratiche la banca dati contiene le schede SARI della Camera di commercio di Napoli."
+  },
+  "fisco:rent-to-buy": {
+   "t": "Il rent to buy (art. 23 del D.L. 133/2014) è un contratto che consente al conduttore di godere subito di un immobile pagando canoni che per una parte valgono come anticipo del prezzo, con il diritto di acquistarlo entro un termine stabilito. Il contratto si trascrive come il preliminare.\n\nLa voce tratta la disciplina civilistica e quella fiscale (imposte dirette, IVA e imposta di registro sulla parte di canone di godimento e su quella imputata al prezzo), secondo i chiarimenti della circolare n. 4/E del 2015 dell'Agenzia delle Entrate."
+  },
+  "fisco:riscossione": {
+   "t": "La riscossione delle imposte avviene con i versamenti spontanei, con la riscossione a seguito di controllo delle dichiarazioni e con l'iscrizione a ruolo affidata all'Agenzia delle Entrate-Riscossione (D.P.R. 602/1973 e D.Lgs. 112/1999). Gli atti principali sono la cartella di pagamento e l'accertamento esecutivo.\n\nLa voce tratta agenti della riscossione, atti e termini, rateazione delle somme iscritte a ruolo (art. 19 D.P.R. 602/1973, riformato dal D.Lgs. 110/2024), misure cautelari ed esecutive e definizioni agevolate."
+  },
+  "fisco:sanzioni-e-ravvedimento": {
+   "t": "Le violazioni tributarie sono punite con sanzioni amministrative secondo i principi del D.Lgs. 472/1997 e le misure del D.Lgs. 471/1997 per imposte dirette, IVA e versamenti. Il D.Lgs. 87/2024 ha rivisto le sanzioni per le violazioni commesse dal 1° settembre 2024; per quelle precedenti restano le regole previgenti.\n\nIl ravvedimento operoso (art. 13 D.Lgs. 472/1997) permette di regolarizzare spontaneamente errori e omissioni con sanzioni ridotte, in misura crescente con il passare del tempo. La cartella distingue le regole per periodo della violazione e per tributo."
+  },
+  "fisco:sismabonus": {
+   "t": "Il sismabonus è la detrazione per gli interventi di adozione di misure antisismiche sugli edifici situati nelle zone sismiche 1, 2 e 3 (art. 16, commi 1-bis e seguenti, del D.L. 63/2013). La misura cresce se l'intervento riduce la classe di rischio sismico, accertata con asseverazione del progettista.\n\nLa voce tratta anche il sismabonus acquisti (comma 1-septies), che spetta a chi compra unità in edifici demoliti e ricostruiti da imprese di costruzione, insieme a soggetti, adempimenti e documentazione."
+  },
+  "fisco:societa-a-responsabilita-limitata": {
+   "t": "La società a responsabilità limitata (artt. 2462-2483 c.c.) è la società di capitali in cui i soci rispondono solo nei limiti del conferimento e le partecipazioni sono rappresentate da quote. Lo statuto può adattare ampiamente organizzazione e diritti dei soci; sono previste la srl semplificata e capitali minimi ridotti.\n\nLa voce tratta costituzione, conferimenti, quote e loro trasferimento, decisioni dei soci, amministrazione, organo di controllo obbligatorio oltre le soglie dell'art. 2477 c.c. e responsabilità degli amministratori."
+  },
+  "fisco:societa-cooperative": {
+   "t": "Le società cooperative (artt. 2511-2548 c.c.) perseguono uno scopo mutualistico. Le cooperative a mutualità prevalente, che operano soprattutto con i soci e rispettano i requisiti dell'art. 2514 c.c., hanno agevolazioni fiscali sulla tassazione degli utili destinati a riserva indivisibile.\n\nLa voce tratta costituzione, soci e rapporto mutualistico, quote e azioni, assemblea, amministrazione e controlli, revisione cooperativa, riserve, ristorni e devoluzione del patrimonio."
+  },
+  "fisco:societa-per-azioni-non-quotate": {
+   "t": "La società per azioni (artt. 2325-2461 c.c.) è la società di capitali in cui le partecipazioni sono rappresentate da azioni e i soci rispondono nei limiti del conferimento. Il capitale minimo è fissato dalla legge; lo statuto sceglie tra sistema di amministrazione tradizionale, dualistico o monistico.\n\nLa voce tratta costituzione, categorie di azioni, assemblea, amministrazione e controllo, modificazioni dello statuto, aumenti e riduzioni di capitale ed emissione di obbligazioni."
+  },
+  "fisco:successioni": {
+   "t": "La successione si apre con la morte della persona e regola il trasferimento del patrimonio agli eredi e ai legatari secondo il testamento o la legge (artt. 456 e seguenti c.c.). Sul piano fiscale si applica l'imposta di successione con aliquote e franchigie che dipendono dal grado di parentela, oltre alle imposte ipotecaria e catastale sugli immobili.\n\nIl D.Lgs. 139/2024 ha riscritto il testo unico dell'imposta (D.Lgs. 346/1990) dal 2025, introducendo l'autoliquidazione. La voce tratta aspetti civilistici, dichiarazione di successione, termini, versamento e agevolazioni."
+  },
+  "fisco:superbonus": {
+   "t": "Il Superbonus (art. 119 del D.L. 34/2020) è la detrazione maggiorata per interventi di efficientamento energetico e antisismici trainanti, e per quelli trainati collegati, su edifici e unità abitative. La percentuale, inizialmente del 110%, è stata ridotta negli anni successivi e l'accesso è stato limitato a specifiche situazioni.\n\nLa voce tratta soggetti ammessi ed esclusi, immobili interessati, interventi trainanti e trainati, asseverazioni e visto di conformità, opzioni di cessione o sconto ancora ammesse e controlli."
+  },
+  "fisco:tari": {
+   "t": "La TARI è la tassa comunale che copre i costi del servizio di raccolta e smaltimento dei rifiuti, disciplinata dall'art. 1, commi 641-668, della L. 147/2013. È dovuta da chi possiede o detiene locali o aree scoperte che possono produrre rifiuti urbani; tariffe e riduzioni sono stabilite dal comune secondo il metodo tariffario di ARERA.\n\nLa voce tratta ambito soggettivo e oggettivo, base imponibile, tariffa, riduzioni ed esenzioni, dichiarazione, versamento e potestà regolamentare dei comuni."
+  },
+  "fisco:tasso-di-interesse-legale": {
+   "t": "Il tasso di interesse legale (art. 1284 c.c.) è fissato ogni anno con decreto del Ministro dell'economia e delle finanze, sulla base del rendimento medio dei titoli di Stato e dell'inflazione. Si applica alle obbligazioni pecuniarie quando le parti non hanno pattuito un tasso diverso.\n\nIn ambito fiscale serve, tra l'altro, per calcolare gli interessi nel ravvedimento operoso e il valore dei diritti di usufrutto e di rendita ai fini delle imposte di registro e di successione."
+  },
+  "fisco:trasparenza-fiscale": {
+   "t": "Con la trasparenza fiscale il reddito della società è imputato direttamente ai soci in proporzione alla loro quota, indipendentemente dalla distribuzione degli utili. È obbligatoria per le società di persone (art. 5 TUIR) e opzionale per le società di capitali, secondo l'art. 115 TUIR per le partecipate da società di capitali e l'art. 116 TUIR per le srl a ristretta base proprietaria con soci persone fisiche.\n\nLa voce tratta requisiti, esercizio e durata dell'opzione, imputazione di redditi e perdite e obblighi dichiarativi."
+  },
+  "fisco:trust": {
+   "t": "Il trust è l'istituto con cui un disponente affida beni a un trustee che li amministra a favore di beneficiari o per uno scopo. In Italia è riconosciuto con la Convenzione dell'Aja del 1985 (L. 364/1989); ai fini IRES è un soggetto passivo (art. 73 TUIR) e, se i beneficiari sono individuati, il reddito è imputato a loro per trasparenza.\n\nLa voce tratta soggetti, utilizzi del trust, imposte indirette sui conferimenti (oggi disciplinate dal D.Lgs. 139/2024), tassazione delle distribuzioni ai beneficiari, trust esteri, interposizione e monitoraggio fiscale (quadro RW), secondo la circolare n. 34/E del 2022 dell'Agenzia."
+  }
+ }
+}

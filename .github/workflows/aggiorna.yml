@@ -3,6 +3,7 @@ name: Aggiorna banca dati
 # Ogni giorno alle 6:30 (ora italiana, circa): notizie e Gazzetta Ufficiale (RSS).
 # Ogni lunedì alle 00:30 (domenica 23:30 UTC; con l'ora legale le 01:30): prassi AdE, INPS, MEF, Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive;
 # il primo lunedì del mese anche norme, collezioni Normattiva, delibere, SARI, ATECO, vigenza e schede.
+# Dopo ogni aggiornamento (anche quello quotidiano) rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
 on:
   schedule:
@@ -103,6 +104,39 @@ jobs:
 
       - name: Aggiornamento
         run: python aggiorna_cloud.py ${{ steps.tipo.outputs.args }}
+
+      - name: Dati del sito (stessa esportazione della pagina)
+        id: sito
+        continue-on-error: true   # se il sito non si prepara, Drive e database si aggiornano lo stesso
+        run: |
+          cp sito/pagina/archivio/indice.json dati/indice_pagina.json
+          cp sito/pagina/archivio/testate_indice.json sito/pagina/archivio/link_seac.json dati/
+          rm -rf pubblica && python scripts/esporta_pagina.py --out pubblica
+          cp -r sito/pagina/. pubblica/
+          N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
+          for f in index.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
+            [ -s "pubblica/$f" ] || { echo "::error::Manca $f: sito non pubblicato"; exit 1; }
+          done
+          [ "$N" -ge 100 ] || { echo "::error::Esportazione del sito incompleta ($N file)"; exit 1; }
+          GROSSI=$(find pubblica -type f -size +24M); [ -z "$GROSSI" ] || { echo "::error::File oltre il limite di 25 MB: $GROSSI"; exit 1; }
+
+      - name: Pubblica il sito (Cloudflare Pages)
+        if: steps.sito.outcome == 'success'
+        continue-on-error: true   # un errore di Cloudflare non deve bloccare il salvataggio del database
+        working-directory: sito   # qui c'è la cartella functions/ con il controllo della password
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITO_UTENTI: ${{ secrets.SITO_UTENTI }}
+          PROGETTO: banca-dati-studio
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Mancano i secret di Cloudflare: sito non pubblicato"; exit 0; fi
+          if [ -z "$SITO_UTENTI" ]; then echo "::error::Manca il secret SITO_UTENTI: il sito resterebbe chiuso a tutti"; exit 1; fi
+          W="npx --yes wrangler@4"
+          $W pages project list 2>/dev/null | grep -qw "$PROGETTO" || $W pages project create "$PROGETTO" --production-branch main
+          printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
+          $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
 
       - name: Testi su Google Drive (solo i file cambiati)
         if: steps.tipo.outputs.args != '--solo-notizie'

@@ -825,13 +825,36 @@ def main():
     # (la pagina lo decodifica e decomprime nel browser con DecompressionStream)
     import base64, gzip
     for f in arch.rglob("*.gz*"):
-        if f.name != "notizie.json.gz.txt":
+        if f.name not in ("notizie.json.gz.txt", "articoli_indice.json.gz.txt", "normativa_indice.json.gz.txt"):
             f.unlink()
     for f in [arch / "atti.json", *sorted((arch / "testi").glob("*.json"))]:
         dati = base64.b64encode(gzip.compress(f.read_bytes(), compresslevel=9, mtime=0))
         f.with_name(f.name + ".gz.txt").write_bytes(dati)
         f.unlink()
     esporta_vigenza(base, arch)
+    # articoli di dottrina e notizie per ogni voce dell'Indice (archivio/articoli_indice.json.gz.txt)
+    try:
+        import articoli_indice
+        articoli_indice.main(["--dir", str(base), "--out", str(out)])
+    except Exception as e:  # l'archivio resta valido anche senza gli articoli dell'indice
+        print(f"! Articoli per l'indice non calcolati: {e}")
+    # normativa di riferimento per ogni voce (articoli più citati dalla prassi) e testate scritte per le voci
+    try:
+        import normativa_indice
+        normativa_indice.main(["--dir", str(base), "--out", str(out)])
+    except Exception as e:
+        print(f"! Normativa per l'indice non calcolata: {e}")
+    src_t = base / "testate_indice.json"
+    if src_t.exists():
+        import shutil
+        shutil.copyfile(src_t, arch / "testate_indice.json")
+        print(f"Testate dell'indice copiate in {arch / 'testate_indice.json'}")
+    # link agli approfondimenti SEAC per voce (solo titolo e indirizzo, vedi link_seac.py)
+    src_l = base / "link_seac.json"
+    if src_l.exists():
+        import shutil
+        shutil.copyfile(src_l, arch / "link_seac.json")
+        print(f"Link SEAC dell'indice copiati in {arch / 'link_seac.json'}")
     compr = sum(f.stat().st_size for f in arch.rglob("*.gz.txt"))
     senza = sum(1 for r in atti if not r["materie"])
     print(f"{len(atti)} atti esportati ({senza} senza materia), {k} file di testo per {tot / 1e6:.1f} MB "
