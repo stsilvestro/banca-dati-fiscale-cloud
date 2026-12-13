@@ -12,8 +12,8 @@
    accento indaco-viola (#4f46e5 → #7c3aed) per la voce attiva, i comandi e i riquadri principali.
    TYPE: Manrope per l'interfaccia; Source Serif 4 solo per il testo degli atti (la voce della norma).
    Colori di fonte come dorso della scheda dell'atto e segno accanto al nome della fonte. Sotto 960px il menu va in alto. */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f4,#0f1115);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#14161c,#eef0f4);--mute:light-dark(#6b7180,#9aa0ad);--rule:light-dark(#e2e5ec,#2a2e37);--teal:light-dark(#2f5bea,#8fa8ff);--tealbg:light-dark(#e8edff,#22304f);--panel:light-dark(#f6f7fa,#22262e);--warn:light-dark(#8a3b12,#f0a477);--mark:light-dark(#fff1a8,#4a4210);
-  --acc:#14161c;--grad:linear-gradient(135deg,#14161c 0%,#2b2f3a 100%);--side:#14161c;--side2:#14161c;--r:18px;--shadow:0 1px 2px rgb(20 22 28/.04),0 8px 24px -10px rgb(20 22 28/.12);
+:root{color-scheme:light dark;--bg:light-dark(#eef0f8,#0d1020);--card:light-dark(#ffffff,#161a2e);--ink:light-dark(#1a1d3a,#e6e8f5);--mute:light-dark(#5f6386,#9da2c4);--rule:light-dark(#e3e5f2,#272c49);--teal:light-dark(#4f46e5,#a5a8ff);--tealbg:light-dark(#eef0ff,#23274d);--panel:light-dark(#f5f6fc,#1c2039);--warn:light-dark(#8a3b12,#f0a477);--mark:light-dark(#fff1a8,#4a4210);
+  --acc:#4f46e5;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);--side:#151944;--side2:#1e2462;--r:14px;--shadow:0 1px 2px rgb(26 29 58/.05),0 10px 28px -14px rgb(26 29 58/.22);
   --sans:"Manrope",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;
   --f-norma:light-dark(#1f3a68,#8fb0e8);--f-gu:light-dark(#6b2d5c,#d99ac8);--f-min:light-dark(#7a5a12,#e0be6a);--f-ade:light-dark(#0b5d63,#5cc2c9);--f-inps:light-dark(#2e6b2e,#8ccf8c);--f-mef:light-dark(#4b3f8c,#ab9ff0);--f-altro:light-dark(#8a939c,#6d7780)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -58,7 +58,7 @@ main:focus{outline:0}
 .dom .azioni{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 22px}.dom .azioni a,.dom .azioni button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:var(--card)}.dom .azioni button{background:transparent;color:var(--teal)}
 .dom ol{padding-left:1.2em;max-width:75ch}.dom li{margin:6px 0}
 /* INGRESSO: la ex landing. Fascia blu notte a tutta larghezza con titolo e cifre dell'archivio, poi le sezioni. */
-
+body.home .side,body.home .topbar{display:none}body.home .app{grid-template-columns:minmax(0,1fr)}body.home main{max-width:none;padding:0}
 .hm{color:var(--ink)}.hmband{background:linear-gradient(160deg,var(--side) 0%,var(--side2) 70%,#2d2f8f 100%);color:#eef0ff}
 .hmin{max-width:1240px;margin:auto;padding:0 max(3vw,16px)}
 .hmbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
@@ -468,75 +468,9 @@ button.nvstep:not(:disabled):hover{background:var(--tealbg)}
   .nvidx{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding:8px;scrollbar-width:thin}
   .nvidx a{flex:none;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:999px}}
 @media(max-width:600px){.nvbar{gap:8px;padding:10px}.nvwk h3{font-size:17px}.nvempty{padding:18px 16px}}
-/* GRAFICA "CRUSCOTTO" (12/2026): colonna nera a icone, sezioni a pillola in alto, riquadri bianchi arrotondati, tocchi pastello */
-:root{--p1:light-dark(#dfe8ff,#22304f);--p2:light-dark(#fff1c2,#3d3519);--p3:light-dark(#d9f5e3,#1d3a2a);--p4:light-dark(#ffe1dc,#432520)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.logo{background:#fff;color:#14161c;box-shadow:none}
-.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.pills{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow);border:1px solid var(--rule);overflow-x:auto;scrollbar-width:none;max-width:100%}
-.pills a{padding:8px 15px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
-.pills a:hover{color:var(--ink)}
-.pills a[aria-current]{background:var(--ink);color:var(--card)}
-.topbar .searchrow{flex:1 1 300px}
-.searchrow input{min-height:46px}
-@media(min-width:961px){
-  .app{grid-template-columns:88px minmax(0,1fr)}
-  .side{position:sticky;top:14px;height:calc(100vh - 28px);margin:14px 0 14px 14px;width:60px;padding:12px 8px;background:#14161c;border-radius:28px;gap:16px;overflow:hidden;z-index:30;transition:width .18s ease,box-shadow .18s ease}
-  .side:hover,.side:focus-within{width:236px;box-shadow:0 24px 60px rgb(0 0 0/.28)}
-  .side .brand{padding:0 3px;gap:12px;white-space:nowrap}
-  .side .brand h1{font-size:14px;opacity:0;transition:opacity .15s}
-  .side:hover .brand h1,.side:focus-within .brand h1{opacity:1}
-  nav.tabs{gap:6px}
-   nav.tabs a{color:#c3c7d1;padding:0 0 0 12px;min-height:44px;border-radius:22px;gap:16px;white-space:nowrap;font-size:14px;overflow:hidden}
-   nav.tabs a:hover{background:#262a33;color:#fff}
-   nav.tabs a[aria-current=page]{background:#fff;color:#14161c;box-shadow:none}
-  .side .sidecard{display:none}
-  main{padding-top:18px}
-}
-@media(max-width:960px){.pills{display:none}.side{background:#14161c}nav.tabs a[aria-current=page]{background:#fff;color:#14161c;box-shadow:none}}
-.db{display:block}
-.dbh{font-size:clamp(26px,3vw,32px);letter-spacing:-.02em}
-.dbsub{color:var(--mute);margin:4px 0 18px}
-.dbk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.dbc{display:block;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;color:var(--ink);text-decoration:none}
-a.dbc:hover{border-color:var(--ink)}
-.dbk small{display:block;color:var(--mute);font-size:13px}
-.dbk b{display:block;font-size:28px;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
-.tg{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin-top:6px;color:var(--ink)}
-.t1{background:var(--p1)}.t2{background:var(--p2)}.t3{background:var(--p3)}.t4{background:var(--p4)}
-.dbg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
-.dbc h2{font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
-.dbc h2 a{font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
-.dbl{list-style:none;margin:0;padding:0}
-.dbl li+li{border-top:1px solid var(--rule)}
-.dbl a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;color:var(--ink);text-decoration:none}
-.dbl a:hover .t{text-decoration:underline}
-.dbl .d{text-align:center;border-radius:12px;padding:5px 0;font-weight:800;font-size:17px;line-height:1.05;background:var(--p1)}
-#hmScad .d{background:var(--p4)}#hmScad li:nth-child(2) .d{background:var(--p2)}#hmScad li:nth-child(n+3) .d{background:var(--p3)}
-.dbl .d small{display:block;font-size:11px;font-weight:600;color:var(--mute)}
-.dbl .t{font-size:14px;line-height:1.35}.dbl .t small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-.dbq{display:flex;gap:10px;align-items:center;margin-top:14px}
-.dbq input{flex:1;border-radius:14px;background:var(--panel);border-color:transparent}
-.dbq button{border:0;border-radius:999px;background:var(--ink);color:var(--card);font-weight:700;padding:0 20px;min-height:44px;cursor:pointer;white-space:nowrap}
-.dbfoot{color:var(--mute);font-size:13px;margin:18px 0 0}
-@media(max-width:900px){.dbk{grid-template-columns:repeat(2,minmax(0,1fr))}.dbg{grid-template-columns:minmax(0,1fr)}.dbq{flex-direction:column;align-items:stretch}}
-/* animazioni leggere, spente con "riduci animazioni" */
-@media(prefers-reduced-motion:no-preference){
-  .view.on{animation:bdfEntra .25s ease both}
-  @keyframes bdfEntra{from{opacity:0}}
-  .view.on .dbh,.view.on .dbsub,.view.on .dbk>*,.view.on .dbg>*,.view.on .dbq{animation:bdfSali .5s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes bdfSali{from{opacity:0;transform:translateY(12px)}}
-  .view.on .dbsub{animation-delay:.04s}
-  .view.on .dbk>:nth-child(1){animation-delay:.08s}.view.on .dbk>:nth-child(2){animation-delay:.13s}.view.on .dbk>:nth-child(3){animation-delay:.18s}.view.on .dbk>:nth-child(4){animation-delay:.23s}
-  .view.on .dbg>:nth-child(1){animation-delay:.28s}.view.on .dbg>:nth-child(2){animation-delay:.33s}.view.on .dbq{animation-delay:.38s}
-  a.dbc{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-  a.dbc:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px rgb(20 22 28/.28)}
-  .pills a,nav.tabs a,.dbq button{transition:background-color .2s ease,color .2s ease}
-  .dbl a .d{transition:transform .18s ease}.dbl a:hover .d{transform:scale(1.06)}
-}
 </style>
-<meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -558,25 +492,45 @@ a.dbc:hover{border-color:var(--ink)}
   <div class="sidecard"><p class="sk">Atti in archivio</p><b id="sideN">…</b><span class="stat" id="stat">Caricamento archivio…</span></div>
 </header>
 <div class="wrap">
-<div class="topbar"><nav class="pills" aria-label="Sezioni principali"><a href="#home">Home</a><a href="#indice">Indice</a><a href="#archivio">Archivio</a><a href="#novita">Novità</a><a href="#notizie">Notizie</a><a href="#scadenze">Scadenze</a><a href="#chat">Chat AI</a></nav><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca per parole, estremi (es. risposta 274 2025), articolo, codice tributo…" aria-label="Cerca nell'archivio"></div></div>
+<div class="topbar"><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca per parole, estremi (es. risposta 274 2025), articolo, codice tributo…" aria-label="Cerca nell'archivio"></div></div>
 <main id="contenuto" tabindex="-1">
   <section class="view hm" id="v-home" aria-labelledby="hmT">
-    <div class="db">
-      <h1 id="hmT" class="dbh">Buongiorno</h1>
-      <p class="dbsub" id="hmL">Banca dati dello studio: norme vigenti, prassi ufficiale e notizie del giorno.</p>
-      <div class="dbk">
-        <a class="dbc" href="#archivio"><small>Atti in archivio</small><b id="hmN">…</b><span class="tg t1">norme e prassi</span></a>
-        <a class="dbc" href="#novita"><small>Novità della settimana</small><b id="hmNv">…</b><span class="tg t3">notizie da lunedì</span></a>
-        <a class="dbc" href="#notizie"><small>Notizie dell'ultimo giorno</small><b id="hmNo">…</b><span class="tg t2" id="hmNoD">testate e GU</span></a>
-        <a class="dbc" href="#scadenze"><small>Prossima scadenza</small><b id="hmPx">…</b><span class="tg t4" id="hmPxD">calendario</span></a>
+    <div class="hmband"><div class="hmin">
+      <div class="hmbar"><span class="brand"><span class="logo" aria-hidden="true">§</span>Banca dati fiscale di studio</span><a class="hmb s" href="#indice">Entra</a></div>
+      <div class="hmhero">
+        <div>
+          <h1 id="hmT">L'intelligenza artificiale per il commercialista. Risposte fondate su fonti ufficiali.</h1>
+          <p>Norme vigenti da Normattiva, prassi di Agenzia delle Entrate, INPS e MEF, giurisprudenza e notizie del giorno in un'unica banca dati dello studio. <span class="nosito">La Chat AI risponde citando gli atti, e ogni citazione apre il testo da cui nasce.</span><span class="solosito-i">Le domande si fanno nella Chat AI della pagina su claude.ai, che cerca in questa banca dati e risponde citando gli atti.</span></p>
+          <div class="hmcta"><a class="hmb p" href="#indice">Entra nella banca dati</a><a class="hmb s" href="#chat">Apri la Chat AI</a></div>
+        </div>
+        <div class="hmfig" aria-label="La banca dati oggi">
+          <div class="big" id="hmN">…</div>
+          <p class="lbl" id="hmL">atti in archivio</p>
+          <h3>Prossime scadenze</h3>
+          <ol id="hmScad"></ol>
+        </div>
       </div>
-      <div class="dbg">
-        <div class="dbc"><h2>Ultime notizie <a href="#notizie">Tutte →</a></h2><ol class="dbl" id="hmNews"></ol></div>
-        <div class="dbc"><h2>Prossime scadenze <a href="#scadenze">Calendario →</a></h2><ol class="dbl" id="hmScad"></ol></div>
+    </div></div>
+    <div class="hmsec"><div class="hmin">
+      <h2>Tutto quello che serve allo studio, in un'unica banca dati</h2>
+      <p>Ogni sezione si apre da qui e dal menu a sinistra.</p>
+      <div class="hmgrid">
+        <a href="#chat"><b>Chat AI</b><span>Domande in linguaggio naturale, risposte con i rimandi agli atti e il controllo delle fonti.</span></a>
+        <a href="#indice"><b>Indice</b><span>Argomenti ad albero, con la normativa di riferimento e gli articoli collegati.</span></a>
+        <a href="#novita"><b>Novità della settimana</b><span>Atti nuovi raccolti per materia.</span></a>
+        <a href="#notizie"><b>Notizie</b><span>Titolo, sintesi e link dalle testate specializzate, ogni giorno.</span></a>
+        <a href="#scadenze"><b>Scadenze</b><span>I prossimi dodici mesi, con lo slittamento al primo giorno lavorativo.</span></a>
+        <a href="#schede"><b>Schede operative</b><span>Adempimenti e casi pratici in forma di scheda.</span></a>
+        <a href="#archivio"><b>Archivio</b><span>Ricerca per parole ed estremi in tutte le collezioni.</span></a>
+        <a href="#fonti"><b>Fonti</b><span>Da dove viene ogni documento e quando è stato aggiornato.</span></a>
       </div>
-      <form class="dbc dbq" id="hmAsk"><label for="hmQ" class="vh">Domanda per la Chat AI</label><input id="hmQ" name="domanda" type="text" autocomplete="off" placeholder="Scrivi la domanda per la Chat AI della banca dati…"><button type="submit">Chiedi alla Chat AI</button></form>
-      <p class="dbfoot">Strumento di studio: le risposte dell'AI non sostituiscono il parere del professionista sul caso concreto.</p>
-    </div>
+    </div></div>
+    <div class="hmsec" style="padding-top:0"><div class="hmin">
+      <h2>Solo fonti ufficiali, sempre citate</h2>
+      <p>La base è il testo vigente delle norme da Normattiva, con la prassi e la giurisprudenza degli enti che le applicano. Per ogni fonte la pagina indica se il testo è nella banca dati o se rimanda al sito ufficiale.</p>
+      <ul class="hmfonti"><li>Normattiva</li><li>Gazzetta Ufficiale</li><li>Agenzia delle Entrate</li><li>INPS</li><li>INAIL</li><li>MEF, Dipartimento delle Finanze</li><li>Corte costituzionale</li><li>Ministero del Lavoro</li><li>Agenzia delle Dogane</li></ul>
+    </div></div>
+    <div class="hmin hmfoot">Strumento di studio: le risposte dell'AI non sostituiscono il parere del professionista sul caso concreto.</div>
   </section>
 
   <section class="view" id="v-scadenze" aria-labelledby="sdT">
@@ -1172,22 +1126,7 @@ const sdFra=n=>n===0?'oggi':n===1?'domani':`tra ${n} giorni`;
 function renderScadenze(){const L=sdProssime(),M=new Map();L.forEach(s=>{const k=s.data.slice(0,7);if(!M.has(k))M.set(k,[]);M.get(k).push(s)});
   $('#sdList').innerHTML=[...M].map(([k,a])=>`<section class="sdm" aria-label="${esc(a[0].g.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}"><h3>${esc(a[0].g.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</h3><ol class="sdl">${a.map(s=>`<li><div class="g">${s.g.getDate()}<small>${esc(s.g.toLocaleDateString('it-IT',{weekday:'short'}))}</small></div><div><h4>${esc(s.titolo)}</h4><p>${esc(s.testo)}</p>${s.norma?`<p class="n">${esc(s.norma)}</p>`:''}</div><span class="q${s.n<=7?' w':''}">${sdFra(s.n)}</span></li>`).join('')}</ol></section>`).join('');
   $('#hmScad').innerHTML=L.slice(0,4).map(s=>`<li><a href="#scadenze"><span class="d">${s.g.getDate()}<small>${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</small></span><span class="t">${esc(s.titolo)}</span></a></li>`).join('')}
-function renderHome(){const set=(s,x)=>{const e=$(s);if(e)e.textContent=x};
-  /* i numeri dei riquadri contano fino al valore, solo la prima volta e senza "riduci animazioni" */
-  const conta=(s,v)=>{const e=$(s);if(!e||e.dataset.n==v)return;const da=e.dataset.n;e.dataset.n=v;const f=x=>Math.round(x).toLocaleString('it-IT');
-    if(da||matchMedia('(prefers-reduced-motion: reduce)').matches){e.textContent=f(v);return}
-    const t0=performance.now(),k=t=>{const p=Math.max(0,Math.min(1,(t-t0)/900));e.textContent=f(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(k)};requestAnimationFrame(k)};
-  const h=new Date().getHours();set('#hmT',h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera');
-  if(typeof DOCS!=='undefined'&&DOCS.length){conta('#hmN',DOCS.filter(d=>!d._alt).length);set('#hmL','Banca dati dello studio'+(AGG?', aggiornata al '+AGG:'')+': norme vigenti, prassi ufficiale e notizie del giorno.')}
-  const p=sdProssime()[0];if(p){set('#hmPx',p.g.getDate()+' '+p.g.toLocaleDateString('it-IT',{month:'short'}));set('#hmPxD',sdFra(p.n))}
-  if(typeof NEWS==='undefined'||!NEWS.length)return;
-  const w=nvWeek(0);conta('#hmNv',NEWS.filter(n=>n.data>=w.da&&n.data<=w.a).length);
-  const ult=NEWS.reduce((a,n)=>n.data>a?n.data:a,'');conta('#hmNo',NEWS.filter(n=>n.data===ult).length);if(ult)set('#hmNoD',dayLabel(ult));
-  $('#hmNews').innerHTML=[...NEWS].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5).map(n=>{const u=safeUrl(n.url),g=/^\d{4}-\d\d-\d\d$/.test(n.data)?new Date(n.data+'T12:00:00'):null;
-    return`<li><a href="${u?esc(u):'#notizie'}"${u?' target="_blank" rel="noopener"':''}><span class="d">${g?g.getDate():'–'}<small>${g?esc(g.toLocaleDateString('it-IT',{month:'short'})):''}</small></span><span class="t">${esc(n.titolo)}<small>${esc(n.testata||'')}${n.sezione?' · '+esc(n.sezione):''}</small></span></a></li>`}).join('')}
-$('#hmAsk').addEventListener('submit',e=>{e.preventDefault();const q=$('#hmQ').value.trim();
-  if(document.body.classList.contains('sito')){const d=$('#domQ');if(d&&q){d.value=q;d.dispatchEvent(new Event('input',{bubbles:true}))}location.hash='#chat'}
-  else location.hash='#chat'+(q?'?q='+encodeURIComponent(q):'')});
+function renderHome(){if(typeof DOCS==='undefined'||!DOCS.length)return;$('#hmN').textContent=DOCS.filter(d=>!d._alt).length.toLocaleString('it-IT');$('#hmL').textContent='atti in archivio'+(AGG?', aggiornato al '+AGG:'')}
 renderScadenze();
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
@@ -1195,7 +1134,7 @@ function route(){
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='indice')exApri();
-  document.querySelectorAll('nav.tabs a,nav.pills a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const nav=$('nav.tabs'),cur=nav.querySelector('[aria-current]');if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-16;
 }
 /* Sito fuori da claude.ai: niente Chat AI integrata, si chiede su claude.ai con la domanda già scritta */
@@ -1354,7 +1293,7 @@ async function loadNews(){
   try{const r=await getJSON('archivio/notizie.json.gz.txt');NEWS_AGG=String(r.aggiornato||'');NEWS_GG=+r.giorni||0;
     NEWS=(Array.isArray(r.notizie)?r.notizie:[]).filter(n=>n&&typeof n.id==='string').map(n=>({...n,data:String(n.data||''),materie:Array.isArray(n.materie)?n.materie.map(String):[]}));
     NEWS.forEach(n=>{n._h=norm([n.testata,n.sezione,n.titolo,n.sintesi,n.materie.map(m=>(matById(m)||{}).nome).join(' ')].join(' '));n._t=norm(n.titolo)});
-    renderNewsFilters();renderNews();renderNovita();renderHome()}
+    renderNewsFilters();renderNews();renderNovita()}
   catch(e){$('#nStat').textContent='Notizie non disponibili.';$('#nvStat').textContent='Notizie non disponibili: ricarica la pagina.';console.warn(e)}
 }
 for(const id of['#nGiorni','#nTestata','#nArea'])$(id).addEventListener('change',renderNews);
