@@ -114,7 +114,7 @@ jobs:
           rm -rf pubblica && python scripts/esporta_pagina.py --out pubblica
           cp -r sito/pagina/. pubblica/
           N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
-          for f in index.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
+          for f in index.html banca-dati.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
             [ -s "pubblica/$f" ] || { echo "::error::Manca $f: sito non pubblicato"; exit 1; }
           done
           [ "$N" -ge 100 ] || { echo "::error::Esportazione del sito incompleta ($N file)"; exit 1; }
