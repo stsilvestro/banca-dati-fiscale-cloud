@@ -56,7 +56,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: OCR in italiano per i PDF scansionati (Tesseract)
-        if: github.event.schedule != '30 5 * * *'
+        if: github.event.schedule != '30 5 * * *' && inputs.tipo != 'solo notizie'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ita >/dev/null && tesseract --list-langs | grep -x ita
 
       - name: Modello per la ricerca per significato (cache)
@@ -133,6 +133,13 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning::Mancano i secret di Cloudflare: sito non pubblicato"; exit 0; fi
           if [ -z "$SITO_UTENTI" ]; then echo "::error::Manca il secret SITO_UTENTI: il sito resterebbe chiuso a tutti"; exit 1; fi
+          # controllo dei secret senza mostrarli: formato dell'ID account e validità del token
+          echo "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' || echo "::error::CLOUDFLARE_ACCOUNT_ID non sembra un ID account (32 caratteri esadecimali, lunghezza ricevuta ${#CLOUDFLARE_ACCOUNT_ID})"
+          V=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python -c "import json,sys;d=json.load(sys.stdin);print((d.get('result') or {}).get('status') or 'non valido: '+'; '.join(e.get('message','') for e in d.get('errors',[])))")
+          echo "Token Cloudflare: $V"
+          A=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" | python -c "import json,sys;d=json.load(sys.stdin);print('ok' if d.get('success') else '; '.join(e.get('message','') for e in d.get('errors',[])))")
+          echo "Accesso a Cloudflare Pages con questo account: $A"
+          [ "$A" = "ok" ] || { echo "::error::Il token non può gestire Cloudflare Pages su questo account ($A): serve il permesso Account → Cloudflare Pages → Modifica, e l'ID account giusto"; exit 1; }
           W="npx --yes wrangler@4"
           $W pages project list 2>/dev/null | grep -qw "$PROGETTO" || $W pages project create "$PROGETTO" --production-branch main
           printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
