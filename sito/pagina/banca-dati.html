@@ -427,6 +427,7 @@ label.busy{opacity:.6;pointer-events:none;cursor:progress}
 .cfgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cfgrid>div{display:grid;gap:6px;align-content:start;min-width:0}
 .cfgrid textarea{min-height:200px}
+.rdf label:not(.chk){display:grid;gap:4px;font-weight:600}.rdf textarea{min-height:110px}.rdf select,.rdf input{font-weight:400}
 .fggrid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 @media (max-width:700px){.cfgrid{grid-template-columns:1fr}}
 .diff{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--rule);border-radius:10px;padding:12px;max-height:60vh;overflow:auto;font-size:14px;line-height:1.6}
@@ -633,6 +634,9 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="fonti"><span aria-hidden="true">🔗</span> Fonti personali</button>
           <button type="button" class="chtool" data-tool="modelli"><span aria-hidden="true">▦</span> Modelli di studio</button>
           <button type="button" class="chtool" data-tool="carta"><span aria-hidden="true">✉</span> Carta intestata</button>
+          <button type="button" class="chtool" data-tool="pareri"><span aria-hidden="true">§</span> Pareri e memorandum</button>
+          <button type="button" class="chtool" data-tool="analisi"><span aria-hidden="true">🔍</span> Analisi documentale</button>
+          <button type="button" class="chtool" data-tool="atti"><span aria-hidden="true">✎</span> Redazione atti</button>
           <button type="button" class="chtool" data-tool="prompt"><span aria-hidden="true">☰</span> Libreria dei prompt</button>
           <button type="button" class="chtool" data-tool="siti"><span aria-hidden="true">🌐</span> Siti web</button>
           <button type="button" class="chtool" data-tool="progetti"><span aria-hidden="true">📁</span> Pratiche</button>
@@ -2537,6 +2541,10 @@ async function chExcel(el){const tabs=[...el.querySelectorAll('table.chtab')];if
 
 /* ---- 6. Modelli di atto: si aggiungono una volta sola ai modelli di studio già salvati ---- */
 const ST_MODELLI_ATTI=[
+  {id:'m-parere-w',nome:'Parere scritto',testo:'Parere scritto da consegnare, con questi titoli: Oggetto; Destinatario ([segnaposto]); Quesito; Fatti rilevanti; Normativa di riferimento, con articolo e comma, segnalando le norme abrogate o sostituite e, dove serve, i nuovi testi unici in vigore dal 1° gennaio 2027; Prassi e giurisprudenza; Analisi, in punti numerati; Conclusioni; Limiti del parere e documenti da acquisire; luogo, data e firma ([segnaposto]). Linguaggio tecnico, periodi completi, nessun dato del caso inventato.'},
+  {id:'m-memorandum',nome:'Memorandum',testo:'Memorandum sintetico, al massimo due pagine, con questi titoli: Oggetto; In breve (3-5 righe con la conclusione); Contesto; Punti chiave, in elenco numerato, ciascuno con la sua fonte; Rischi e alternative; Prossimi passi, con chi fa cosa ed entro quando ([segnaposto]); Riferimenti. Nessun dato del caso inventato.'},
+  {id:'m-analisi',nome:'Analisi di un documento',testo:'Analisi del documento allegato, con questi titoli: Documento esaminato (tipo, data, parti e oggetto, solo come risultano dal testo); Sintesi del contenuto; Rilievi fiscali, contabili e giuridici, numerati, ciascuno con il passaggio del documento a cui si riferisce e la fonte normativa o di prassi; Clausole o dati da verificare; Scadenze e adempimenti che ne derivano; Conclusioni. Distingui sempre ciò che è scritto nel documento dalle tue valutazioni; se il testo è incompleto o illeggibile, dillo.'},
+  {id:'m-lettera',nome:'Lettera o atto libero',testo:'Bozza di lettera o atto indirizzato a un Ufficio, a un ente o a una controparte, con questi titoli: intestazione e destinatario ([segnaposto]); Oggetto; Premessa in fatto; Argomentazioni, numerate, con norme e prassi citate; Richiesta; Allegati numerati; luogo, data e firma ([segnaposto]). Segnaposto tra parentesi quadre per i dati da completare, nessun dato inventato.'},
   {id:'m-autotutela',nome:'Istanza di autotutela',testo:'Bozza di istanza di annullamento o rettifica in autotutela, con questi titoli: intestazione all\'Ufficio competente ([Agenzia delle Entrate – Direzione provinciale di …]); Oggetto (istanza di autotutela obbligatoria o facoltativa, artt. 10-quater e 10-quinquies della L. 212/2000, con estremi dell\'atto); Premessa in fatto; Motivi in diritto, numerati, con norme e prassi citate; Richiesta; Allegati numerati; luogo, data e firma. Segnaposto tra parentesi quadre per i dati da completare, senza inventare dati del caso. In fondo: avvertenza che l\'istanza non sospende i termini per il ricorso e controlli da fare (termini, notifica, procura).'},
   {id:'m-ricorso',nome:'Ricorso tributario (schema)',testo:'Schema di ricorso alla Corte di giustizia tributaria di primo grado, con questi titoli: intestazione ([Corte di giustizia tributaria di primo grado di …]); ricorrente e difensore ([dati]); controparte (Ufficio che ha emesso l\'atto); atto impugnato con estremi e data di notifica; Fatto; Motivi, numerati, prima i vizi formali e procedurali poi quelli di merito, ciascuno con norme, prassi e, se presente nelle fonti, giurisprudenza; Conclusioni (annullamento, spese); eventuale istanza di sospensione; valore della controversia e contributo unificato; elenco dei documenti. Segnaposto tra parentesi quadre, nessun dato inventato. In fondo: controlli su termine di 60 giorni dalla notifica, reclamo/mediazione se applicabile, deposito telematico e norme da verificare per la confluenza nel testo unico della giustizia tributaria.'},
   {id:'m-questionario',nome:'Risposta a questionario o invito dell\'Ufficio',testo:'Risposta a un questionario, a una richiesta di documenti o a un invito al contraddittorio dell\'Ufficio, con questi titoli: intestazione all\'Ufficio; riferimento alla richiesta (numero, data, norma: art. 32 DPR 600/1973, art. 51 DPR 633/1972 o art. 6-bis L. 212/2000); risposte punto per punto, nello stesso ordine e con la stessa numerazione delle richieste; elenco numerato dei documenti allegati; osservazioni dello studio; riserva di integrare; luogo, data e firma. Segnaposto tra parentesi quadre, nessun dato inventato. In fondo: termine di risposta e conseguenze della mancata risposta, con le fonti.'},
@@ -2544,11 +2552,60 @@ const ST_MODELLI_ATTI=[
 /* modello di atto con cui è stata scritta una risposta (per lo scarico in Word) */
 function chAtto(m){return m&&m.mod?ST_MODELLI_ATTI.find(x=>x.id===m.mod)||null:null}
 function modelliAtti(dati){ST.modV=dati.modV||1;
-  if(Array.isArray(dati.modelli)&&ST.modV<2){for(const m of ST_MODELLI_ATTI)if(!ST.modelli.some(x=>x.id===m.id))ST.modelli.push({...m});ST.modV=2;return true}
-  ST.modV=2;return false}
+  if(Array.isArray(dati.modelli)&&ST.modV<3){for(const m of ST_MODELLI_ATTI)if(!ST.modelli.some(x=>x.id===m.id))ST.modelli.push({...m});ST.modV=3;return true}
+  ST.modV=3;return false}
+
+/* ---- Pareri e memorandum, Analisi documentale, Redazione atti: preparano la richiesta nella Chat AI con il modello giusto ---- */
+const RD={pareri:{tipo:'m-parere-w',dest:'',q:'',fatti:'',file:null},analisi:{ob:'r',q:'',testo:'',file:null},atti:{tipo:'m-autotutela',fatti:'',ric:'',file:null}};
+const RD_OB={r:'rilievi fiscali, contabili e giuridici',v:'conformità alla normativa vigente, segnalando norme abrogate o sostituite',s:'scadenze e adempimenti che ne derivano',k:'rischi e clausole critiche'};
+const RD_NOATTI=['m-parere-w','m-memorandum','m-analisi'];
+const rdSel=(k,c,opz)=>`<select data-rd="${k}.${c}">${opz.map(([v,n])=>`<option value="${esc(v)}"${RD[k][c]===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+function rdFile(k,lab){const f=RD[k].file;return `<div class="row"><label class="ghost chk" for="rdF">📎 ${f?'Cambia file':esc(lab)}</label><input type="file" id="rdF" data-rdf="${k}" accept="${DOC_ACCEPT}" hidden>${f?`<span class="note">${esc(f.nome)} · ${f.testo.length.toLocaleString('it-IT')} caratteri</span><button type="button" class="ghost sm" data-rdx="${k}">Togli</button>`:''}</div>`}
+const rdAi=()=>typeof claude==='undefined'?'<p class="warn">Lo strumento usa l\'AI: funziona aprendo la pagina da claude.ai.</p>':'';
+const rdGo=k=>`<div class="row mt8"><button type="button" data-rdgo="${k}">Prepara nella Chat AI</button></div>`;
+function vistaPareri(b,t){t.textContent='Pareri e memorandum';const r=RD.pareri;
+  b.innerHTML=`<p class="note">Scrivi il quesito e i fatti: la pagina prepara la richiesta nella Chat AI con il modello scelto. La risposta cita le fonti della banca dati e si scarica in Word sulla carta intestata. Non inserire dati identificativi dei clienti.</p>${rdAi()}
+    <div class="stcard rdf"><label>Documento ${rdSel('pareri','tipo',[['m-parere-w','Parere scritto'],['m-memorandum','Memorandum']])}</label>
+    <label>Destinatario <input data-rd="pareri.dest" value="${esc(r.dest)}" maxlength="120" placeholder="es. cliente, collegio sindacale, collega dello studio"></label>
+    <label>Quesito <textarea data-rd="pareri.q" maxlength="4000" placeholder="es. La cessione del fabbricato strumentale da parte della società agricola è imponibile IVA?">${esc(r.q)}</textarea></label>
+    <label>Fatti rilevanti (facoltativo) <textarea data-rd="pareri.fatti" maxlength="8000" placeholder="Date, importi, forma giuridica, atti già ricevuti…">${esc(r.fatti)}</textarea></label>
+    ${rdFile('pareri','Allega un documento (facoltativo)')}</div>${rdGo('pareri')}`}
+function vistaAnalisi(b,t){t.textContent='Analisi documentale';const r=RD.analisi;
+  b.innerHTML=`<p class="note">Carica un documento (PDF, Word, Excel, XML, immagini) o incollane il testo: l'AI lo esamina insieme alle fonti della banca dati. Non inserire dati identificativi dei clienti.</p>${rdAi()}
+    <div class="stcard rdf">${rdFile('analisi','Carica il documento')}
+    <label>Oppure incolla il testo <textarea data-rd="analisi.testo" maxlength="60000" placeholder="Contratto, verbale, avviso, statuto…">${esc(r.testo)}</textarea></label>
+    <label>Cosa cercare ${rdSel('analisi','ob',Object.entries(RD_OB).map(([v,n])=>[v,n.charAt(0).toUpperCase()+n.slice(1)]))}</label>
+    <label>Domanda specifica (facoltativa) <textarea data-rd="analisi.q" maxlength="4000">${esc(r.q)}</textarea></label></div>${rdGo('analisi')}`}
+function vistaAtti(b,t){t.textContent='Redazione atti';const r=RD.atti;
+  b.innerHTML=`<p class="note">Scegli l'atto e descrivi il caso: l'AI scrive una bozza con le norme citate e i segnaposto per i dati da completare, da scaricare in Word sulla carta intestata. Non inserire dati identificativi dei clienti.</p>${rdAi()}
+    <div class="stcard rdf"><label>Atto ${rdSel('atti','tipo',ST_MODELLI_ATTI.filter(m=>!RD_NOATTI.includes(m.id)).map(m=>[m.id,m.nome]))}</label>
+    <label>Fatti <textarea data-rd="atti.fatti" maxlength="8000" placeholder="Atto ricevuto, date di notifica, importi, cosa è successo…">${esc(r.fatti)}</textarea></label>
+    <label>Richiesta e obiettivo (facoltativo) <textarea data-rd="atti.ric" maxlength="4000" placeholder="es. annullamento delle sanzioni, rateazione, termine per la risposta…">${esc(r.ric)}</textarea></label>
+    ${rdFile('atti','Allega l\'atto ricevuto o i documenti (facoltativo)')}</div>${rdGo('atti')}`}
+function rdVai(k){const r=RD[k];let mod,q,att=r.file;
+  if(k==='pareri'){if(!r.q.trim()){toast('Scrivi il quesito');return}mod=r.tipo;
+    q=`Prepara un ${mod==='m-memorandum'?'memorandum':'parere scritto'}${r.dest.trim()?' destinato a: '+r.dest.trim():''}.\n\nQUESITO:\n${r.q.trim()}${r.fatti.trim()?'\n\nFATTI RILEVANTI:\n'+r.fatti.trim():''}${att?'\n\nTieni conto del documento allegato.':''}`}
+  else if(k==='analisi'){if(!att&&!r.testo.trim()){toast('Carica un file o incolla il testo');return}mod='m-analisi';
+    if(!att)att={nome:'Testo incollato',testo:r.testo.trim().slice(0,60000),tipo:'testo'};
+    q=`Analizza il documento allegato, con attenzione a: ${RD_OB[r.ob]}.${r.q.trim()?'\n\nDOMANDA:\n'+r.q.trim():''}`}
+  else{if(!r.fatti.trim()){toast('Descrivi i fatti');return}mod=r.tipo;const m=ST_MODELLI_ATTI.find(x=>x.id===mod);
+    q=`Redigi la bozza: ${m?m.nome:'atto'}.\n\nFATTI:\n${r.fatti.trim()}${r.ric.trim()?'\n\nRICHIESTA E OBIETTIVO:\n'+r.ric.trim():''}${att?'\n\nUsa il documento allegato.':''}`}
+  if(!CH.sample){toast('Lo strumento usa l\'AI: funziona aprendo la pagina da claude.ai');return}
+  if(!ST.modelli.some(x=>x.id===mod)){const a=ST_MODELLI_ATTI.find(x=>x.id===mod);if(a){ST.modelli.push({...a});stSalva()}}
+  $('#chDlg').close();location.hash='chat';if(CH.cur&&CH.cur.msg.length)chApri(null);
+  stModelliSelect();$('#chModello').value=mod;$('#chQ').value=q;
+  if(att)chAllegato(att.nome,att.testo,att.tipo);else chAllegato(null);
+  $('#chQ').focus();toast('Richiesta pronta nella Chat AI: controllala e premi Invia')}
+$('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-rd]');if(!x)return;const[k,c]=x.dataset.rd.split('.');RD[k][c]=x.value});
+$('#chDlgBody').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.rdf;if(!k)return;
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const r=await leggiDocumento(f);if(r.nota)toast(r.nota);if(!r.testo)return;RD[k].file={nome:f.name,testo:r.testo.slice(0,60000),tipo:r.tipo};stRender()}
+  catch(err){toast('File non letto: '+err.message)}});
+$('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data-rdgo],button[data-rdx]');if(!b)return;
+  if(b.dataset.rdx){RD[b.dataset.rdx].file=null;stRender();return}rdVai(b.dataset.rdgo)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,fogli:vistaFogli,calcoli:vistaCalcoli,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,fogli:vistaFogli,calcoli:vistaCalcoli,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
