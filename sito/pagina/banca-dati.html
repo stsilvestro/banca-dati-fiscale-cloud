@@ -52,6 +52,19 @@ nav.tabs a:focus-visible{outline-color:#fff}
 main{max-width:1320px;margin:auto;padding:24px max(3vw,16px) 64px}
 main:focus{outline:0}
 .view{display:none}.view.on{display:block}
+/* notizie: passaggio tra notizie del giorno e novità della settimana; notiziario */
+.nzsw{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--card);border-radius:999px;box-shadow:var(--shadow);padding:4px;margin:0 0 16px}
+.nzsw a{padding:8px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.3}
+.nzsw a:hover{background:var(--tealbg);color:var(--teal)}
+.nzsw a[aria-current]{background:var(--acc);color:#fff}
+.nzhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.nvidx[hidden]{display:none}.nvgrid:has(> .nvidx[hidden]){grid-template-columns:minmax(0,1fr)}
+.nzfoot{color:var(--mute);font-size:14px;margin:28px 4px 0;max-width:75ch}
+@media print{body.nzp .side,body.nzp .topbar,body.nzp .skip,body.nzp .view:not(#v-notiziario),body.nzp #v-notiziario .lead,body.nzp .nzhead,body.nzp .nvstep,body.nzp #nzIdx,body.nzp #toast{display:none!important}
+  body.nzp,body.nzp .app,body.nzp .wrap,body.nzp main{display:block!important;background:#fff!important;color:#000!important;padding:0!important;margin:0!important;max-width:none!important}
+  body.nzp .nvgrid{display:block}body.nzp .nvbar{box-shadow:none;border-radius:0;border-bottom:2px solid #000;padding:0 0 8px}
+  body.nzp .nvwk{text-align:left}body.nzp .nlist li{break-inside:avoid;box-shadow:none;border-bottom:1px solid #ccc;border-radius:0}
+  body.nzp .nvgrp h3{color:#000;break-after:avoid}body.nzp .mt{display:none}body.nzp a{color:#000}}
 /* SITO: fuori da claude.ai la chat non c'è; al suo posto il pannello per fare la domanda su claude.ai */
 .solosito,.solosito-i{display:none}body.sito .solosito{display:block}body.sito .solosito-i{display:inline}body.sito .nosito{display:none}body.sito #v-chat .chat{display:none}
 .dom{max-width:760px}.dom textarea{width:100%;min-height:130px;padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;resize:vertical}
@@ -508,7 +521,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>Home</a>
     <a href="#chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4"/></svg>Chat AI</a>
     <a href="#indice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="7" height="5" rx="1.2"/><rect x="14" y="10" width="7" height="4.5" rx="1.2"/><rect x="14" y="16.5" width="7" height="4.5" rx="1.2"/><path d="M6.5 8.5v10.25h7.5M6.5 12.25h7.5"/></svg>Indice</a>
-    <a href="#novita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M7.5 17h6"/></svg>Novità della settimana</a>
+    <a href="#notiziario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v12.5a1.5 1.5 0 0 0 3 0V9h-3"/><path d="M5 4.5A1.5 1.5 0 0 0 3.5 6v12.5A1.5 1.5 0 0 0 5 20h14.5"/><path d="M7 8.5h7M7 12h7M7 15.5h4"/></svg>Notiziario</a>
     <a href="#scadenze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>Scadenze</a>
     <a href="#notizie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>Notizie</a>
     <a href="#schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3.5h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg>Schede operative</a>
@@ -646,7 +659,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-novita">
-    <h2 class="sec">Novità della settimana</h2>
+    <h2 class="sec">Notizie</h2><nav class="nzsw" aria-label="Notizie"><a href="#notizie">Notizie del giorno</a><a href="#novita" aria-current="page">Novità della settimana</a></nav>
     <p class="lead">Le notizie della settimana in corso, da lunedì a oggi, raccolte per materia. Ogni notizia porta al sito della testata; le etichette delle materie aprono l'archivio sugli atti ufficiali da cui partire.</p>
     <div class="nvbar">
       <button type="button" class="ghost nvstep" id="nvPrev" aria-label="Settimana precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -659,8 +672,27 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     </div>
   </section>
 
+  <section class="view" id="v-notiziario" aria-labelledby="nzT">
+    <h2 class="sec" id="nzT">Notiziario</h2>
+    <p class="lead">Le notizie del giorno, della settimana o del mese, raccolte per materia. Di ogni notizia ci sono titolo, testata, data, sintesi pubblicata dalla testata e link: l'articolo completo si legge sul sito della testata. Le notizie aiutano a individuare le novità: per applicarle conta l'atto ufficiale, da cercare nell'archivio.</p>
+    <div class="nzhead">
+      <div class="seg" role="group" aria-label="Tipo di notiziario"><button type="button" class="on" data-nz="g" aria-pressed="true">Giornaliero</button><button type="button" data-nz="s" aria-pressed="false">Settimanale</button><button type="button" data-nz="m" aria-pressed="false">Mensile</button></div>
+      <button type="button" class="ghost" id="nzPrint">Stampa o salva in PDF</button>
+    </div>
+    <div class="nvbar">
+      <button type="button" class="ghost nvstep" id="nzPrev" aria-label="Periodo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+      <div class="nvwk"><h3 id="nzTit">Notiziario</h3><p class="note" id="nzStat" role="status">Caricamento notizie…</p></div>
+      <button type="button" class="ghost nvstep" id="nzNext" aria-label="Periodo successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+    </div>
+    <div class="nvgrid">
+      <nav class="nvidx" id="nzIdx" aria-label="Materie del notiziario" hidden></nav>
+      <div id="nzList"></div>
+    </div>
+    <p class="nzfoot">Notiziario della Banca dati fiscale di studio. Titoli e sintesi sono delle testate indicate; per applicare le novità conta l'atto ufficiale.</p>
+  </section>
+
   <section class="view" id="v-notizie">
-    <h2 class="sec">Notizie del giorno</h2>
+    <h2 class="sec">Notizie</h2><nav class="nzsw" aria-label="Notizie"><a href="#notizie" aria-current="page">Notizie del giorno</a><a href="#novita">Novità della settimana</a></nav>
     <p class="lead">Novità su fisco, scadenze, normativa e giurisprudenza dai quotidiani e portali seguiti dallo studio. Per ogni notizia ci sono il titolo, la sintesi pubblicata dalla testata e il link: l'articolo completo si legge sul sito della testata (alcuni sono in abbonamento). Le notizie aiutano a individuare le novità: per applicarle conta l'atto ufficiale, da cercare nell'archivio.</p>
     <div class="filters nf">
       <select id="nGiorni" aria-label="Periodo"><option value="1">Oggi</option><option value="3">Ultimi 3 giorni</option><option value="7" selected>Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="0">Tutto il periodo</option></select>
@@ -1157,13 +1189,13 @@ function renderHome(){if(typeof DOCS==='undefined'||!DOCS.length)return;$('#hmN'
 renderScadenze();
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
-  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['home','chat','indice','novita','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
+  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['home','chat','indice','novita','notiziario','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
   if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
   if(SITO&&v==='chat'){location.replace('/chiedi');return} /* e la Chat AI è la finestra Chiedi all'AI */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='indice')exApri();
-  document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='novita'?'notizie':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const nav=$('nav.tabs'),cur=nav.querySelector('[aria-current]');if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-16;
 }
 /* Sito fuori da claude.ai: niente Chat AI integrata, si chiede su claude.ai con la domanda già scritta */
@@ -1324,7 +1356,7 @@ async function loadNews(){
   try{const r=await getJSON('archivio/notizie.json.gz.txt');NEWS_AGG=String(r.aggiornato||'');NEWS_GG=+r.giorni||0;
     NEWS=(Array.isArray(r.notizie)?r.notizie:[]).filter(n=>n&&typeof n.id==='string').map(n=>({...n,data:String(n.data||''),materie:Array.isArray(n.materie)?n.materie.map(String):[]}));
     NEWS.forEach(n=>{n._h=norm([n.testata,n.sezione,n.titolo,n.sintesi,n.materie.map(m=>(matById(m)||{}).nome).join(' ')].join(' '));n._t=norm(n.titolo)});
-    renderNewsFilters();renderNews();renderNovita()}
+    renderNewsFilters();renderNews();renderNovita();renderNotiziario()}
   catch(e){$('#nStat').textContent='Notizie non disponibili.';$('#nvStat').textContent='Notizie non disponibili: ricarica la pagina.';console.warn(e)}
 }
 for(const id of['#nGiorni','#nTestata','#nArea'])$(id).addEventListener('change',renderNews);
@@ -1345,6 +1377,13 @@ const nvDal=(d,p)=>{const g=d.getDate(),t=NV_DM.format(d);return g===8||g===11?`
 const isoToDate=s=>{const[y,m,g]=s.split('-');return new Date(+y,+m-1,+g)};
 function nvWeek(off){const t=new Date();t.setHours(0,0,0,0);const lun=new Date(t);lun.setDate(t.getDate()-((t.getDay()+6)%7)-7*off);const dom=new Date(lun);dom.setDate(lun.getDate()+6);return{lun,dom,da:isoDay(lun),a:isoDay(dom),oggi:isoDay(t)}}
 function nvTop(n){const ids=n.materie.filter(m=>m!=='t-gen-altro'),m=matById(ids[0]||n.materie[0]);if(!m)return'';return m.parent||m.id}
+/* Gruppi per materia di un elenco di notizie: indice e lista (Novità della settimana e Notiziario) */
+function nvBlocchi(L,pref,oggi){
+  const g=new Map();for(const n of L){const k=nvTop(n);if(!g.has(k))g.set(k,[]);g.get(k).push(n)}
+  const grp=[...g.entries()].sort((a,b)=>(a[0]?0:1)-(b[0]?0:1)||b[1].length-a[1].length||((matById(a[0])||{}).ord??0)-((matById(b[0])||{}).ord??0));
+  const nome=k=>k?(matById(k)||{}).nome||k:'Altre notizie',gid=k=>pref+(k||'altre');
+  return{idx:grp.map(([k,a])=>`<a href="#${gid(k)}" data-nv="${esc(gid(k))}"><span>${esc(nome(k))}</span><span class="n">${a.length}</span></a>`).join(''),list:grp.map(([k,a])=>`<section class="nvgrp" id="${esc(gid(k))}"><h3>${esc(nome(k))} <span class="n">${a.length}</span></h3><ul class="nlist">${a.map(n=>{const u=safeUrl(n.url),mt=n.materie.filter(m=>m!=='t-gen-altro');
+    return`<li><div class="src"><b>${esc(n.testata)}</b> · ${esc(n.data?(n.data===oggi?'oggi':NV_DAY.format(isoToDate(n.data))):'senza data')}</div><h4>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.titolo)} <span aria-hidden="true">↗</span></a>`:esc(n.titolo)}</h4>${n.sintesi?`<p>${esc(n.sintesi)}</p>`:''}${mt.length?`<div class="mt">${mt.slice(0,4).map(m=>{const x=matById(m);return x?`<button type="button" data-goto="${esc(m)}" title="Apri l'archivio su questa materia">${esc(x.nome)}</button>`:''}).join('')}</div>`:''}</li>`}).join('')}</ul></section>`).join('')}}
 function renderNovita(){
   if(!NEWS.length)return;
   const w=nvWeek(NV_OFF),min=NEWS.reduce((a,n)=>n.data&&n.data<a?n.data:a,'9999'),cur=NV_OFF===0;
@@ -1352,19 +1391,44 @@ function renderNovita(){
   $('#nvTit').textContent=cur?`Questa settimana · da ${NV_WD.format(w.lun)}`:NV_OFF===1?`Settimana scorsa · ${NV_DM.format(w.lun)} – ${NV_DM.format(w.dom)}`:`Settimana ${nvDal(w.lun,'dal')} ${nvDal(w.dom,'al')}`;
   $('#nvStat').textContent=`${L.length.toLocaleString('it-IT')} ${L.length===1?'notizia':'notizie'}${NEWS_AGG?' · aggiornate al '+NEWS_AGG:''}`;
   $('#nvNext').disabled=cur;$('#nvPrev').disabled=nvWeek(NV_OFF+1).a<min;
-  const g=new Map();for(const n of L){const k=nvTop(n);if(!g.has(k))g.set(k,[]);g.get(k).push(n)}
-  const grp=[...g.entries()].sort((a,b)=>(a[0]?0:1)-(b[0]?0:1)||b[1].length-a[1].length||((matById(a[0])||{}).ord??0)-((matById(b[0])||{}).ord??0));
-  const nome=k=>k?(matById(k)||{}).nome||k:'Altre notizie',gid=k=>'nv-'+(k||'altre');
+  const B=nvBlocchi(L,'nv-',w.oggi);
   const idx=$('#nvIdx');idx.hidden=!L.length;
-  idx.innerHTML=grp.map(([k,a])=>`<a href="#${gid(k)}" data-nv="${esc(gid(k))}"><span>${esc(nome(k))}</span><span class="n">${a.length}</span></a>`).join('');
+  idx.innerHTML=B.idx;
   if(!L.length){$('#nvList').innerHTML=`<div class="nvempty"><h3>${cur?'Ancora nessuna notizia da lunedì':'Nessuna notizia in questa settimana'}</h3><p>${cur?'Le testate seguite dallo studio pubblicano di solito in mattinata e le notizie si aggiornano ogni giorno. Intanto puoi rileggere le novità della settimana precedente.':'In archivio ci sono le notizie degli ultimi '+NEWS_GG+' giorni: prova la settimana successiva.'}</p>${cur?'<button type="button" class="ghost" id="nvVaiPrec">Vai alla settimana precedente</button>':''}</div>`;return}
-  $('#nvList').innerHTML=grp.map(([k,a])=>`<section class="nvgrp" id="${esc(gid(k))}"><h3>${esc(nome(k))} <span class="n">${a.length}</span></h3><ul class="nlist">${a.map(n=>{const u=safeUrl(n.url),mt=n.materie.filter(m=>m!=='t-gen-altro');
-    return`<li><div class="src"><b>${esc(n.testata)}</b> · ${esc(n.data?(n.data===w.oggi?'oggi':NV_DAY.format(isoToDate(n.data))):'senza data')}</div><h4>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.titolo)} <span aria-hidden="true">↗</span></a>`:esc(n.titolo)}</h4>${n.sintesi?`<p>${esc(n.sintesi)}</p>`:''}${mt.length?`<div class="mt">${mt.slice(0,4).map(m=>{const x=matById(m);return x?`<button type="button" data-goto="${esc(m)}" title="Apri l'archivio su questa materia">${esc(x.nome)}</button>`:''}).join('')}</div>`:''}</li>`}).join('')}</ul></section>`).join('');
+  $('#nvList').innerHTML=B.list;
 }
 $('#nvPrev').addEventListener('click',()=>{NV_OFF++;renderNovita()});
 $('#nvNext').addEventListener('click',()=>{if(NV_OFF>0){NV_OFF--;renderNovita()}});
 $('#nvList').addEventListener('click',e=>{if(e.target.closest('#nvVaiPrec')){NV_OFF=1;renderNovita();$('#nvPrev').focus()}});
 $('#nvIdx').addEventListener('click',e=>{const a=e.target.closest('a[data-nv]');if(!a)return;e.preventDefault();const s=document.getElementById(a.dataset.nv);if(s){s.scrollIntoView({behavior:RIDUCI.matches?'auto':'smooth'});s.querySelector('h3').setAttribute('tabindex','-1');s.querySelector('h3').focus({preventScroll:true})}});
+
+/* Notiziario: giornaliero, settimanale e mensile, dalle notizie in archivio raccolte per materia */
+let NZ_T='g',NZ_OFF=0;
+const NZ_D=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),NZ_M=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
+function nzPer(t,off){const o=new Date();o.setHours(0,0,0,0);let da,al;
+  if(t==='g'){da=new Date(o);da.setDate(o.getDate()-off);al=da}
+  else if(t==='s'){const w=nvWeek(off);da=w.lun;al=w.dom}
+  else{da=new Date(o.getFullYear(),o.getMonth()-off,1);al=new Date(o.getFullYear(),o.getMonth()-off+1,0)}
+  return{da,al,dS:isoDay(da),aS:isoDay(al),oggi:isoDay(o)}}
+const nzTitolo=(t,p)=>t==='g'?`Notiziario di ${NZ_D.format(p.da)}`:t==='s'?`Notiziario settimanale ${nvDal(p.da,'dal')} ${nvDal(p.al,'al')} ${p.al.getFullYear()}`:`Notiziario di ${NZ_M.format(p.da)}`;
+function renderNotiziario(){
+  if(!NEWS.length)return;
+  const p=nzPer(NZ_T,NZ_OFF),min=NEWS.reduce((a,n)=>n.data&&n.data<a?n.data:a,'9999');
+  const L=NEWS.filter(n=>n.data>=p.dS&&n.data<=p.aS).sort((x,y)=>y.data.localeCompare(x.data));
+  $('#nzTit').textContent=nzTitolo(NZ_T,p);
+  const B=nvBlocchi(L,'nz-',p.oggi),nm=(B.idx.match(/data-nv=/g)||[]).length;
+  $('#nzStat').textContent=`${L.length.toLocaleString('it-IT')} ${L.length===1?'notizia':'notizie'}${L.length?` in ${nm} ${nm===1?'materia':'materie'}`:''}${NEWS_AGG?' · aggiornate al '+NEWS_AGG:''}`;
+  $('#nzNext').disabled=NZ_OFF===0;$('#nzPrev').disabled=nzPer(NZ_T,NZ_OFF+1).aS<min;
+  const idx=$('#nzIdx');idx.hidden=!L.length;idx.innerHTML=B.idx;
+  $('#nzList').innerHTML=L.length?B.list:`<div class="nvempty"><h3>Nessuna notizia in questo periodo</h3><p>${NZ_OFF===0?'Le notizie si aggiornano ogni giorno e le testate seguite dallo studio pubblicano di solito in mattinata: intanto puoi leggere il periodo precedente.':'In questo periodo le testate seguite dallo studio non hanno pubblicato notizie (succede spesso nei giorni festivi). In archivio ci sono le notizie degli ultimi '+NEWS_GG+' giorni.'}</p></div>`;
+}
+document.querySelector('#v-notiziario .seg').addEventListener('click',e=>{const b=e.target.closest('button[data-nz]');if(!b)return;NZ_T=b.dataset.nz;NZ_OFF=0;
+  b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});renderNotiziario()});
+$('#nzPrev').addEventListener('click',()=>{NZ_OFF++;renderNotiziario()});
+$('#nzNext').addEventListener('click',()=>{if(NZ_OFF>0){NZ_OFF--;renderNotiziario()}});
+$('#nzIdx').addEventListener('click',e=>{const a=e.target.closest('a[data-nv]');if(!a)return;e.preventDefault();const s=document.getElementById(a.dataset.nv);if(s){s.scrollIntoView({behavior:RIDUCI.matches?'auto':'smooth'});s.querySelector('h3').setAttribute('tabindex','-1');s.querySelector('h3').focus({preventScroll:true})}});
+$('#nzPrint').addEventListener('click',()=>{document.body.classList.add('nzp');window.print()});
+addEventListener('afterprint',()=>document.body.classList.remove('nzp'));
 
 /* Schede operative: AdE, CNDCEC e SARI, dagli atti dell'archivio con categoria "Schede operative" */
 let sOpen=null;
