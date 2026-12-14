@@ -569,7 +569,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 
   <section class="view" id="v-chat">
     <div class="dom solosito" aria-labelledby="domT">
-      <h2 class="sec" id="domT">Fai una domanda</h2>
+      <h2 class="sec" id="domT">Chiedi all'AI</h2>
       <p class="lead">Le domande si fanno nella Chat AI della banca dati, sulla pagina dello studio in claude.ai (serve l'accesso con il tuo account Claude): cerca nell'archivio e, se serve, sul web con Perplexity, risponde citando norme e prassi con i link agli atti e salva la conversazione con le altre.</p>
       <label for="domQ" class="note">Scrivi la domanda come la faresti a un collega</label>
       <textarea id="domQ" placeholder="Es.: un forfetario che supera 85.000 euro di ricavi in corso d'anno da quando esce dal regime?"></textarea>
@@ -1159,6 +1159,7 @@ function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
   const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['home','chat','indice','novita','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
   if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
+  if(SITO&&v==='chat'){location.replace('/chiedi');return} /* e la Chat AI è la finestra Chiedi all'AI */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='indice')exApri();
@@ -1169,7 +1170,8 @@ function route(){
 if(typeof claude==='undefined'){document.body.classList.add('sito');
   for(const a of document.querySelectorAll('a[href="#home"]'))a.setAttribute('href','./'); /* Home = landing del sito */
   for(const a of document.querySelectorAll('a[href="#chat"]')){const t=[...a.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());
-    if(t)t.textContent=t.textContent.replace(/Apri la Chat AI|Chat AI/,m=>m==='Chat AI'?'Fai una domanda':'Fai una domanda');const b=a.querySelector('b');if(b&&b.textContent==='Chat AI'){b.textContent='Fai una domanda';const s=a.querySelector('span');if(s)s.textContent='La domanda si apre nella Chat AI della pagina su claude.ai, che cerca nella banca dati e risponde citando gli atti.'}}
+    if(t)t.textContent=t.textContent.replace(/Apri la Chat AI|Chat AI/,()=>'Chiedi all\'AI');const b=a.querySelector('b');if(b&&b.textContent==='Chat AI'){b.textContent='Chiedi all\'AI';const s=a.querySelector('span');if(s)s.textContent='La finestra della chat con le tue chat e la libreria dei modelli; la risposta arriva dalla Chat AI su claude.ai, che cita gli atti.'}
+    a.setAttribute('href','/chiedi')} /* Chiedi all'AI = la finestra della chat della landing */
   const q=$('#domQ'),vai=$('#domVai'),nw=$('#domNew'),testo=()=>q.value.trim().slice(0,4000),
     url=()=>'https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(testo()?'?q='+encodeURIComponent(testo()):''),
     urlNew=()=>'https://claude.ai/new'+(testo()?'?q='+encodeURIComponent(testo()):'');
