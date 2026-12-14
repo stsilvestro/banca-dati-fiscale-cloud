@@ -1021,7 +1021,7 @@ function exRenderView(){
 /* Articoli dello studio: articoli/indice.json (voce "area:percorso" -> titolo, sommario, file, data, dati da verificare).
    Nella voce: l'articolo; nella cartella: gli articoli delle sue voci. Pagina e PDF sono file del sito, si aprono a parte. */
 let ARTS=null;const artLoad=()=>ARTS??=fetch('articoli/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
-const artStato=a=>a.v?`Bozza · ${a.v} ${a.v===1?'dato':'dati'} da verificare`:'Verificato';
+const artStato=a=>a.v?`Bozza · ${a.v} ${a.v===1?'dato':'dati'} da verificare`:'Bozza · dati verificati';
 async function exStudio(n){
   const A=await artLoad(),box=$('#exStudio');if(!box||exCur!==n)return;
   const k=exArea+':'+n.path,a=A[k],href=f=>'articoli/'+encodeURIComponent(f);
