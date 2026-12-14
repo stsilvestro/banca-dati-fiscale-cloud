@@ -59,6 +59,8 @@ main:focus{outline:0}
 .nzsw a[aria-current]{background:var(--acc);color:#fff}
 .nzhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .nvidx[hidden]{display:none}.nvgrid:has(> .nvidx[hidden]){grid-template-columns:minmax(0,1fr)}
+.exstudio{border-left:4px solid var(--acc)}.arttit{font-size:19px;line-height:1.3;margin:4px 0 6px;text-wrap:balance}.artsom{margin:0 0 6px;color:var(--ink);max-width:75ch}
+.artbtn{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.artlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.artlist li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.artlist a{font-weight:600;color:var(--teal)}
 .nzfoot{color:var(--mute);font-size:14px;margin:28px 4px 0;max-width:75ch}
 @media print{body.nzp .side,body.nzp .topbar,body.nzp .skip,body.nzp .view:not(#v-notiziario),body.nzp #v-notiziario .lead,body.nzp .nzhead,body.nzp .nvstep,body.nzp #nzIdx,body.nzp #toast{display:none!important}
   body.nzp,body.nzp .app,body.nzp .wrap,body.nzp main{display:block!important;background:#fff!important;color:#000!important;padding:0!important;margin:0!important;max-width:none!important}
@@ -1009,12 +1011,24 @@ function exRenderView(){
   let h=`<div class="excard"><nav class="excrumb" aria-label="Percorso"><button data-exgo="">Indice ${esc(EX_AREE[exArea].toLowerCase())}</button>${exAnc(n).slice(0,-1).map(p=>`<span aria-hidden="true">›</span><button data-exgo="${esc(p.path)}">${esc(p.t)}</button>`).join('')}</nav>
     <h3 class="extitle">${n.kids?ICO_DIR:EX_DOC}<span>${esc(n.t)}</span></h3>
     <div class="exmeta"><span>${n.kids?exPl(n.kids.length,'voce','voci')+' · '+exPl(n.cnt,'argomento','argomenti')+' in totale':'Argomento'}</span><button type="button" class="ghost" data-exarch="${esc(n.t)}">Cerca gli atti nell'archivio</button></div></div>`;
+  h+='<section class="excard exstudio" id="exStudio" hidden></section>';
   const lista=(tit,l)=>l.length?`<div class="excard"><p class="exsub">${esc(tit)}</p><ul class="exlist">${l.map(exItem).join('')}</ul></div>`:'';
   if(n.kids)h+=lista('Sottocartelle',n.kids.filter(k=>k.kids))+lista('Argomenti',n.kids.filter(k=>!k.kids));
   else if(n.parent)h+=lista(`Altri argomenti in “${n.parent.t}”`,n.parent.kids.filter(k=>!k.kids&&k!==n));
   h+=`<section class="excard" id="exNorm" aria-labelledby="exNormT"><div class="exnbody" aria-live="polite"><p class="note">Caricamento della normativa…</p></div></section>`;
   h+=`<section class="excard" id="exArt" aria-labelledby="exArtT"><div class="exahead"><h4 id="exArtT">Articoli e notizie</h4><span class="note" id="exArtAgg"></span></div><div class="exabody" aria-live="polite"></div><div class="exweb"><button type="button" class="ghost" data-exweb="1">Cerca altri articoli sul web</button><div class="exwebres" aria-live="polite"></div></div></section>`;
-  $('#exView').innerHTML=h;exNormativa(n);exArticoli(n)}
+  $('#exView').innerHTML=h;exNormativa(n);exArticoli(n);exStudio(n)}
+/* Articoli dello studio: articoli/indice.json (voce "area:percorso" -> titolo, sommario, file, data, dati da verificare).
+   Nella voce: l'articolo; nella cartella: gli articoli delle sue voci. Pagina e PDF sono file del sito, si aprono a parte. */
+let ARTS=null;const artLoad=()=>ARTS??=fetch('articoli/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const artStato=a=>a.v?`Bozza · ${a.v} ${a.v===1?'dato':'dati'} da verificare`:'Verificato';
+async function exStudio(n){
+  const A=await artLoad(),box=$('#exStudio');if(!box||exCur!==n)return;
+  const k=exArea+':'+n.path,a=A[k],href=f=>'articoli/'+encodeURIComponent(f);
+  if(a){box.innerHTML=`<p class="exsub">Articolo dello studio</p><h4 class="arttit">${esc(a.t)}</h4>${a.s?`<p class="artsom">${esc(a.s)}</p>`:''}<p class="note">${esc(artStato(a))}${a.d?' · '+esc(fmtD(a.d)):''}</p><div class="artbtn"><a class="hmb p" href="${href(a.f)}.html" target="_blank" rel="noopener">Leggi l'articolo</a><a class="hmb s" href="${href(a.f)}.pdf" download>Scarica il PDF</a></div>`;box.hidden=false;return}
+  if(n.kids){const L=Object.entries(A).filter(([v])=>v.startsWith(k+'/'));if(!L.length)return;
+    box.innerHTML=`<p class="exsub">Articoli dello studio in questa cartella (${L.length})</p><ul class="artlist">${L.map(([,x])=>`<li><a href="${href(x.f)}.html" target="_blank" rel="noopener">${esc(x.t)}</a><span class="note">${esc(artStato(x))}</span></li>`).join('')}</ul>`;box.hidden=false}
+}
 /* Articoli e notizie di ogni voce: archivio/articoli_indice.json.gz.txt, preparato da articoli_indice.py abbinando le voci
    alla dottrina EC News e alle notizie delle testate (parole della voce e della sua materia, poi vicinanza di significato).
    Di ogni articolo ci sono solo titolo, testata, data, sintesi breve e link: il testo resta sul sito della testata.
