@@ -52,6 +52,15 @@ nav.tabs a:focus-visible{outline-color:#fff}
 main{max-width:1320px;margin:auto;padding:24px max(3vw,16px) 64px}
 main:focus{outline:0}
 .view{display:none}.view.on{display:block}
+.crgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:16px}
+.crcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px;min-width:0}.crcard h3{margin:0 0 8px;font-size:18px}
+.crl{list-style:none;margin:0 0 10px;padding:0}.crl li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule)}.crl li:last-child{border-bottom:0}
+.crl .d{min-width:58px;color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}.crl .t{min-width:0;overflow-wrap:anywhere}.crl small{display:block;color:var(--mute)}.crl .q{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.crlinks{display:flex;flex-wrap:wrap;gap:8px}.crlinks a{padding:8px 14px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;color:var(--ink)}.crlinks a:hover{border-color:var(--teal);color:var(--teal)}
+#crKpi span{display:block;font-size:14px}
+.sttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
+.sttile{display:flex;gap:10px;align-items:center;min-height:56px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow);color:var(--ink);font-weight:500;padding:0 16px;text-align:left;cursor:pointer}
+.sttile:hover{border-color:var(--teal);color:var(--teal)}.sttile span{width:20px;text-align:center;color:var(--teal)}
 /* notizie: passaggio tra notizie del giorno e novità della settimana; notiziario */
 .nzsw{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--card);border-radius:999px;box-shadow:var(--shadow);padding:4px;margin:0 0 16px}
 .nzsw a{padding:8px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.3}
@@ -520,8 +529,10 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <header class="side">
   <div class="brand"><span class="logo" aria-hidden="true">§</span><h1>Banca dati fiscale di studio</h1></div>
   <nav class="tabs" aria-label="Sezioni">
+    <a href="#cruscotto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-5"/><circle cx="12" cy="17" r="1.2"/><path d="M7.5 12.5 6.4 11.4M12 9V7.5M16.5 12.5l1.1-1.1"/></svg>Cruscotto</a>
     <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>Home</a>
     <a href="#chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4"/></svg>Chat AI</a>
+    <a href="#strumenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a3.5 3.5 0 0 0 4.6 4.6l-7.6 7.6a2.1 2.1 0 0 1-3-3l7.6-7.6a3.5 3.5 0 0 0-1.6-1.6z"/><path d="M4 6h5M6.5 3.5v5"/></svg>Strumenti</a>
     <a href="#indice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="7" height="5" rx="1.2"/><rect x="14" y="10" width="7" height="4.5" rx="1.2"/><rect x="14" y="16.5" width="7" height="4.5" rx="1.2"/><path d="M6.5 8.5v10.25h7.5M6.5 12.25h7.5"/></svg>Indice</a>
     <a href="#notiziario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v12.5a1.5 1.5 0 0 0 3 0V9h-3"/><path d="M5 4.5A1.5 1.5 0 0 0 3.5 6v12.5A1.5 1.5 0 0 0 5 20h14.5"/><path d="M7 8.5h7M7 12h7M7 15.5h4"/></svg>Notiziario</a>
     <a href="#scadenze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>Scadenze</a>
@@ -536,6 +547,20 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div class="wrap">
 <div class="topbar"><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca per parole, estremi (es. risposta 274 2025), articolo, codice tributo…" aria-label="Cerca nell'archivio"></div></div>
 <main id="contenuto" tabindex="-1">
+  <section class="view" id="v-cruscotto" aria-labelledby="crT">
+    <h2 class="sec" id="crT">Cruscotto</h2><p class="note" id="crData"></p>
+    <div class="kpi" id="crKpi"></div>
+    <div class="crgrid">
+      <section class="crcard" aria-labelledby="crScT"><h3 id="crScT">Prossime scadenze</h3><ol class="crl" id="crScad"></ol><a href="#scadenze">Tutte le scadenze →</a></section>
+      <section class="crcard" aria-labelledby="crNwT"><h3 id="crNwT">Notizie di oggi</h3><ul class="crl" id="crNews"><li>Caricamento delle notizie…</li></ul><a href="#notiziario">Apri il notiziario →</a></section>
+    </div>
+    <section class="crcard" aria-labelledby="crLkT"><h3 id="crLkT">Collegamenti rapidi</h3><nav class="crlinks" aria-label="Collegamenti rapidi"><a href="#indice">Indice</a><a href="#archivio">Archivio</a><a href="#notiziario">Notiziario</a><a href="#notizie">Notizie</a><a href="#schede">Schede operative</a><a href="#strumenti">Strumenti</a><a href="#chat">Chat AI</a></nav></section>
+  </section>
+  <section class="view" id="v-strumenti" aria-labelledby="stT">
+    <h2 class="sec" id="stT">Strumenti</h2>
+    <p class="note">Gli strumenti dello studio: ciascuno si apre in una finestra. Revisione, controllo delle risposte e domande di prova usano l'AI e funzionano dalla pagina su claude.ai.</p>
+    <div class="sttiles" id="stTiles"></div>
+  </section>
   <section class="view hm" id="v-home" aria-labelledby="hmT">
     <div class="hmband"><div class="hmin">
       <div class="hmbar"><span class="brand"><span class="logo" aria-hidden="true">§</span>Banca dati fiscale di studio</span><a class="hmb s" href="#indice">Entra</a></div>
@@ -644,7 +669,6 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
       </div>
       <aside class="chpan" id="chPan" hidden aria-labelledby="chPanT"><div class="chpanh"><h3 id="chPanT" tabindex="-1">Fonte</h3><button type="button" class="ghost sm" id="chPanX" aria-label="Chiudi il pannello della fonte">✕</button></div><div id="chPanB"></div></aside>
     </div>
-    <dialog id="chDlg" class="chdlg" aria-labelledby="chDlgTitle"><div class="chdlgh"><h3 id="chDlgTitle">Strumenti</h3><button type="button" class="ghost sm" id="chDlgClose">Chiudi</button></div><div id="chDlgBody"></div></dialog>
   </section>
   <section class="view" id="v-indice">
     <h2 class="sec">Indice</h2>
@@ -779,6 +803,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <h3 class="sub">Atti per tipo e anno</h3>
     <div class="scroll"><table id="annoTab"></table></div>
   </section>
+<dialog id="chDlg" class="chdlg" aria-labelledby="chDlgTitle"><div class="chdlgh"><h3 id="chDlgTitle">Strumenti</h3><button type="button" class="ghost sm" id="chDlgClose">Chiudi</button></div><div id="chDlgBody"></div></dialog>
 </main>
 </div>
 </div>
@@ -1153,10 +1178,27 @@ document.querySelectorAll('[data-exarea]').forEach(b=>b.addEventListener('click'
 let ext;$('#exQ').addEventListener('input',e=>{clearTimeout(ext);ext=setTimeout(()=>{exT=norm(e.target.value).split(/\s+/).filter(t=>t.length>1);exQ=exT.join(' ');exRenderTree()},120)});
 window.addEventListener('hashchange',exSync);
 
+/* Cruscotto: riepilogo del giorno con dati già caricati (archivio, scadenze, notizie, temi seguiti) */
+var TM_N=0;
+function renderCruscotto(){if(!$('#crKpi'))return;
+  try{const oggi=isoDay(Date.now()),N=typeof DOCS!=='undefined'?DOCS.filter(d=>!d._alt).length:0,sc=sdProssime(),p=sc[0],w=nvWeek(0),
+    nOggi=NEWS.filter(x=>x.data===oggi).length,nSett=NEWS.filter(x=>x.data>=w.da&&x.data<=w.a).length,dt=NZ_D.format(new Date());
+    $('#crData').textContent=dt.charAt(0).toUpperCase()+dt.slice(1);
+    const K=[[N?N.toLocaleString('it-IT'):'…','Atti in archivio',AGG?'aggiornato al '+AGG:''],[nOggi,'Notizie di oggi',NEWS_AGG?'aggiornate al '+NEWS_AGG:''],[nSett,'Notizie della settimana','da '+NV_WD.format(w.lun)],[p?sdFra(p.n):'—','Prossima scadenza',p?p.titolo:''],[TM_N,'Novità sui temi seguiti',TM_N?'apri Strumenti › Temi seguiti':'nessuna novità']];
+    $('#crKpi').innerHTML=K.map(([b,l,s])=>`<div><b>${esc(String(b))}</b><span>${esc(l)}</span>${s?`<p class="note">${esc(s)}</p>`:''}</div>`).join('');
+    $('#crScad').innerHTML=sc.slice(0,6).map(s=>`<li><span class="d">${s.g.getDate()} ${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</span><span class="t">${esc(s.titolo)}</span><span class="q">${esc(sdFra(s.n))}</span></li>`).join('')||'<li>Nessuna scadenza nei prossimi mesi.</li>';
+    if(NEWS.length){const d0=NEWS.reduce((a,n)=>n.data>a?n.data:a,''),L=NEWS.filter(n=>n.data===d0).slice(0,6);
+      $('#crNwT').textContent=d0===oggi?'Notizie di oggi':'Ultime notizie · '+NV_DAY.format(isoToDate(d0));
+      $('#crNews').innerHTML=L.map(n=>{const u=safeUrl(n.url);return`<li><span class="t"><small>${esc(n.testata)}</small>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.titolo)} <span aria-hidden="true">↗</span></a>`:esc(n.titolo)}</span></li>`}).join('')}
+  }catch(e){console.warn(e)}}
+/* Strumenti: gli stessi pulsanti della Chat AI, presi dall'elenco della chat così le due liste non si separano */
+(()=>{const T=$('#stTiles'),src=document.querySelector('.chtools');if(!T||!src)return;
+  for(const b of src.querySelectorAll('[data-tool]')){const c=b.cloneNode(true);c.querySelectorAll('.tmbadge,[id]').forEach(x=>x.remove());c.className='sttile';T.appendChild(c)}
+  T.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)stApri(b.dataset.tool)})})();
 function renderAll(){
   $('#sideN').textContent=DOCS.filter(d=>!d._alt).length.toLocaleString('it-IT');
   $('#stat').textContent=`${DOCS.filter(d=>!d._alt&&d.t).length.toLocaleString('it-IT')} con testo integrale${AGG?' · aggiornato al '+AGG:''}`;
-  computeCounts();computeIdx();renderIdx();renderTree();renderFilters();renderList();renderMatCols();renderFonti();renderSchedeFilters();renderSchede();renderHome();
+  computeCounts();computeIdx();renderIdx();renderTree();renderFilters();renderList();renderMatCols();renderFonti();renderSchedeFilters();renderSchede();renderHome();renderCruscotto();
 }
 /* Scadenze: regole del calendario fiscale della skill principi-contabili, calcolate per l'anno in corso e il successivo,
    con lo slittamento al primo giorno lavorativo (D.L. 70/2011, art. 7, c. 1, lett. h). Norme citate solo se verificate sulla banca dati. */
@@ -1203,12 +1245,12 @@ function renderHome(){if(typeof DOCS==='undefined'||!DOCS.length)return;$('#hmN'
 renderScadenze();
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
-  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['home','chat','indice','novita','notiziario','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
+  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
   if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
   if(SITO&&v==='chat'){location.replace('/chiedi');return} /* e la Chat AI è la finestra Chiedi all'AI */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='indice')exApri();
+  if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);
   document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='novita'?'notizie':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const nav=$('nav.tabs'),cur=nav.querySelector('[aria-current]');if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-16;
 }
@@ -1370,7 +1412,7 @@ async function loadNews(){
   try{const r=await getJSON('archivio/notizie.json.gz.txt');NEWS_AGG=String(r.aggiornato||'');NEWS_GG=+r.giorni||0;
     NEWS=(Array.isArray(r.notizie)?r.notizie:[]).filter(n=>n&&typeof n.id==='string').map(n=>({...n,data:String(n.data||''),materie:Array.isArray(n.materie)?n.materie.map(String):[]}));
     NEWS.forEach(n=>{n._h=norm([n.testata,n.sezione,n.titolo,n.sintesi,n.materie.map(m=>(matById(m)||{}).nome).join(' ')].join(' '));n._t=norm(n.titolo)});
-    renderNewsFilters();renderNews();renderNovita();renderNotiziario()}
+    renderNewsFilters();renderNews();renderNovita();renderNotiziario();renderCruscotto()}
   catch(e){$('#nStat').textContent='Notizie non disponibili.';$('#nvStat').textContent='Notizie non disponibili: ricarica la pagina.';console.warn(e)}
 }
 for(const id of['#nGiorni','#nTestata','#nArea'])$(id).addEventListener('change',renderNews);
@@ -2270,7 +2312,7 @@ function temaRisultati(x){const G=tmGruppi(x.q);if(!G.length)return[];
   return out.sort((a,b)=>b.data.localeCompare(a.data))}
 function stTemiInfo(){const b=$('#tmBadge');if(!b)return;let k=0;
   if(DOCS.length)for(const x of ST.temi||[])k+=temaRisultati(x).filter(y=>y.nuovo).length;
-  b.textContent=k>99?'99+':String(k);b.hidden=!k;b.title=k?`${k} novità sui temi seguiti`:''}
+  TM_N=k;if($('#v-cruscotto.on'))renderCruscotto();b.textContent=k>99?'99+':String(k);b.hidden=!k;b.title=k?`${k} novità sui temi seguiti`:''}
 function stTemiAttendi(n=0){if(DOCS.length&&(NEWS.length||n>5)){stTemiInfo();return}if(n<150)setTimeout(()=>stTemiAttendi(n+1),2000)}
 function vistaTemi(b,t){t.textContent='Temi seguiti';
   b.innerHTML=`<p class="note">Gli argomenti che segui. La pagina cerca negli atti dell'archivio e nelle notizie quelli che contengono tutte le parole indicate e segnala i nuovi dall'ultima volta che li hai segnati come visti. Separa con la virgola le formulazioni alternative (es. <i>forfetario, flat tax</i>).</p>
