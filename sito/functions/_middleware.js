@@ -1,4 +1,4 @@
-// Accesso riservato a tutto il sito: nome e password (HTTP Basic, solo su HTTPS).
+// Pagina iniziale (la landing) libera; tutto il resto, cioè la banca dati e l'archivio, chiede nome e password (HTTP Basic, solo su HTTPS).
 // Gli utenti sono nella variabile segreta SITO_UTENTI del progetto Cloudflare Pages, una riga o un ";" per utente:
 //   nome:password;altronome:altrapassword
 // La variabile viene copiata dal secret SITO_UTENTI di GitHub a ogni pubblicazione. Senza utenti il sito resta chiuso.
@@ -12,7 +12,17 @@ async function uguali(a, b) { // confronto a tempo costante sulle impronte
 function testo(msg, status, extra = {}) {
   return new Response(msg, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", ...extra } });
 }
+// file della landing, visibili senza password; la banca dati (banca-dati.html) e l'archivio restano riservati
+function pubblico(path) {
+  return path === "/" || path === "/index.html" || path === "/favicon.ico" || path.startsWith("/next/");
+}
 export async function onRequest({ request, env, next }) {
+  if (pubblico(new URL(request.url).pathname)) {
+    const res = await next();
+    const out = new Response(res.body, res);
+    out.headers.set("x-robots-tag", "noindex"); // il sito non compare nei motori di ricerca
+    return out;
+  }
   const utenti = String(env.SITO_UTENTI || "").split(/[;\n]/).map(s => s.trim()).filter(s => s.indexOf(":") > 0);
   if (!utenti.length) return testo("Sito non ancora configurato: mancano gli utenti (SITO_UTENTI).", 503);
   const h = request.headers.get("Authorization") || "";

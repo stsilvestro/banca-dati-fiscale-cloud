@@ -1157,7 +1157,8 @@ function renderHome(){if(typeof DOCS==='undefined'||!DOCS.length)return;$('#hmN'
 renderScadenze();
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
-  const h=(location.hash||(ent?'#indice':'#home')).slice(1).split('?')[0],v=['home','chat','indice','novita','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
+  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['home','chat','indice','novita','scadenze','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
+  if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='indice')exApri();
@@ -1166,6 +1167,7 @@ function route(){
 }
 /* Sito fuori da claude.ai: niente Chat AI integrata, si chiede su claude.ai con la domanda già scritta */
 if(typeof claude==='undefined'){document.body.classList.add('sito');
+  for(const a of document.querySelectorAll('a[href="#home"]'))a.setAttribute('href','./'); /* Home = landing del sito */
   for(const a of document.querySelectorAll('a[href="#chat"]')){const t=[...a.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());
     if(t)t.textContent=t.textContent.replace(/Apri la Chat AI|Chat AI/,m=>m==='Chat AI'?'Fai una domanda':'Fai una domanda');const b=a.querySelector('b');if(b&&b.textContent==='Chat AI'){b.textContent='Fai una domanda';const s=a.querySelector('span');if(s)s.textContent='La domanda si apre nella Chat AI della pagina su claude.ai, che cerca nella banca dati e risponde citando gli atti.'}}
   const q=$('#domQ'),vai=$('#domVai'),nw=$('#domNew'),testo=()=>q.value.trim().slice(0,4000),
