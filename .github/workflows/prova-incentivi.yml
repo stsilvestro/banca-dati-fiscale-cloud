@@ -1,0 +1,22 @@
+name: Prova open data incentivi
+
+# Avvio manuale: scheda Actions → "Prova open data incentivi" → Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descrizione degli open data di Incentivi.gov.it
+        run: python prova_incentivi.py --json risultati.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: risultati-prova-incentivi
+          path: risultati.json
