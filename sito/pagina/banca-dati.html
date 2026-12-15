@@ -635,6 +635,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="temi"><span aria-hidden="true">🔔</span> Temi seguiti <span class="tmbadge" id="tmBadge" hidden></span></button>
           <button type="button" class="chtool" data-tool="fogli"><span aria-hidden="true">▤</span> Fogli di calcolo</button>
           <button type="button" class="chtool" data-tool="calcoli"><span aria-hidden="true">±</span> Calcoli e verifiche</button>
+          <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
       <div class="chmain">
@@ -2241,7 +2242,7 @@ function stWordHtml(el,titolo){const atto=chAtto(el._m),c=el.cloneNode(true);c.q
   c.querySelectorAll('button.cite').forEach(b=>{const d=DOCS.find(x=>x.id===b.dataset.cite);const s=document.createElement('span');s.textContent=d?`[${estremi(d)}]`:b.textContent;b.replaceWith(s)});
   c.querySelectorAll('a.cite').forEach(a=>{a.textContent=`[${dominio(a.href)}]`});
   c.querySelectorAll('input').forEach(x=>x.remove());
-  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(titolo)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4}h3{font-size:13pt;margin:14pt 0 4pt}h4{font-size:11pt}</style></head><body>${stIntest(ST.carta)}${atto?'':`<p style="text-align:right">${esc(new Date().toLocaleDateString('it-IT'))}</p><p><b>Oggetto: ${esc(titolo)}</b></p>`}${c.innerHTML}${atto?'':'<p style="font-size:9pt;color:#666">Le indicazioni vanno verificate dal professionista sul caso concreto.</p>'}${stPiede(ST.carta)}</body></html>`}
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(titolo)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4}h3{font-size:13pt;margin:14pt 0 4pt}h4{font-size:11pt}</style></head><body>${atto&&atto.sint?'':stIntest(ST.carta)}${atto?'':`<p style="text-align:right">${esc(new Date().toLocaleDateString('it-IT'))}</p><p><b>Oggetto: ${esc(titolo)}</b></p>`}${c.innerHTML}${atto?'':'<p style="font-size:9pt;color:#666">Le indicazioni vanno verificate dal professionista sul caso concreto.</p>'}${stPiede(ST.carta)}</body></html>`}
 $('#chLog').addEventListener('click',async e=>{const b=e.target.closest('[data-chcopy],[data-chdoc],[data-chfonte],[data-chprompt]');if(!b)return;const m=b.closest('.msg.a');
   if(b.dataset.chcopy!==undefined){try{await navigator.clipboard.writeText(stTestoPiano(m));toast('Risposta copiata')}catch(err){toast('Copia non consentita in questa vista')}return}
   const dom=stNorm(chDomandaDi(b));
@@ -2259,7 +2260,7 @@ RISPOSTA (${new Date().toLocaleDateString('it-IT')}):
     if(ST.prompt.some(p=>p.testo===dom)){toast('Questa domanda è già nella libreria dei prompt');return}
     ST.prompt.push({id:'p-'+chId(),titolo:dom.replace(/\s+/g,' ').slice(0,80),testo:dom.slice(0,4000)});await stSalva();
     b.textContent='Aggiunta ai prompt ✓';b.disabled=true;toast('Domanda aggiunta alla libreria dei prompt: puoi modificarla in Strumenti');return}
-  if(!ST.carta.studio){toast('Prima compila la carta intestata in Strumenti');stApri('carta');return}
+  if(!ST.carta.studio&&!(chAtto(m._m)||{}).sint){toast('Prima compila la carta intestata in Strumenti');stApri('carta');return}
   if(!ST.dl){toast('Il download non è disponibile in questa vista');return}
   const mo=chAtto(m._m),titolo=mo?`${mo.nome} - ${(CH.cur&&CH.cur.titolo)||''}`.replace(/ - $/,''):((CH.cur&&CH.cur.titolo)||'Risposta');
   try{await ST.dl.save({filename:`${titolo.replace(/[^\w\s-]+/g,'').trim().slice(0,60)||'Risposta'}.doc`,data:new Blob(['﻿'+stWordHtml(m,titolo)],{type:'application/msword'})})}catch(err){toast('Download non riuscito o annullato')}});
@@ -2530,6 +2531,7 @@ async function chExcel(el){const tabs=[...el.querySelectorAll('table.chtab')];if
 
 /* ---- 6. Modelli di atto: si aggiungono una volta sola ai modelli di studio già salvati ---- */
 const ST_MODELLI_ATTI=[
+  {id:'m-sintesi',nome:'Sintesi di un atto',sint:true,testo:'Scheda di sintesi del documento allegato, per il professionista che deve capire in pochi minuti cosa dice l’atto, quanto vale, entro quando agire e su quali norme si basa. Leggi tutto il documento prima di scrivere (dispositivo, allegati e clausole finali compresi). Usa questi titoli, in questo ordine: Estremi dell’atto (tipo, numero e data, emesso da, destinatario o parti, oggetto); In breve (3-5 righe: cosa fa l’atto, cosa chiede o decide, perché conta; se dalla data dell’atto o della notifica a oggi il termine per ricorrere, pagare o rispondere potrebbe essere già scaduto, scrivilo come prima riga); Punti principali (da 3 a 8, in ordine di importanza, ciascuno con la pagina, il paragrafo o l’articolo del documento); Dati chiave (tabella Dato | Valore | Dove si trova: importi separati per voce come imposta, sanzioni, interessi e totale, date, parti, periodi, aliquote; per un atto fiscale anche rilievi e riduzioni possibili; per una sentenza motivi, decisione e spese; per un contratto o atto societario prezzo, durata, obblighi, delibere e adempimenti; per una norma o prassi decorrenza, soggetti, soglie e novità); Scadenze e termini (tabella Cosa fare | Entro | Base, distinguendo le date scritte nell’atto da quelle calcolate, con la regola usata e la possibile sospensione feriale; se manca la data di notifica non inventarla); Norme e atti citati (come citati nel documento, segnalando se una norma è abrogata o sostituita, per esempio dai testi unici in vigore dal 1° gennaio 2027, solo se risulta dalle fonti della banca dati, altrimenti da verificare); Punti di attenzione (vizi possibili, importi o date che non tornano, clausole insolite, cose da chiedere al cliente, formulati come osservazioni da verificare). Ogni dato deve trovarsi nel documento: non sommare né ricalcolare in silenzio (un calcolo va indicato come tale), e scrivi [VERIFICARE DATO: …] per ciò che manca o è illeggibile. Se una sezione non ha contenuto scrivi Non presente nel documento. Non riportare dati personali che non servono. Chiudi con una riga: la sintesi aiuta la lettura ma non sostituisce la verifica sul documento originale, soprattutto per importi e termini.'},
   {id:'m-parere-w',nome:'Parere scritto',testo:'Parere scritto da consegnare, con questi titoli: Oggetto; Destinatario ([segnaposto]); Quesito; Fatti rilevanti; Normativa di riferimento, con articolo e comma, segnalando le norme abrogate o sostituite e, dove serve, i nuovi testi unici in vigore dal 1° gennaio 2027; Prassi e giurisprudenza; Analisi, in punti numerati; Conclusioni; Limiti del parere e documenti da acquisire; luogo, data e firma ([segnaposto]). Linguaggio tecnico, periodi completi, nessun dato del caso inventato.'},
   {id:'m-memorandum',nome:'Memorandum',testo:'Memorandum sintetico, al massimo due pagine, con questi titoli: Oggetto; In breve (3-5 righe con la conclusione); Contesto; Punti chiave, in elenco numerato, ciascuno con la sua fonte; Rischi e alternative; Prossimi passi, con chi fa cosa ed entro quando ([segnaposto]); Riferimenti. Nessun dato del caso inventato.'},
   {id:'m-analisi',nome:'Analisi di un documento',testo:'Analisi del documento allegato, con questi titoli: Documento esaminato (tipo, data, parti e oggetto, solo come risultano dal testo); Sintesi del contenuto; Rilievi fiscali, contabili e giuridici, numerati, ciascuno con il passaggio del documento a cui si riferisce e la fonte normativa o di prassi; Clausole o dati da verificare; Scadenze e adempimenti che ne derivano; Conclusioni. Distingui sempre ciò che è scritto nel documento dalle tue valutazioni; se il testo è incompleto o illeggibile, dillo.'},
@@ -2545,9 +2547,9 @@ function modelliAtti(dati){ST.modV=dati.modV||1;
   ST.modV=3;return false}
 
 /* ---- Pareri e memorandum, Analisi documentale, Redazione atti: preparano la richiesta nella Chat AI con il modello giusto ---- */
-const RD={pareri:{tipo:'m-parere-w',dest:'',q:'',fatti:'',file:null},analisi:{ob:'r',q:'',testo:'',file:null},atti:{tipo:'m-autotutela',fatti:'',ric:'',file:null}};
+const RD={pareri:{tipo:'m-parere-w',dest:'',q:'',fatti:'',file:null},analisi:{ob:'r',q:'',testo:'',file:null},atti:{tipo:'m-autotutela',fatti:'',ric:'',file:null},sintesi:{testo:'',notif:'',file:null}};
 const RD_OB={r:'rilievi fiscali, contabili e giuridici',v:'conformità alla normativa vigente, segnalando norme abrogate o sostituite',s:'scadenze e adempimenti che ne derivano',k:'rischi e clausole critiche'};
-const RD_NOATTI=['m-parere-w','m-memorandum','m-analisi'];
+const RD_NOATTI=['m-parere-w','m-memorandum','m-analisi','m-sintesi'];
 const rdSel=(k,c,opz)=>`<select data-rd="${k}.${c}">${opz.map(([v,n])=>`<option value="${esc(v)}"${RD[k][c]===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function rdFile(k,lab){const f=RD[k].file;return `<div class="row"><label class="ghost chk" for="rdF">📎 ${f?'Cambia file':esc(lab)}</label><input type="file" id="rdF" data-rdf="${k}" accept="${DOC_ACCEPT}" hidden>${f?`<span class="note">${esc(f.nome)} · ${f.testo.length.toLocaleString('it-IT')} caratteri</span><button type="button" class="ghost sm" data-rdx="${k}">Togli</button>`:''}</div>`}
 const rdAi=()=>typeof claude==='undefined'?'<p class="warn">Lo strumento usa l\'AI: funziona aprendo la pagina da claude.ai.</p>':'';
@@ -2571,12 +2573,22 @@ function vistaAtti(b,t){t.textContent='Redazione atti';const r=RD.atti;
     <label>Fatti <textarea data-rd="atti.fatti" maxlength="8000" placeholder="Atto ricevuto, date di notifica, importi, cosa è successo…">${esc(r.fatti)}</textarea></label>
     <label>Richiesta e obiettivo (facoltativo) <textarea data-rd="atti.ric" maxlength="4000" placeholder="es. annullamento delle sanzioni, rateazione, termine per la risposta…">${esc(r.ric)}</textarea></label>
     ${rdFile('atti','Allega l\'atto ricevuto o i documenti (facoltativo)')}</div>${rdGo('atti')}`}
+function vistaSintesi(b,t){t.textContent='Sintesi atti';const r=RD.sintesi;
+  if(typeof claude==='undefined'){b.innerHTML=`<p class="note">Carichi un atto o un documento (avviso, cartella, sentenza, ricorso, contratto, verbale, norma, circolare) e l'AI prepara una scheda con punti principali, dati chiave, scadenze, norme citate e punti di attenzione, da copiare o scaricare in Word.</p><p class="warn">La sintesi usa l'AI di Claude con il tuo account: si fa dalla pagina della banca dati su claude.ai, in Strumenti › Sintesi atti.</p><div class="row mt8"><a class="btn" href="https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w" target="_blank" rel="noopener">Apri la banca dati su claude.ai</a></div>`;return}
+  b.innerHTML=`<p class="note">Carica un atto o un documento (avviso, cartella, sentenza, ricorso, contratto, verbale, norma, circolare) o incollane il testo: l'AI prepara nella Chat una scheda fissa con estremi, punti principali, dati chiave con la pagina dove si trovano, scadenze, norme citate e punti di attenzione. I dati assenti dal documento sono segnati [VERIFICARE DATO]. La scheda si copia o si scarica in Word. Il documento resta nella tua conversazione con Claude: evita dati dei clienti non necessari.</p>
+    <div class="stcard rdf">${rdFile('sintesi','Carica il documento')}
+    <label>Oppure incolla il testo <textarea data-rd="sintesi.testo" maxlength="60000" placeholder="Avviso, sentenza, contratto, verbale, circolare…">${esc(r.testo)}</textarea></label>
+    <label>Data di notifica (facoltativa, se non è nel documento) <input type="date" data-rd="sintesi.notif" value="${esc(r.notif)}"></label></div>
+    <div class="row mt8"><button type="button" data-rdgo="sintesi">Prepara la sintesi nella Chat AI</button></div>`}
 function rdVai(k){const r=RD[k];let mod,q,att=r.file;
   if(k==='pareri'){if(!r.q.trim()){toast('Scrivi il quesito');return}mod=r.tipo;
     q=`Prepara un ${mod==='m-memorandum'?'memorandum':'parere scritto'}${r.dest.trim()?' destinato a: '+r.dest.trim():''}.\n\nQUESITO:\n${r.q.trim()}${r.fatti.trim()?'\n\nFATTI RILEVANTI:\n'+r.fatti.trim():''}${att?'\n\nTieni conto del documento allegato.':''}`}
   else if(k==='analisi'){if(!att&&!r.testo.trim()){toast('Carica un file o incolla il testo');return}mod='m-analisi';
     if(!att)att={nome:'Testo incollato',testo:r.testo.trim().slice(0,60000),tipo:'testo'};
     q=`Analizza il documento allegato, con attenzione a: ${RD_OB[r.ob]}.${r.q.trim()?'\n\nDOMANDA:\n'+r.q.trim():''}`}
+  else if(k==='sintesi'){if(!att&&!r.testo.trim()){toast('Carica un file o incolla il testo');return}mod='m-sintesi';
+    if(!att)att={nome:'Testo incollato',testo:r.testo.trim().slice(0,60000),tipo:'testo'};
+    q=`Fai la scheda di sintesi del documento allegato (data di oggi: ${new Date().toLocaleDateString('it-IT')}).${r.notif?'\nData di notifica indicata da me: '+new Date(r.notif).toLocaleDateString('it-IT')+'.':''}`}
   else{if(!r.fatti.trim()){toast('Descrivi i fatti');return}mod=r.tipo;const m=ST_MODELLI_ATTI.find(x=>x.id===mod);
     q=`Redigi la bozza: ${m?m.nome:'atto'}.\n\nFATTI:\n${r.fatti.trim()}${r.ric.trim()?'\n\nRICHIESTA E OBIETTIVO:\n'+r.ric.trim():''}${att?'\n\nUsa il documento allegato.':''}`}
   if(!CH.sample){toast('Lo strumento usa l\'AI: funziona aprendo la pagina da claude.ai');return}
@@ -2594,7 +2606,7 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('button[da
   if(b.dataset.rdx){RD[b.dataset.rdx].file=null;stRender();return}rdVai(b.dataset.rdgo)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,fogli:vistaFogli,calcoli:vistaCalcoli,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,fogli:vistaFogli,calcoli:vistaCalcoli,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
