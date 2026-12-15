@@ -105,6 +105,9 @@ def main():
     except Exception as e:  # noqa: BLE001
         R["errori"].append(f"pagina: {type(e).__name__}: {e}")
         link = []
+    # file ufficiali indicati nel catalogo dati.gov.it (MIMIT, "Open Data Incentivi")
+    link = ["https://www.incentivitalia.gov.it/open-data/incentivi/OpenData_Incentivi.json",
+            "https://www.incentivitalia.gov.it/open-data/incentivi/OpenData_Incentivi.csv"] + link
     visti = 0
     for h in link:
         if not re.search(r"(\.csv|\.json|\.zip|\.gz|download|export)", h, re.I):
@@ -118,7 +121,7 @@ def main():
             visti += 1
         except Exception as e:  # noqa: BLE001
             R["errori"].append(f"{u}: {type(e).__name__}: {e}")
-        if visti >= 4:
+        if visti >= 1:
             break
     # Ricerca del portale (Solr, stessi dati pubblici): un incentivo intero e i conteggi per campo
     SOLR = "https://www.incentivi.gov.it/solr/coredrupal/select"
