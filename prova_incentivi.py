@@ -14,7 +14,7 @@ R = {"pagina": PAGINA, "link": [], "file": [], "errori": []}
 
 def scarica(url, limite=200_000_000):
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.read(limite), r.headers.get("Content-Type", ""), r.geturl()
 
 
@@ -120,6 +120,19 @@ def main():
             R["errori"].append(f"{u}: {type(e).__name__}: {e}")
         if visti >= 4:
             break
+    # Ricerca del portale (Solr, stessi dati pubblici): un incentivo intero e i conteggi per campo
+    SOLR = "https://www.incentivi.gov.it/solr/coredrupal/select"
+    facet = ["zs_field_subject_grant", "zm_field_regions_value", "zs_field_dimensions_value",
+             "zs_field_subject_type_value", "zs_field_support_form_value", "zs_field_scopes_value"]
+    for q, nome in (("rows=1&fl=*", "solr_esempio"),
+                    ("rows=0&facet=true&facet.limit=60&facet.mincount=1&" + "&".join("facet.field=" + f for f in facet), "solr_conteggi"),
+                    ("rows=0&fq=zs_field_close_date:[NOW TO *]", "solr_aperti")):
+        u = SOLR + "?q=*:*&wt=json&fq=index_id:incentivi&" + q.replace(" ", "%20")
+        try:
+            b, ct, fin = scarica(u, 20_000_000)
+            R[nome] = json.loads(b)
+        except Exception as e:  # noqa: BLE001
+            R["errori"].append(f"{nome}: {type(e).__name__}: {e}")
     json.dump(R, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps({"link": len(R["link"]), "file": [(f.get("nome"), f.get("righe")) for f in R["file"]],
                       "errori": R["errori"]}, ensure_ascii=False, indent=1))
