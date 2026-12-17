@@ -629,6 +629,33 @@ body:not(.home) .topbar{display:flex;gap:.6rem;align-items:center}body:not(.home
 .sburg,.sclose{display:inline-flex}
 }
 @media(prefers-reduced-motion:reduce){body:not(.home) .app>header.side{transition:none}}
+/* FEDELTA' a site123: sfondo, testata, ricerca a tre campi, schede risultati */
+@media(prefers-color-scheme:light){html:has(body:not(.home)){background:#EAF1F8}body:not(.home){background:radial-gradient(circle at 12% -6%,rgba(152,196,238,.32),transparent 44rem),radial-gradient(circle at 90% 2%,rgba(226,188,138,.18),transparent 34rem),linear-gradient(180deg,#F4F9FE 0%,#EDF3FA 54%,#E7EFF8 100%) fixed;color:#1B2A3D}}
+body:has(#v-archivio.on) .topbar{display:none}
+@media(min-width:1024px){body:has(#v-archivio.on) main{max-width:98rem;padding:1.15rem 1.15rem 3rem .2rem}}
+@media(max-width:1023px){body:has(#v-archivio.on) main{padding:.85rem .85rem 3rem}}
+.atop .sburg{margin-right:.1rem}
+#v-archivio .csbox h3.sqh{margin:0;font-size:.9rem}
+.sqhead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-bottom:.9rem}
+.sqhead .apnote{margin-top:.15rem}
+.sqkick{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--a-bd);border-radius:.55rem;background:var(--a-glass);padding:.3rem .6rem;color:var(--a-acc2);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+#v-archivio .cstabs{gap:.4rem;border:0;margin:0 0 .9rem}
+#v-archivio .cstabs button{padding:.3rem .75rem;border:1px solid var(--a-bd);border-radius:999px;font-size:.74rem;font-weight:600;color:var(--a-mute);margin:0}
+#v-archivio .cstabs button[aria-selected=true]{background:var(--a-tint);color:var(--a-acc2);border-color:var(--a-acc)}
+#v-archivio .cssimple{display:block}
+.sqgrid{display:grid;gap:.8rem}@media(min-width:768px){.sqgrid{grid-template-columns:1.7fr 1fr 1fr}}
+.sqgrid>label{display:block;margin:0}
+.sqgrid select,.sqin input{width:100%;margin-top:.4rem}
+.sqin{position:relative;display:block}.sqin svg{position:absolute;left:.9rem;top:50%;margin-top:.2rem;transform:translateY(-50%);width:.95rem;height:.95rem;color:var(--a-soft);pointer-events:none}
+#v-archivio .sqin input#aq{padding-left:2.5rem;border-radius:.7rem}
+.sqact{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+#v-archivio .sqact .csgo{display:inline-flex;align-items:center;gap:.45rem;min-height:2.9rem;padding:.6rem 1.15rem;font-size:.85rem;font-weight:600}
+#v-archivio .sqact .csgo svg{width:1rem;height:1rem}
+.sqact .sqreset{display:inline-flex;align-items:center;min-height:2.9rem;padding:.6rem 1.15rem;border:1px solid var(--a-bd);border-radius:.7rem;background:var(--a-glass);color:var(--a-ink);font-size:.85rem;font-weight:600}
+.sqact .sqreset:hover{border-color:var(--a-acc);filter:none}
+#v-archivio .res .row a.note{display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;border:1px solid var(--a-bd);border-radius:.7rem;background:var(--a-glass);padding:.45rem .85rem;color:var(--a-ink);font-size:.78rem;font-weight:600;text-decoration:none}
+#v-archivio .res .row a.note:hover{border-color:var(--a-acc)}
+#v-archivio .res>li{display:flex;flex-direction:column}#v-archivio .res>li>.row{margin-top:auto;padding-top:.5rem}
 /* VESTE DELLA LANDING (solo sito): stessi colori e caratteri della pagina iniziale.
    Bianco e grigio ghiaccio, inchiostro antracite, blu notte #1e3a8a, smeraldo; Inter per l'interfaccia, Lora per i testi. */
 :root{--bg:light-dark(#f8fafc,#0a1220);--card:light-dark(#ffffff,#0f1b31);--ink:light-dark(#0f172a,#edf3ff);--mute:light-dark(#475569,#94a9c7);--rule:light-dark(#e2e8f0,#294161);--teal:light-dark(#1e3a8a,#8fb4ff);--tealbg:light-dark(#eef2fb,#162843);--panel:light-dark(#f1f5f9,#13233e);--mark:light-dark(#fef08a,#4a4210);
@@ -880,7 +907,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   <section class="view" id="v-archivio">
     <h2 class="sec">Archivio degli atti</h2>
     <div class="adash">
-      <div class="atop"><nav class="acrumbs" aria-label="Percorso"><span>Studio</span><span aria-hidden="true">›</span><b>Archivio</b></nav>
+      <div class="atop"><button type="button" class="sburg" data-sburg aria-label="Apri il menu" aria-controls="sideNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="acrumbs" aria-label="Percorso"><span>Studio</span><span aria-hidden="true">›</span><b>Archivio</b></nav>
         <div class="atopr"><form class="amini" id="aMini" role="search"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="aMiniQ" type="search" maxlength="120" placeholder="Cerca atti, articoli…" autocomplete="off" aria-label="Cerca nell'archivio"><kbd>⏎</kbd></form>
           <a class="aibtn" href="#scadenze" aria-label="Scadenze fiscali" title="Scadenze fiscali"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a><a class="aibtn" href="#chat" aria-label="Chat AI" title="Chat AI"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></a>
           <button type="button" class="acta" data-ascroll="cs"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova ricerca</button></div></div>
@@ -900,14 +927,15 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     </div>
     <p class="lead">Tutti gli atti caricati nella banca dati, divisi per collezione come su Normattiva Open Data: norme, prassi, giurisprudenza, atti locali, schede e guide operative. Cerca con la ricerca semplice o con i filtri della ricerca avanzata, oppure apri una collezione.</p>
     <div class="csbox">
-      <h3>Ricerca nel catalogo</h3>
+      <div class="sqhead"><div><h3 class="sqh">Cerca nell'archivio</h3><p class="apnote">Parole chiave, estremi dell'atto o articolo di legge</p></div><span class="sqkick"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Archivio riservato</span></div>
       <div class="cstabs" role="tablist" aria-label="Tipo di ricerca">
         <button type="button" role="tab" id="csTabS" aria-selected="true" aria-controls="csS">Ricerca semplice</button>
         <button type="button" role="tab" id="csTabA" aria-selected="false" aria-controls="csA" tabindex="-1">Ricerca avanzata</button>
       </div>
-      <form id="csS" class="cssimple" role="tabpanel" aria-labelledby="csTabS">
+      <form id="csS" class="cssimple" role="tabpanel" aria-labelledby="csTabS"><div class="sqgrid"><label>Parole chiave, estremi o articolo<span class="sqin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <input id="aq" type="search" name="archivio" autocomplete="off" placeholder="Parole chiave, estremi (es. 917/1986, circolare 9/E 2026) o argomento…" aria-label="Cerca nell'archivio">
-        <button type="submit" class="csgo" aria-label="Cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+        </span></label><label>Materia<select id="sqMat"><option value="">Tutte le materie</option></select></label><label>Tipo di atto<select id="sqTipo"><option value="">Tutti i tipi</option></select></label></div>
+        <div class="sqact"><button type="submit" class="csgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Cerca nell'archivio</button><button type="button" class="sqreset">Azzera i filtri</button></div>
       </form>
       <form id="csA" class="csadv" role="tabpanel" aria-labelledby="csTabA" hidden>
         <details open><summary>Estremi dell'atto</summary><div class="csgrid c5">
@@ -1072,8 +1100,8 @@ function leggiURL(){const[v,qs]=location.hash.slice(1).split('?');if(v!=='archiv
   for(const k of STATO)sel[k]=p.get(k)||'';sel.altri=p.get('altri')==='1';openId=p.get('atto')||null;$('#q').value=sel.q;$('#aq').value=sel.q;$('#fAltri').checked=sel.altri}
 let ADASH=-1;const AIC={"fil": "<path d=\"M14 3H6v18h12V7l-4-4Z\"/><path d=\"M14 3v4h4M9 13h6M9 17h6\"/>", "arr": "<path d=\"M5 12h14m-5-5 5 5-5 5\"/>"},aic=(k,c)=>`<svg class="${c||'ai'}" viewBox="0 0 24 24" aria-hidden="true">${AIC[k]}</svg>`;
 function sNav(o){document.body.classList.toggle('snav-open',o);const b=$('#sBurg');if(b)b.setAttribute('aria-expanded',o);$('#sScrim').hidden=!o;if(o)setTimeout(()=>$('#sideNav nav.tabs a')?.focus(),60);else if(document.activeElement&&document.activeElement.closest('#sideNav'))b?.focus()}
-document.addEventListener('click',e=>{const t=e.target.closest('#sBurg,#sClose,#sScrim,[data-sgo],#sideNav a,#sMat button');if(!t)return;
-  if(t.id==='sBurg'){sNav(!document.body.classList.contains('snav-open'));return}
+document.addEventListener('click',e=>{const t=e.target.closest('#sBurg,[data-sburg],#sClose,#sScrim,[data-sgo],#sideNav a,#sMat button');if(!t)return;
+  if(t.id==='sBurg'||t.hasAttribute('data-sburg')){sNav(!document.body.classList.contains('snav-open'));return}
   if(t.id==='sClose'||t.id==='sScrim'){sNav(false);return}
   sNav(false);if(t.dataset.sgo){location.hash='archivio';const k=t.dataset.sgo;setTimeout(()=>{const el=k==='rec'?$('#aRec'):$('#v-archivio .csbox');el?.scrollIntoView({behavior:'smooth',block:'start'});if(k==='cs')$('#aq')?.focus({preventScroll:true})},80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('snav-open'))sNav(false)});
@@ -1101,7 +1129,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ascroll],[
   if(t.dataset.aopen){const d=DOCS.find(x=>x.id===t.dataset.aopen);if(d)apriAtto(d);return}
   const k=t.dataset.ascroll,el=k==='mat'?$('#aMatS'):k==='rec'?$('#aRec'):$('#v-archivio .csbox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='cs')setTimeout(()=>$('#aq').focus({preventScroll:true}),300)});
 document.addEventListener('submit',e=>{if(e.target.id!=='aMini')return;e.preventDefault();$('#aq').value=$('#aMiniQ').value;$('#csTabS').click();$('#csS').requestSubmit()});
-function renderList(){archDash();
+function syncSQ(){const m=$('#sqMat'),t=$('#sqTipo'),am=$('#aMat'),at=$('#aTipo');if(!m||!am)return;if(m.options.length!==am.options.length)m.innerHTML=am.innerHTML;if(t.options.length!==at.options.length)t.innerHTML=at.innerHTML;m.value=sel.mat||'';t.value=sel.tipo||''}
+document.addEventListener('submit',e=>{if(e.target.id==='csS'){sel.mat=$('#sqMat').value;sel.tipo=$('#sqTipo').value}},true);
+document.addEventListener('click',e=>{if(e.target.closest('.sqreset')){$('#aq').value='';$('#csA').reset()}});
+function renderList(){archDash();syncSQ();
   syncURL();
   const on=filtriAttivi();$('#preBox').hidden=on;$('#collBox').hidden=on;$('#resBox').hidden=!on;
   if(!on){$('#res').innerHTML='';$('#txtStat').hidden=true;return}
