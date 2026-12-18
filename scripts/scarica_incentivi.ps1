@@ -1,7 +1,7 @@
 # Scarica ogni notte gli open data degli incentivi (MIMIT, licenza IODL 2.0) e li carica su Drive,
 # dove il workflow aggiorna.yml li prende per la sezione Bandi della banca dati.
 # Eccezione autorizzata alla regola "download solo in cloud": il sito del MIMIT blocca i server cloud.
-# Attività pianificata di Windows "scarica-incentivi" (ogni giorno alle 5:30 e all'accesso).
+# Attività pianificata di Windows "scarica-incentivi" (ogni giorno alle 22 e all'accesso).
 
 $ErrorActionPreference = 'Stop'
 $url   = 'https://www.incentivitalia.gov.it/open-data/incentivi/OpenData_Incentivi.json'
@@ -13,7 +13,7 @@ $dest  = 'gdrive_b:Banca dati fiscale - motore/incentivi'
 New-Item -ItemType Directory -Force $dir | Out-Null
 function Scrivi($t) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $t" | Add-Content -Encoding utf8 $log }
 
-# una volta al giorno basta: il file si rinnova verso le 4 di notte
+# una volta al giorno basta: il file si rinnova verso le 4 di notte (lo scaricamento delle 22 prende quello del giorno)
 if ((Test-Path $file) -and ((Get-Item $file).LastWriteTime.Date -eq (Get-Date).Date)) { Scrivi 'già scaricato oggi'; exit 0 }
 
 $rclone = (Get-Command rclone -ErrorAction SilentlyContinue).Source
