@@ -5,7 +5,7 @@ name: Aggiorna banca dati
 # Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive), poi bandi e sito.
 # Dopo l'aggiornamento rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
 # L'esecuzione dura da circa 1 a qualche ora e GitHub la avvia di solito con circa 30 minuti di ritardo:
-# le attività di claude.ai che pubblicano nella pagina partono dopo (06:30 notizie e bandi, 07:00 archivio).
+# la rassegna di claude.ai parte alle 06:30; la pagina claude.ai è solo la Chat AI e legge i dati dal connettore del sito (/mcp).
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
 on:
   schedule:
