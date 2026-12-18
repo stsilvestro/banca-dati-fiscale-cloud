@@ -44,8 +44,14 @@ def esci(msg):
 
 def accesso():
     conf = os.environ.get("RCLONE_CONF", "")
+    b64 = os.environ.get("RCLONE_CONF_B64", "").strip()
+    if b64 and not conf.strip():
+        try:
+            conf = base64.b64decode(b64).decode("utf-8")
+        except Exception:
+            esci("la variabile RCLONE_CONF_B64 non è leggibile (va copiata di nuovo dall'utente)")
     if not conf.strip():
-        esci("manca la variabile d'ambiente RCLONE_CONF nell'ambiente cloud (va aggiunta dall'utente)")
+        esci("manca la variabile d'ambiente RCLONE_CONF_B64 nell'ambiente cloud (va aggiunta dall'utente)")
     c = configparser.ConfigParser()
     c.read_string(conf)
     if "gdrive_b" not in c:
