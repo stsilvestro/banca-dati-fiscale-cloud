@@ -1,0 +1,135 @@
+"""Indice a piccoli pezzi per il connettore MCP del sito (sito/functions/mcp.js).
+
+Uso: python scripts/mcp_indice.py <cartella archivio esportata> <cartella di uscita>
+     es. python scripts/mcp_indice.py pubblica/archivio pubblica/mcp-dati
+
+Il piano gratuito di Cloudflare concede circa 10 ms di calcolo per richiesta: il connettore non può
+leggere tutto l'archivio a ogni ricerca. Qui si prepara un indice diviso in file piccoli:
+  i/NNNN.json  parola -> elenco "id,peso,categoria,anno,tipo" (indice invertito, 4096 pezzi)
+  m/NNN.json   id -> estremi dell'atto (256 pezzi)
+  t/NNNN.json  id -> testo dell'atto, a sezioni (4096 pezzi); i testi lunghi: id -> numero di parti, in t/x/
+  info.json    categorie, tipi, data di aggiornamento, conteggi
+Le parole sono normalizzate (minuscole, senza accenti) e troncate a 7 caratteri, così
+"detrazione" e "detrazioni" coincidono. Il connettore usa le stesse regole (vedi mcp.js).
+"""
+import base64, gzip, json, re, shutil, sys, unicodedata
+from collections import defaultdict
+from pathlib import Path
+
+NI, NM, NT = 4096, 256, 4096
+GRANDE = 120_000  # oltre questa misura un testo va in file suoi, a parti (t/x/<id>-<n>.json)
+TRONCA = 7
+TESTA = 2500  # caratteri di testo indicizzati per atto, oltre a titolo, sintesi ed estremi
+VUOTE = set("""a ad al alla alle allo agli ai anche che chi ci con da dal dalla dalle dallo dagli dai
+de dei del della delle dello degli di e ed fra gli i il in la le lo ma ne nei nel nella nelle nello negli
+non o per piu poi quale quali quando se si sia sono su sul sulla sulle sullo sugli sui tra un una uno
+art artt comma commi n nr lett""".split())
+
+
+def fnv(s: str) -> int:
+    h = 0x811C9DC5
+    for b in s.encode("utf-8"):
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def norm(s: str) -> str:
+    s = unicodedata.normalize("NFD", str(s or "").lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def parole(s: str):
+    for w in re.findall(r"[a-z0-9]+", norm(s)):
+        if w in VUOTE or (len(w) < 2 and not w.isdigit()):
+            continue
+        yield w if w.isdigit() else w[:TRONCA]
+
+
+def carica(p: Path):
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    g = p.with_name(p.name + ".gz.txt")
+    return json.loads(gzip.decompress(base64.b64decode(g.read_text())))
+
+
+def scrivi(p: Path, d):
+    p.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def main():
+    arch, out = Path(sys.argv[1]), Path(sys.argv[2])
+    if out.exists():
+        shutil.rmtree(out)
+    for s in ("i", "m", "t", "t/x"):
+        (out / s).mkdir(parents=True)
+    atti = carica(arch / "atti.json")
+    base = json.loads((arch / "base.json").read_text(encoding="utf-8")) if (arch / "base.json").exists() else {}
+    cats = sorted({a.get("cat", "") for a in atti})
+    tipi = sorted({a.get("tipo", "") for a in atti})
+    ci, ti = {c: i for i, c in enumerate(cats)}, {t: i for i, t in enumerate(tipi)}
+
+    # testi per blocco k (come nella pagina)
+    per_k = defaultdict(list)
+    for a in atti:
+        per_k[a.get("k")].append(a["id"])
+    teste, testi = {}, [dict() for _ in range(NT)]
+    for k in sorted(x for x in per_k if isinstance(x, int)):
+        try:
+            blocco = carica(arch / "testi" / f"{k:03d}.json")
+        except FileNotFoundError:
+            continue
+        for did, sez in blocco.items():
+            if len(json.dumps(sez, ensure_ascii=False)) > GRANDE:
+                parti, cur, n = [], [], 0
+                pezzi = []
+                for x in sez:  # una sezione molto lunga si spezza in più pezzi con la stessa posizione
+                    t = str(x[1])
+                    for c in range(0, max(len(t), 1), GRANDE // 2):
+                        pezzi.append([x[0], t[c:c + GRANDE // 2]])
+                for x in pezzi:
+                    cur.append(x); n += len(x[1])
+                    if n > GRANDE // 2:
+                        parti.append(cur); cur, n = [], 0
+                if cur:
+                    parti.append(cur)
+                for j, pt in enumerate(parti):
+                    scrivi(out / "t" / "x" / f"{did}-{j}.json", pt)
+                testi[fnv(did) % NT][did] = len(parti)
+            else:
+                testi[fnv(did) % NT][did] = sez
+            teste[did] = " ".join(str(x[1]) for x in sez)[:TESTA]
+
+    indice = [defaultdict(list) for _ in range(NI)]
+    meta = [dict() for _ in range(NM)]
+    df = defaultdict(int)
+    for a in atti:
+        did = a["id"]
+        anno = (re.search(r"(19|20)\d\d", a.get("data", "")) or re.search(r"(19|20)\d\d", a.get("num", "") + " " + a.get("titolo", "")))
+        anno = int(anno.group(0)) if anno else 0
+        pesi = defaultdict(int)
+        for campo, p in ((a.get("titolo"), 4), (a.get("rif"), 3), (a.get("num"), 12), (str(anno or ""), 4), (a.get("tipo"), 4), (a.get("sintesi"), 2), (teste.get(did, ""), 1)):
+            for w in parole(campo or ""):
+                if p == 1 and w.isdigit():
+                    continue  # i numeri si indicizzano solo da titolo ed estremi, non dal testo
+                pesi[w] = min(pesi[w] + p, 20)
+        for w, p in pesi.items():
+            df[w] += 1
+            indice[fnv(w) % NI][w].append(f"{did},{p},{ci[a.get('cat', '')]},{anno},{ti[a.get('tipo', '')]}")
+        meta[fnv(did) % NM][did] = {k: a.get(k) for k in ("cat", "tipo", "num", "data", "titolo", "sintesi", "rif", "url", "fonte") if a.get(k)} | {"testo": did in teste}
+
+    troppo = len(atti) * 0.25  # parole presenti in quasi tutti gli atti: non aiutano a cercare
+    for i, b in enumerate(indice):
+        scrivi(out / "i" / f"{i:04d}.json", {w: v for w, v in b.items() if df[w] <= troppo or w.isdigit()})
+    for i, b in enumerate(meta):
+        scrivi(out / "m" / f"{i:03d}.json", b)
+    for i, b in enumerate(testi):
+        scrivi(out / "t" / f"{i:04d}.json", b)
+    scrivi(out / "info.json", {"aggiornato": base.get("aggiornato", ""), "atti": len(atti), "con_testo": len(teste),
+                               "categorie": cats, "tipi": tipi, "troncamento": TRONCA, "pezzi": [NI, NM, NT]})
+    tot = sum(f.stat().st_size for f in out.rglob("*.json"))
+    print(f"Indice MCP: {len(atti)} atti ({len(teste)} con testo), {len(df)} parole, {tot / 1e6:.0f} MB in {out}")
+
+
+if __name__ == "__main__":
+    main()

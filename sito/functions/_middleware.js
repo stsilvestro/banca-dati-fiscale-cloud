@@ -104,6 +104,10 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const path = url.pathname;
 
+  // connettore MCP per claude.ai: ha una sua chiave (MCP_CHIAVE), controllata in functions/mcp/[[percorso]].js.
+  // Solo /mcp e /mcp/...: i dati in /mcp-dati/ restano protetti dalla password del sito.
+  if (path === "/mcp" || path.startsWith("/mcp/")) return next();
+
   if (pubblico(path)) {
     const res = await next();
     const out = new Response(res.body, res);

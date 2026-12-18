@@ -125,6 +125,8 @@ jobs:
           python -c "import hashlib,json,pathlib;p=pathlib.Path('pubblica');json.dump({str(f.relative_to(p)).replace(chr(92),'/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted((p/'archivio').rglob('*')) if f.is_file()},open('pagina_drive/pagina_manifest.json','w'),sort_keys=True)"
           rm pagina_drive/elenco.txt; du -sh pagina_drive
           cp -r sito/pagina/. pubblica/
+          # indice a piccoli pezzi per il connettore MCP di claude.ai (sito/functions/mcp/), fuori da archivio/: non va nella pagina claude.ai
+          python scripts/mcp_indice.py pubblica/archivio pubblica/mcp-dati || { echo "::warning::indice del connettore MCP non preparato"; rm -rf pubblica/mcp-dati; }
           N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
           for f in index.html banca-dati.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
             [ -s "pubblica/$f" ] || { echo "::error::Manca $f: sito non pubblicato"; exit 1; }
@@ -145,6 +147,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SITO_UTENTI: ${{ secrets.SITO_UTENTI }}
+          MCP_CHIAVE: ${{ secrets.MCP_CHIAVE }}
           PROGETTO: banca-dati-studio
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
@@ -160,6 +163,8 @@ jobs:
           W="npx --yes wrangler@4"
           $W pages project list 2>/dev/null | grep -qw "$PROGETTO" || $W pages project create "$PROGETTO" --production-branch main
           printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
+          if [ ${#MCP_CHIAVE} -ge 24 ]; then printf '%s' "$MCP_CHIAVE" | $W pages secret put MCP_CHIAVE --project-name "$PROGETTO" >/dev/null
+          else echo "::warning::Manca il secret MCP_CHIAVE (almeno 24 caratteri): il connettore MCP resta chiuso"; fi
           $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
 
       - name: Testi su Google Drive (solo i file cambiati)
