@@ -112,6 +112,13 @@ jobs:
           cp sito/pagina/archivio/indice.json dati/indice_pagina.json
           cp sito/pagina/archivio/testate_indice.json sito/pagina/archivio/link_seac.json dati/
           rm -rf pubblica && python scripts/esporta_pagina.py --out pubblica
+          # dati della pagina claude.ai per le attività pianificate in cloud (solo l'esportazione, prima dei file del sito)
+          rm -rf pagina_drive && mkdir pagina_drive
+          (cd pubblica && find archivio -type f | LC_ALL=C sort > ../pagina_drive/elenco.txt \
+            && tar --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf ../pagina_drive/pagina_archivio.tar -T ../pagina_drive/elenco.txt)
+          cp pubblica/archivio/notizie.json.gz.txt pagina_drive/pagina_notizie.json.gz.txt
+          python -c "import hashlib,json,pathlib;p=pathlib.Path('pubblica');json.dump({str(f.relative_to(p)).replace(chr(92),'/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted((p/'archivio').rglob('*')) if f.is_file()},open('pagina_drive/pagina_manifest.json','w'),sort_keys=True)"
+          rm pagina_drive/elenco.txt; du -sh pagina_drive
           cp -r sito/pagina/. pubblica/
           N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
           for f in index.html banca-dati.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
@@ -119,6 +126,11 @@ jobs:
           done
           [ "$N" -ge 100 ] || { echo "::error::Esportazione del sito incompleta ($N file)"; exit 1; }
           GROSSI=$(find pubblica -type f -size +24M); [ -z "$GROSSI" ] || { echo "::error::File oltre il limite di 25 MB: $GROSSI"; exit 1; }
+
+      - name: Dati della pagina claude.ai su Drive (per le attività in cloud)
+        if: steps.sito.outcome == 'success'
+        continue-on-error: true
+        run: rclone copy pagina_drive "$MOTORE" --checksum --stats-one-line
 
       - name: Pubblica il sito (Cloudflare Pages)
         if: steps.sito.outcome == 'success'
