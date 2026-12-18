@@ -116,6 +116,9 @@ jobs:
           rclone copy "$MOTORE/incentivi" incentivi --include "OpenData_Incentivi.json" || true
           if [ -s incentivi/OpenData_Incentivi.json ]; then python scripts/bandi.py incentivi/OpenData_Incentivi.json pubblica/archivio || echo "::warning::bandi non preparati"
           else echo "::warning::OpenData_Incentivi.json non trovato su Drive: sezione Bandi non aggiornata"; fi
+          # novità sui bandi dai siti degli enti (MIMIT, Invitalia, Regione Campania, CCIAA Napoli): si accumulano dal file del giorno prima
+          rclone copy "$MOTORE" precedente --include "pagina_bandi.json.gz.txt" || true
+          python scripts/bandi_enti.py pubblica/archivio --precedente precedente/pagina_bandi.json.gz.txt || echo "::warning::novità dagli enti non preparate"
           # dati della pagina claude.ai per le attività pianificate in cloud (solo l'esportazione, prima dei file del sito)
           rm -rf pagina_drive && mkdir pagina_drive
           (cd pubblica && find archivio -type f | LC_ALL=C sort > ../pagina_drive/elenco.txt \

@@ -825,6 +825,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <div class="bntabs" role="tablist" aria-label="Viste dei bandi">
       <button type="button" role="tab" id="bnTabA" aria-selected="true" data-bntab="a">Archivio</button>
       <button type="button" role="tab" id="bnTabC" aria-selected="false" data-bntab="c">Clienti</button>
+      <button type="button" role="tab" id="bnTabE" aria-selected="false" data-bntab="e">Novità dagli enti</button>
     </div>
     <div id="bnA">
       <div class="filters bnf">
@@ -858,6 +859,16 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
       </div>
       <div id="bnClist"></div>
       <div id="bnCris"></div>
+    </div>
+    <div id="bnE" hidden>
+      <p class="note">Segnalazioni pubblicate sui siti di Ministero delle Imprese, Invitalia, Regione Campania e Camera di Commercio di Napoli: titolo, data e link ufficiale. Non hanno i dati strutturati dell'archivio (scadenze, ATECO, beneficiari): requisiti e termini si leggono sul sito dell'ente.</p>
+      <div class="filters bnef">
+        <input id="bneQ" type="search" autocomplete="off" placeholder="Cerca nelle novità…" aria-label="Cerca nelle novità dagli enti">
+        <select id="bneF" aria-label="Ente"><option value="">Tutti gli enti</option><option value="mimit">Ministero delle Imprese</option><option value="invitalia">Invitalia</option><option value="campania">Regione Campania</option><option value="cciaa-na">Camera di Commercio di Napoli</option></select>
+        <select id="bneD" aria-label="Già nell'archivio"><option value="">Tutte</option><option value="nuove">Solo quelle non nell'archivio del Ministero</option></select>
+      </div>
+      <p class="note" id="bneStat" role="status"></p>
+      <div id="bneList"></div>
     </div>
     <p class="note bnfonte" id="bnFonte"></p>
   </section>
@@ -1563,7 +1574,7 @@ const bnLink=u=>/^https?:\/\//i.test(u||'')?u:'';
 async function bnApri(){
   if(!BN.carica){BN.carica=getJSON('archivio/bandi.json.gz.txt').then(d=>{BN.dati=d;bnFiltri();bnRender();
       $('#bnFonte').textContent=`Fonte: ${d.fonte||'open data MIMIT'}. Dati aggiornati al ${d.aggiornato||'—'}. Le informazioni riportate sono quelle pubblicate dalle amministrazioni sul portale: fanno fede il bando e il sito ufficiale.`;
-      if(BN.cli.length)bnConfronta()})
+      if(BN.cli.length)bnConfronta();if(!$('#bnE').hidden)bnEnti()})
     .catch(()=>{BN.carica=null;$('#bnStat').textContent='Elenco dei bandi non disponibile in questo momento: riprova più tardi.'});
     bnClienti()}
   $('#bnStat').textContent=BN.dati?$('#bnStat').textContent:'Caricamento dei bandi…';
@@ -1632,7 +1643,28 @@ function bnConfronta(){const c=BN.cli.find(x=>x.id===BN.sel);if(!c){$('#bnCris')
   if(!BN.dati){$('#bnCris').innerHTML='<p class="note">Caricamento dei bandi…</p>';return}
   const L=bnCompatibili(c),o=bnOggi();
   $('#bnCris').innerHTML=`<h3 class="bnk">Bandi aperti compatibili con ${esc(c.nome)}: ${L.length}</h3><p class="note">Confronto automatico su Regione${c.comune?', Comune':''}${c.ateco?', ATECO':''}${c.dim?', dimensione':''}${c.sog?', tipo di soggetto':''}. È una prima selezione: requisiti, spese ammesse e cumulabilità vanno verificati sul bando.</p>`+
-   (L.map(b=>bnCard(b,o,(b.c||[]).length&&!c.comune?'Bando limitato ad alcuni Comuni: indica il Comune del cliente per verificarlo.':'',true)).join('')||'<p class="note">Nessun bando aperto compatibile con questo profilo.</p>')}
+   (L.map(b=>bnCard(b,o,(b.c||[]).length&&!c.comune?'Bando limitato ad alcuni Comuni: indica il Comune del cliente per verificarlo.':'',true)).join('')||'<p class="note">Nessun bando aperto compatibile con questo profilo.</p>')+bneCliente(c)}
+/* Novità dagli enti: segnalazioni dei siti di MIMIT, Invitalia, Regione Campania e CCIAA Napoli (solo titolo, data, una riga e link) */
+const BNE_F={mimit:'Ministero delle Imprese',invitalia:'Invitalia',campania:'Regione Campania','cciaa-na':'Camera di Commercio di Napoli'};
+function bneCard(v,i,cli){const l=bnLink(v.l),dup=v.dup&&BN.dati.bandi.find(b=>b.id===v.dup);
+  const quando=v.dp?'Pubblicato il '+bnData(v.dp):v.vista?'In elenco dal '+bnData(v.vista):'';
+  return `<article class="bnc"><div class="bnm"><span class="bnk">${esc(v.e||'')}</span>${v.stato?`<span class="bnst ap">${esc(v.stato)}</span>`:''}${cli?'<span class="bnst pr">Da verificare</span>':''}</div><h3>${esc(v.t)}</h3>
+   <div class="bnm">${quando?`<span>${esc(quando)}</span>`:''}${v.da?`<span>Apertura ${esc(bnData(v.da))}</span>`:''}${v.dc?`<span>Chiusura ${esc(bnData(v.dc))}</span>`:''}<span>${v.r&&v.r[0]==='*'?'Tutta Italia':esc((v.r||[]).join(', '))}</span></div>
+   ${v.d?`<p class="bnd">${esc(v.d)}</p>`:''}${dup?`<p class="note">Probabilmente già nell'archivio del Ministero: «${esc(dup.t)}».</p>`:''}
+   <div class="bnl"><button type="button" class="ghost" data-bneask="${i}" data-bncl="${cli?1:''}">Chiedi all'AI</button>${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina dell'ente</a>`:''}</div></article>`}
+function bnEnti(){if(!BN.dati){bnApri();return}const E=BN.dati.enti||[],q=norm($('#bneQ').value.trim()).split(/\s+/).filter(Boolean),f=$('#bneF').value,n=$('#bneD').value==='nuove';
+  const L=E.map((v,i)=>[v,i]).filter(([v])=>(!f||v.f===f)&&(!n||!v.dup)&&q.every(w=>norm(v.t+' '+(v.d||'')+' '+(v.e||'')).includes(w)));
+  $('#bneStat').textContent=E.length?`${L.length} segnalazion${L.length===1?'e':'i'} su ${E.length}. Aggiornate al ${BN.dati.enti_aggiornato||'—'}.`:'Nessuna segnalazione disponibile in questo momento.';
+  $('#bneList').innerHTML=L.map(([v,i])=>bneCard(v,i)).join('')}
+document.addEventListener('input',e=>{if(e.target.closest('.bnef')){clearTimeout(bnEnti.t);bnEnti.t=setTimeout(bnEnti,200)}});
+function bneCliente(c){const E=(BN.dati.enti||[]).map((v,i)=>[v,i]).filter(([v])=>!v.dup&&(v.r||[]).includes(c.regione));
+  return E.length?`<h3 class="bnk">Novità dagli enti della Regione ${esc(c.regione)}: ${E.length}</h3><p class="note">Segnalazioni dei siti degli enti, senza dati strutturati: il confronto con il profilo va fatto sul bando.</p>`+E.map(([v,i])=>bneCard(v,i,true)).join(''):''}
+function bneChiedi(i,cli){const v=(BN.dati.enti||[])[i];if(!v)return;const c=cli?BN.cli.find(x=>x.id===BN.sel):null;
+  let q=`Analizza questa misura segnalata da ${v.e}: «${v.t}»${v.dp?' (pubblicata il '+bnData(v.dp)+')':''}.${bnLink(v.l)?' Pagina ufficiale: '+v.l+'.':''} `;
+  q+=c?`Il cliente ${c.nome} ha sede in ${c.comune?c.comune+', ':''}${c.regione}${c.ateco?', codici ATECO '+c.ateco:''}${c.dim?', '+c.dim:''}${c.sog?', '+c.sog:''}: verifica se può rientrare tra i beneficiari e cosa controllare.`:'Indica beneficiari, requisiti, agevolazione e scadenze, se risultano.';
+  q=(q+' Indica cosa verificare sul sito ufficiale.').slice(0,1800);
+  if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
+  else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
 /* «Chiedi all'AI»: apre la Chat AI con la domanda già scritta (sul sito, la Chat della pagina su claude.ai) */
 function bnChiedi(id,cli){const b=BN.dati&&BN.dati.bandi.find(x=>x.id===id);if(!b)return;const c=cli?BN.cli.find(x=>x.id===BN.sel):null;
   let q=`Analizza il bando «${b.t}» (${b.e||'ente non indicato'}${b.dc?', chiusura '+bnData(b.dc):', senza scadenza indicata'}).${bnLink(b.l)?' Pagina ufficiale: '+b.l+'.':''} `;
@@ -1641,8 +1673,9 @@ function bnChiedi(id,cli){const b=BN.dati&&BN.dati.bandi.find(x=>x.id===id);if(!
   if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
   else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-bnask]');if(a){bnChiedi(a.dataset.bnask,!!a.dataset.bncl);return}
+  const ae=e.target.closest('[data-bneask]');if(ae){bneChiedi(+ae.dataset.bneask,!!ae.dataset.bncl);return}
   const t=e.target.closest('[data-bntab],[data-bncsel],[data-bncmod],[data-bncdel],#bnPiu,#bnCnuovo');if(!t)return;
-  if(t.dataset.bntab){const c=t.dataset.bntab==='c';$('#bnTabA').setAttribute('aria-selected',!c);$('#bnTabC').setAttribute('aria-selected',c);$('#bnA').hidden=c;$('#bnC').hidden=!c;return}
+  if(t.dataset.bntab){const k=t.dataset.bntab;for(const x of['a','c','e']){$('#bnTab'+x.toUpperCase()).setAttribute('aria-selected',x===k);$('#bn'+x.toUpperCase()).hidden=x!==k}if(k==='e')bnEnti();return}
   if(t.id==='bnPiu'){BN.n+=50;bnRender();return}
   if(t.id==='bnCnuovo'){$('#bnCF').reset();$('#bnCid').value='';return}
   if(t.dataset.bncsel){BN.sel=t.dataset.bncsel;bnCLista();bnConfronta();return}
