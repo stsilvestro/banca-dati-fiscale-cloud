@@ -672,7 +672,7 @@ body:has(#v-archivio.on) .topbar{display:none}
 .bnc details{margin-top:.5rem}.bnc summary{cursor:pointer;color:var(--a-acc,#2B5480);font-size:.85rem;font-weight:600}
 .bnc .bnd{font-size:.88rem;line-height:1.7;color:var(--a-ink,var(--ink));margin:.5rem 0}
 .bnc dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .9rem;font-size:.84rem;margin:.4rem 0}.bnc dt{color:var(--a-soft,var(--mute))}.bnc dd{margin:0}
-.bnc .bnl{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}
+.bnc .bnl{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem;align-items:center}.bnc .bnl button{min-height:2rem;font-size:.82rem;padding:0 .8rem}
 .bnform form{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem .8rem}
 .bnform label{display:grid;gap:.25rem;font-size:.8rem;color:var(--a-mute,var(--mute))}
 .bnbtn{grid-column:1/-1;display:flex;flex-direction:row;gap:.5rem;align-items:center;flex-wrap:wrap}.bnbtn button{width:auto;min-height:2.4rem;padding:0 1.1rem}
@@ -1572,7 +1572,7 @@ function bnOpz(sel,vals,prima){$(sel).innerHTML=`<option value="">${esc(prima)}<
 function bnFiltri(){const B=BN.dati.bandi,cnt=k=>[...new Set(B.flatMap(b=>b[k]||[]))].sort((a,b)=>a.localeCompare(b,'it'));
   bnOpz('#bnReg',BN_REG,'Tutte le Regioni');bnOpz('#bnForma',cnt('f'),'Tutte le forme di agevolazione');bnOpz('#bnOb',cnt('ob'),'Tutte le finalità');
   bnOpz('#bnDim',['Microimpresa','Piccola Impresa','Media Impresa','Grande Impresa'],'Qualsiasi dimensione')}
-function bnCard(b,o,nota){const s=bnStato(b,o),g=b.dc?bnGiorni(b.dc):null,ur=s==='ap'&&g!==null&&g<=15;
+function bnCard(b,o,nota,cli){const s=bnStato(b,o),g=b.dc?bnGiorni(b.dc):null,ur=s==='ap'&&g!==null&&g<=15;
   const st=s==='pr'?`<span class="bnst pr">Apre il ${esc(bnData(b.da))}</span>`:s==='ch'?'<span class="bnst ch">Chiuso</span>':`<span class="bnst ${ur?'ur':'ap'}">${ur?(g===0?'Scade oggi':'Scade tra '+g+' giorni'):'Aperto'}</span>`;
   const reg=b.r&&b.r[0]==='*'?'Tutta Italia':b.loc?'Ente locale: ambito da verificare':(b.r||[]).join(', ');
   const ag=bnRange(b.amin,b.amax),sp=bnRange(b.smin,b.smax),l=bnLink(b.l),lp=bnLink(b.lp);
@@ -1586,7 +1586,7 @@ function bnCard(b,o,nota){const s=bnStato(b,o),g=b.dc?bnGiorni(b.dc):null,ur=s==
    ${at?`<dt>ATECO</dt><dd>${esc(at)}</dd>`:''}${(b.amb||[]).length?`<dt>Ambito</dt><dd>${esc(b.amb.join(', '))}</dd>`:''}
    ${(b.c||[]).length?`<dt>Comuni</dt><dd>${esc(b.c.length>30?b.c.slice(0,30).join(', ')+` e altri ${b.c.length-30}`:b.c.join(', '))}</dd>`:''}
    ${sp?`<dt>Spesa ammessa</dt><dd>${esc(sp)}</dd>`:''}${b.st?`<dt>Stanziamento</dt><dd>${esc(bnEuro(b.st))}</dd>`:''}</dl>
-   <div class="bnl">${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina ufficiale del bando</a>`:''}${lp?`<a href="${esc(lp)}" target="_blank" rel="noopener noreferrer">Piattaforma per la domanda</a>`:''}</div></details></article>`}
+   <div class="bnl"><button type="button" class="ghost" data-bnask="${esc(b.id)}" data-bncl="${cli?1:''}">Chiedi all'AI</button>${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina ufficiale del bando</a>`:''}${lp?`<a href="${esc(lp)}" target="_blank" rel="noopener noreferrer">Piattaforma per la domanda</a>`:''}</div></details></article>`}
 function bnRender(){if(!BN.dati)return;const o=bnOggi(),q=norm($('#bnQ').value.trim()).split(/\s+/).filter(Boolean),st=$('#bnStato').value,
   reg=$('#bnReg').value,fo=$('#bnForma').value,ob=$('#bnOb').value,di=$('#bnDim').value,sc=+$('#bnScad').value||0;
   let L=BN.dati.bandi.filter(b=>{const s=bnStato(b,o);
@@ -1632,8 +1632,16 @@ function bnConfronta(){const c=BN.cli.find(x=>x.id===BN.sel);if(!c){$('#bnCris')
   if(!BN.dati){$('#bnCris').innerHTML='<p class="note">Caricamento dei bandi…</p>';return}
   const L=bnCompatibili(c),o=bnOggi();
   $('#bnCris').innerHTML=`<h3 class="bnk">Bandi aperti compatibili con ${esc(c.nome)}: ${L.length}</h3><p class="note">Confronto automatico su Regione${c.comune?', Comune':''}${c.ateco?', ATECO':''}${c.dim?', dimensione':''}${c.sog?', tipo di soggetto':''}. È una prima selezione: requisiti, spese ammesse e cumulabilità vanno verificati sul bando.</p>`+
-   (L.map(b=>bnCard(b,o,(b.c||[]).length&&!c.comune?'Bando limitato ad alcuni Comuni: indica il Comune del cliente per verificarlo.':'')).join('')||'<p class="note">Nessun bando aperto compatibile con questo profilo.</p>')}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-bntab],[data-bncsel],[data-bncmod],[data-bncdel],#bnPiu,#bnCnuovo');if(!t)return;
+   (L.map(b=>bnCard(b,o,(b.c||[]).length&&!c.comune?'Bando limitato ad alcuni Comuni: indica il Comune del cliente per verificarlo.':'',true)).join('')||'<p class="note">Nessun bando aperto compatibile con questo profilo.</p>')}
+/* «Chiedi all'AI»: apre la Chat AI con la domanda già scritta (sul sito, la Chat della pagina su claude.ai) */
+function bnChiedi(id,cli){const b=BN.dati&&BN.dati.bandi.find(x=>x.id===id);if(!b)return;const c=cli?BN.cli.find(x=>x.id===BN.sel):null;
+  let q=`Analizza il bando «${b.t}» (${b.e||'ente non indicato'}${b.dc?', chiusura '+bnData(b.dc):', senza scadenza indicata'}).${bnLink(b.l)?' Pagina ufficiale: '+b.l+'.':''} `;
+  q+=c?`Il cliente ${c.nome} ha sede in ${c.comune?c.comune+', ':''}${c.regione}${c.ateco?', codici ATECO '+c.ateco:''}${c.dim?', '+c.dim:''}${c.sog?', '+c.sog:''}: verifica se può rientrare tra i beneficiari e quali requisiti, spese ammesse e cumulabilità controllare.`:'Riassumi beneficiari, requisiti, spese ammesse, misura dell\'agevolazione, cumulabilità e scadenze.';
+  q=(q+' Indica cosa verificare sul bando ufficiale.').slice(0,1800);
+  if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
+  else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-bnask]');if(a){bnChiedi(a.dataset.bnask,!!a.dataset.bncl);return}
+  const t=e.target.closest('[data-bntab],[data-bncsel],[data-bncmod],[data-bncdel],#bnPiu,#bnCnuovo');if(!t)return;
   if(t.dataset.bntab){const c=t.dataset.bntab==='c';$('#bnTabA').setAttribute('aria-selected',!c);$('#bnTabC').setAttribute('aria-selected',c);$('#bnA').hidden=c;$('#bnC').hidden=!c;return}
   if(t.id==='bnPiu'){BN.n+=50;bnRender();return}
   if(t.id==='bnCnuovo'){$('#bnCF').reset();$('#bnCid').value='';return}
