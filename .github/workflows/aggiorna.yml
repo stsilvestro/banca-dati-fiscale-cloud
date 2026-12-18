@@ -1,15 +1,15 @@
 name: Aggiorna banca dati
 
-# Dal lunedì al sabato alle 22 (ora solare italiana; 23 con l'ora legale): notizie, Gazzetta Ufficiale (RSS), bandi e sito.
-# La domenica alle 22: aggiornamento completo (prassi AdE, INPS, MEF, Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive);
-# la prima domenica del mese anche norme, collezioni Normattiva, delibere, SARI, ATECO, vigenza e schede.
+# Ogni notte alle 00:30 (ora solare italiana; 01:30 con l'ora legale), da martedì a domenica: notizie, Gazzetta Ufficiale (RSS), bandi e sito.
+# Il lunedì alle 00:30: aggiornamento completo (prassi AdE, INPS, MEF, Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive);
+# il primo lunedì del mese anche norme, collezioni Normattiva, delibere, SARI, ATECO, vigenza e schede.
 # Dopo ogni aggiornamento (anche quello quotidiano) rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
-# GitHub avvia le esecuzioni pianificate di solito con circa 30 minuti di ritardo: le attività di claude.ai che pubblicano nella pagina partono dopo (23:30 e lunedì 01:00).
+# GitHub avvia le esecuzioni pianificate di solito con circa 30 minuti di ritardo: le attività di claude.ai che pubblicano nella pagina partono dopo (02:00 e lunedì 04:00).
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
 on:
   schedule:
-    - cron: "0 21 * * 1-6"   # dal lunedì al sabato alle 22 ora solare italiana
-    - cron: "0 21 * * 0"     # domenica alle 22: aggiornamento completo
+    - cron: "30 23 * * 1-6"  # da martedì a domenica alle 00:30 ora solare italiana
+    - cron: "30 23 * * 0"    # lunedì alle 00:30: aggiornamento completo
   workflow_dispatch:
     inputs:
       tipo:
@@ -57,7 +57,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: OCR in italiano per i PDF scansionati (Tesseract)
-        if: github.event.schedule != '0 21 * * 1-6' && inputs.tipo != 'solo notizie'
+        if: github.event.schedule != '30 23 * * 1-6' && inputs.tipo != 'solo notizie'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ita >/dev/null && tesseract --list-langs | grep -x ita
 
       - name: Modello per la ricerca per significato (cache)
@@ -85,7 +85,7 @@ jobs:
               "settimanale e mensile") echo "args=--mensile si" >> $GITHUB_OUTPUT ;;
               *) echo "args=--mensile no" >> $GITHUB_OUTPUT ;;
             esac
-          elif [ "${{ github.event.schedule }}" = "0 21 * * 1-6" ]; then
+          elif [ "${{ github.event.schedule }}" = "30 23 * * 1-6" ]; then
             echo "args=--solo-notizie" >> $GITHUB_OUTPUT
           else
             echo "args=--mensile auto" >> $GITHUB_OUTPUT
