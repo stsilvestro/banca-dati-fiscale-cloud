@@ -656,6 +656,25 @@ body:has(#v-archivio.on) .topbar{display:none}
 #v-archivio .res .row a.note{display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;border:1px solid var(--a-bd);border-radius:.7rem;background:var(--a-glass);padding:.45rem .85rem;color:var(--a-ink);font-size:.78rem;font-weight:600;text-decoration:none}
 #v-archivio .res .row a.note:hover{border-color:var(--a-acc)}
 #v-archivio .res>li{display:flex;flex-direction:column}#v-archivio .res>li>.row{margin-top:auto;padding-top:.5rem}
+/* STILE SITE123 COMUNE: vale per tutte le schede e per ogni aggiunta futura (usare queste variabili e classi) */
+body:not(.home){--bg:light-dark(#EDF3FA,#0a1220);--card:light-dark(rgba(255,255,255,.82),rgba(15,27,49,.88));--ink:light-dark(#1B2A3D,#edf3ff);--mute:light-dark(#4C6076,#a3b6d0);--rule:light-dark(rgba(43,84,128,.16),#294161);--teal:light-dark(#2B5480,#8fb4ff);--tealbg:light-dark(rgba(43,84,128,.1),rgba(143,180,255,.14));--panel:light-dark(rgba(240,247,254,.92),#13233e);--acc:#2B5480;--grad:#2B5480;--r:1.05rem;--shadow:0 18px 42px light-dark(rgba(27,42,61,.09),rgba(0,0,0,.35));--serif:"Fraunces","Lora",Georgia,serif;
+--a-ink:light-dark(#1B2A3D,#edf3ff);--a-mute:light-dark(#4C6076,#a3b6d0);--a-soft:light-dark(#6B7F94,#8aa0bd);--a-acc:light-dark(#2B5480,#8fb4ff);--a-acc2:light-dark(#1E3A5F,#c9dbff);--a-bd:light-dark(rgba(43,84,128,.16),#294161);--a-glass:light-dark(rgba(255,255,255,.8),rgba(15,27,49,.88));--a-hov:light-dark(rgba(240,247,254,.96),#162843);--a-tint:light-dark(rgba(43,84,128,.1),rgba(143,180,255,.14));--a-mint:light-dark(rgba(200,222,243,.8),#1d3557);--a-sh:0 18px 42px light-dark(rgba(27,42,61,.09),rgba(0,0,0,.35));--a-serif:"Fraunces","Lora",Georgia,serif}
+@media(min-width:1024px){body:not(.home) main{max-width:98rem;padding:1.15rem 1.15rem 3rem .2rem}body:not(.home) .topbar{max-width:98rem;padding:1.15rem 1.15rem 0 .2rem}}
+body:not(.home) main h2.sec{font-family:var(--a-serif);font-weight:400;font-size:clamp(1.9rem,4.2vw,2.7rem);letter-spacing:-.02em;line-height:1.06;color:var(--a-ink);border:0;margin:.4rem 0 .7rem}
+body:not(.home) main .view>.lead,body:not(.home) main .view>p.note{color:var(--a-mute);font-size:.9rem;line-height:1.8;max-width:46rem}
+body:not(.home) main :is(.crcard,.sttile,.hmgrid a,.sdl,.as,.filters,aside.tree,.cols3>section,.scroll,#ixList,.kpi>div,.nlist,.csbox,.cbox,.excard,.chbox,.chpan,.nvbar,.nvidx,.nvempty,.hmb.s,.hmfig){border:1px solid var(--a-bd);border-radius:1.05rem;background:var(--a-glass);box-shadow:var(--a-sh)}
+body:not(.home) main :is(.crcard,.sttile,.excard,.kpi>div,.cbox,.csbox) h3{font-family:var(--sans);font-size:.9rem;font-weight:600;letter-spacing:0;color:var(--a-ink)}
+body:not(.home) main :is(.sttile,.hmgrid a,.excard,.crcard){transition:border-color .25s,transform .25s,box-shadow .25s}
+body:not(.home) main :is(.sttile,.hmgrid a,.excard):hover{border-color:var(--a-acc);transform:translateY(-2px);box-shadow:0 22px 44px rgba(27,42,61,.13)}
+body:not(.home) main .kpi>div b,body:not(.home) main .kpi>div strong{font-family:var(--a-serif);font-weight:500;color:var(--a-ink)}
+body:not(.home) main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:1px solid var(--a-bd);border-radius:.7rem;background:light-dark(rgba(255,255,255,.88),#0b1628);color:var(--a-ink)}
+body:not(.home) main :is(input,select,textarea):focus{border-color:var(--a-acc);outline:2px solid light-dark(rgba(43,84,128,.18),rgba(143,180,255,.25))}
+body:not(.home) main button.ghost{border:1px solid var(--a-bd);border-radius:.7rem;background:var(--a-glass);color:var(--a-ink)}
+body:not(.home) main button.ghost:hover{border-color:var(--a-acc);filter:none}
+body:not(.home) main a{color:var(--a-acc)}
+body:not(.home) main :is(table){border-collapse:collapse}body:not(.home) main th{color:var(--a-soft);font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--a-bd)}body:not(.home) main td{border-bottom:1px solid var(--a-bd)}
+.chdlg,.dlg,dialog{border:1px solid var(--a-bd,rgba(43,84,128,.16));border-radius:1.05rem;box-shadow:0 26px 60px rgba(27,42,61,.18)}
+@media(min-width:1024px){body:not(.home) .app>header.side:not(:hover):not(:focus-within) :is(nav.tabs a,.sgo,#sMat button){font-size:0;gap:0}}
 /* VESTE DELLA LANDING (solo sito): stessi colori e caratteri della pagina iniziale.
    Bianco e grigio ghiaccio, inchiostro antracite, blu notte #1e3a8a, smeraldo; Inter per l'interfaccia, Lora per i testi. */
 :root{--bg:light-dark(#f8fafc,#0a1220);--card:light-dark(#ffffff,#0f1b31);--ink:light-dark(#0f172a,#edf3ff);--mute:light-dark(#475569,#94a9c7);--rule:light-dark(#e2e8f0,#294161);--teal:light-dark(#1e3a8a,#8fb4ff);--tealbg:light-dark(#eef2fb,#162843);--panel:light-dark(#f1f5f9,#13233e);--mark:light-dark(#fef08a,#4a4210);
