@@ -1,3 +1,7 @@
 sito/.dev.vars
 pubblica/
 sito/.wrangler/
+
+# cartelle temporanee delle attivita in cloud
+_pagina/
+_pubblicato.json
