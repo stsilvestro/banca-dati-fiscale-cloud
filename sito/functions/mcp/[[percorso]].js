@@ -189,7 +189,7 @@ async function rispondi(env, base, m) {
 }
 
 export async function onRequest({ request, env, params }) {
-  const chiave = String(env.MCP_CHIAVE || "");
+  const chiave = String(env.MCP_CHIAVE || "").trim();
   if (chiave.length < 24) return new Response("Connettore non configurato: manca la chiave MCP_CHIAVE.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
   const auth = request.headers.get("authorization") || "";
   const data = (auth.match(/^Bearer\s+(.+)$/i) || [])[1] || request.headers.get("x-api-key") || (params.percorso || [])[0] || "";
