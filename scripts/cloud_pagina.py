@@ -7,7 +7,7 @@ rclone non serve. Le chiavi non vengono mai stampate.
 
 Uso:
   python scripts/cloud_pagina.py notizie [--out pagina]
-      scarica solo archivio/notizie.json.gz.txt
+      scarica archivio/notizie.json.gz.txt e, se c'è, archivio/bandi.json.gz.txt
   python scripts/cloud_pagina.py archivio --pubblicato <manifest pubblicato.json> [--out pagina]
       scarica l'archivio completo, lo confronta con il manifest di ciò che è già sulla pagina
       e scrive pagina/lotto0.json, lotto1.json, ... con i soli file cambiati
@@ -35,6 +35,7 @@ from pathlib import Path
 
 CARTELLA = "Banca dati fiscale - motore"
 F_TAR, F_MAN, F_NOT = "pagina_archivio.tar", "pagina_manifest.json", "pagina_notizie.json.gz.txt"
+F_BAN = "pagina_bandi.json.gz.txt"
 
 
 def esci(msg):
@@ -109,6 +110,14 @@ def notizie(a):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(b)
     print(f"Notizie: {len(d.get('notizie', []))}, aggiornate al {d.get('aggiornato')} -> {p}")
+    try:  # bandi e incentivi (open data MIMIT), se presenti su Drive
+        bb = file_drive(tok, F_BAN)
+        db = json.loads(gzip.decompress(base64.b64decode(bb)))
+        pb = Path(a.out) / "archivio" / "bandi.json.gz.txt"
+        pb.write_bytes(bb)
+        print(f"Bandi: {len(db.get('bandi', []))}, aggiornati al {db.get('aggiornato')} -> {pb}")
+    except (SystemExit, Exception):
+        print("Bandi: file non trovato su Drive, si pubblicano solo le notizie")
 
 
 def archivio(a):

@@ -112,11 +112,16 @@ jobs:
           cp sito/pagina/archivio/indice.json dati/indice_pagina.json
           cp sito/pagina/archivio/testate_indice.json sito/pagina/archivio/link_seac.json dati/
           rm -rf pubblica && python scripts/esporta_pagina.py --out pubblica
+          # bandi e incentivi: open data MIMIT (IODL 2.0) caricati su Drive ogni notte dal PC dello studio
+          rclone copy "$MOTORE/incentivi" incentivi --include "OpenData_Incentivi.json" || true
+          if [ -s incentivi/OpenData_Incentivi.json ]; then python scripts/bandi.py incentivi/OpenData_Incentivi.json pubblica/archivio || echo "::warning::bandi non preparati"
+          else echo "::warning::OpenData_Incentivi.json non trovato su Drive: sezione Bandi non aggiornata"; fi
           # dati della pagina claude.ai per le attività pianificate in cloud (solo l'esportazione, prima dei file del sito)
           rm -rf pagina_drive && mkdir pagina_drive
           (cd pubblica && find archivio -type f | LC_ALL=C sort > ../pagina_drive/elenco.txt \
             && tar --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf ../pagina_drive/pagina_archivio.tar -T ../pagina_drive/elenco.txt)
           cp pubblica/archivio/notizie.json.gz.txt pagina_drive/pagina_notizie.json.gz.txt
+          [ -s pubblica/archivio/bandi.json.gz.txt ] && cp pubblica/archivio/bandi.json.gz.txt pagina_drive/pagina_bandi.json.gz.txt || true
           python -c "import hashlib,json,pathlib;p=pathlib.Path('pubblica');json.dump({str(f.relative_to(p)).replace(chr(92),'/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted((p/'archivio').rglob('*')) if f.is_file()},open('pagina_drive/pagina_manifest.json','w'),sort_keys=True)"
           rm pagina_drive/elenco.txt; du -sh pagina_drive
           cp -r sito/pagina/. pubblica/
