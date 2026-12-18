@@ -57,10 +57,10 @@ def main():
     ap.add_argument("--mensile", choices=["auto", "si", "no"], default="auto")
     ap.add_argument("--solo-notizie", action="store_true", help="solo notizie e Gazzetta Ufficiale (RSS)")
     a = ap.parse_args()
-    # data italiana: l'aggiornamento completo parte il lunedì alle 00:30 (domenica sera in ora UTC)
+    # data italiana; la pianificazione notturna passa --mensile si (tutto ogni notte)
     oggi = datetime.now(ZoneInfo("Europe/Rome")).date()
     anno = oggi.year
-    mensile = a.mensile == "si" or (a.mensile == "auto" and oggi.day <= 7 and oggi.weekday() == 0)  # primo lunedì del mese (l'aggiornamento completo parte il lunedì alle 00:30)
+    mensile = a.mensile == "si" or (a.mensile == "auto" and oggi.day <= 7 and oggi.weekday() == 0)  # con --mensile auto: primo lunedì del mese
 
     db = sqlite3.connect(BASE / "indice.sqlite")
     prima, max_id = conta(db), db.execute("SELECT COALESCE(MAX(id),0) FROM documenti").fetchone()[0]
@@ -70,6 +70,8 @@ def main():
     if a.solo_notizie:
         esegui("news", ["bdf.py", "news"], esiti)
     else:
+        # anche l'aggiornamento completo (ogni notte) prende notizie e Gazzetta Ufficiale
+        esegui("news", ["bdf.py", "news"], esiti)
         esegui("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
         esegui("inps", ["bdf.py", "inps", "--anni", str(anno), "--tutte-le-gestioni"], esiti)
         esegui("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], esiti)
@@ -104,7 +106,7 @@ def main():
 
     r = [f"# Aggiornamento banca dati del {oggi.strftime('%d/%m/%Y')}",
          "Solo notizie e Gazzetta Ufficiale" if a.solo_notizie else
-         ("Settimanale + mensile" if mensile else "Settimanale"), "",
+         ("Completo (con le fonti mensili)" if mensile else "Completo senza le fonti mensili"), "",
          "| Passo | Esito | Minuti | Ultima riga |", "|---|---|---|---|"]
     for nome, codice, minuti, errori, ultima in esiti:
         r.append(f"| {nome} | {'ok' if codice == 0 else f'ERRORE ({codice})'} | {minuti} | {ultima[:120].replace('|', '/')} |")
