@@ -116,7 +116,7 @@ def main():
         for w, p in pesi.items():
             df[w] += 1
             indice[fnv(w) % NI][w].append(f"{did},{p},{ci[a.get('cat', '')]},{anno},{ti[a.get('tipo', '')]}")
-        meta[fnv(did) % NM][did] = {k: a.get(k) for k in ("cat", "tipo", "num", "data", "titolo", "sintesi", "rif", "url", "fonte") if a.get(k)} | {"testo": did in teste}
+        meta[fnv(did) % NM][did] = {k: a.get(k) for k in ("cat", "tipo", "num", "data", "titolo", "sintesi", "rif", "url", "fonte", "vig") if a.get(k)} | {"testo": did in teste}
 
     troppo = len(atti) * 0.25  # parole presenti in quasi tutti gli atti: non aiutano a cercare
     for i, b in enumerate(indice):
@@ -127,6 +127,17 @@ def main():
         scrivi(out / "t" / f"{i:04d}.json", b)
     scrivi(out / "info.json", {"aggiornato": base.get("aggiornato", ""), "atti": len(atti), "con_testo": len(teste),
                                "categorie": cats, "tipi": tipi, "troncamento": TRONCA, "pezzi": [NI, NM, NT]})
+    # notizie per lo strumento cerca_notizie: solo i campi utili, sintesi accorciata (file piccolo per il limite di calcolo di Cloudflare)
+    nf = arch / "notizie.json.gz.txt"
+    if nf.exists():
+        try:
+            nz = json.loads(gzip.decompress(base64.b64decode(nf.read_text(encoding="utf-8"))))
+            righe = [[n.get("id", ""), n.get("data", ""), n.get("testata", ""), n.get("titolo", ""), (n.get("sintesi") or "")[:220], n.get("url", "")]
+                     for n in nz.get("notizie", []) if n.get("id")]
+            scrivi(out / "notizie.json", {"aggiornato": nz.get("aggiornato", ""), "giorni": nz.get("giorni", 0), "n": righe})
+            print(f"Notizie per il connettore: {len(righe)}")
+        except Exception as e:
+            print(f"Notizie per il connettore non preparate: {e}")
     tot = sum(f.stat().st_size for f in out.rglob("*.json"))
     print(f"Indice MCP: {len(atti)} atti ({len(teste)} con testo), {len(df)} parole, {tot / 1e6:.0f} MB in {out}")
 

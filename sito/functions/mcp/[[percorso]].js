@@ -16,7 +16,7 @@ non o per piu poi quale quali quando se si sia sono su sul sulla sulle sullo sug
 art artt comma commi n nr lett`.split(/\s+/));
 
 const ISTRUZIONI = `Banca dati fiscale dello studio: oltre 30.000 atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
-Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli. Cita tipo, numero, data e link ufficiale.
+Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Cita tipo, numero, data e link ufficiale.
 Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
 
 const STRUMENTI = [
@@ -33,6 +33,7 @@ const STRUMENTI = [
         anno_da: { type: "integer", description: "Facoltativo: anno minimo" },
         anno_a: { type: "integer", description: "Facoltativo: anno massimo" },
         n: { type: "integer", minimum: 1, maximum: 20, description: "Quanti risultati (predefinito 10)" },
+        formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" per avere i dati strutturati (lo usa la pagina della banca dati); predefinito testo" },
       },
       required: ["parole"],
     },
@@ -48,8 +49,26 @@ const STRUMENTI = [
         id: { type: "string", description: "Id dell'atto, es. d15750" },
         da: { type: "string", description: "Facoltativo: punto da cui continuare, come indicato nella risposta precedente" },
         trova: { type: "string", description: "Facoltativo: restituisce solo le sezioni che contengono queste parole (es. \"16-bis\" per un articolo di una legge lunga come il TUIR)" },
+        formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" per avere i dati strutturati (lo usa la pagina della banca dati); predefinito testo" },
       },
       required: ["id"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "cerca_notizie",
+    title: "Cerca nelle notizie recenti",
+    description: "Cerca nelle notizie fiscali degli ultimi due mesi circa (quotidiani e portali fiscali, Gazzetta Ufficiale): restituisce fino a 20 notizie con id, data, testata, titolo, sintesi e link, le più pertinenti e recenti prima.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        parole: { type: "string", description: "Parole da cercare (vuoto: le più recenti)" },
+        giorni: { type: "integer", minimum: 1, description: "Facoltativo: solo le notizie degli ultimi N giorni" },
+        testata: { type: "string", description: "Facoltativo: testata o parte del nome (es. FiscoOggi, Gazzetta Ufficiale)" },
+        n: { type: "integer", minimum: 1, maximum: 20, description: "Quante notizie (predefinito 10)" },
+        formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" per avere i dati strutturati (lo usa la pagina della banca dati); predefinito testo" },
+      },
+      required: ["parole"],
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -105,9 +124,13 @@ async function cercaAtti(env, base, a) {
   const ord = [...doc.values()].sort((x, y) => y.hit - x.hit || y.sc - x.sc || y.y - x.y);
   const tutti = ord.filter(d => d.hit === P.length).length;
   const top = ord.slice(0, n);
+  const J = a.formato === "json";
+  if (!top.length && J) return JSON.stringify({ aggiornato: info.aggiornato || "", trovati: 0, atti: [] });
   if (!top.length) return `Nessun atto trovato per «${a.parole}»${a.categoria || a.tipo || a.anno_da || a.anno_a ? " con questi filtri" : ""}. Prova altre parole o sinonimi.`;
   const blocchi = [...new Set(top.map(d => fnv(d.id) % PEZZI_M))];
   const M = Object.assign({}, ...(await Promise.all(blocchi.map(b => dati(env, base, `m/${pad(b, 3)}.json`)))).filter(Boolean));
+  if (J) return JSON.stringify({ aggiornato: info.aggiornato || "", trovati: doc.size, tutte_le_parole: tutti,
+    atti: top.map(d => ({ id: d.id, ...(M[d.id] || {}) })) });
   const righe = top.map((d, i) => {
     const m = M[d.id] || {};
     const estremi = [m.tipo, m.num && `n. ${m.num}`, m.data].filter(Boolean).join(" · ");
@@ -122,24 +145,35 @@ async function leggiAtto(env, base, a) {
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return "Id non valido: usa l'id restituito da cerca_atti (es. d15750).";
   const [M, T] = await Promise.all([dati(env, base, `m/${pad(fnv(id) % PEZZI_M, 3)}.json`), dati(env, base, `t/${pad(fnv(id) % PEZZI_T, 4)}.json`)]);
   const m = M && M[id];
-  if (!m) return `Nessun atto con id ${id} nella banca dati.`;
+  if (!m) return a.formato === "json" ? JSON.stringify({ id, errore: "atto non trovato" }) : `Nessun atto con id ${id} nella banca dati.`;
+  const J = a.formato === "json";
   if (a.trova) {
     const W = norm(a.trova).split(/[^a-z0-9-]+/).filter(w => w && !VUOTE.has(w));
     let tutte = T && T[id];
     if (typeof tutte === "number") tutte = (await Promise.all(Array.from({ length: Math.min(tutte, 40) }, (_, j) => dati(env, base, `t/x/${id}-${j}.json`)))).flat().filter(Boolean);
-    const sel = [];
+    const sel = [], selS = [];
     let tot = 0;
     for (const x of Array.isArray(tutte) ? tutte : []) {
       const t = String(x[1]), n = norm(t);
-      if (W.length && W.every(w => n.includes(w))) { if (tot + t.length > MAX_TESTO) break; sel.push(t); tot += t.length; }
+      if (W.length && W.every(w => n.includes(w))) { if (tot + t.length > MAX_TESTO) break; sel.push(t); selS.push([String(x[0] || ""), t]); tot += t.length; }
     }
     const testa = `[${id}] ${m.titolo || ""}\n${[m.tipo, m.num && `n. ${m.num}`, m.data].filter(Boolean).join(" · ")}${m.url ? "\nLink ufficiale: " + m.url : ""}`;
+    if (J) return JSON.stringify({ id, ...m, trova: a.trova, sezioni: selS });
     return sel.length ? `${testa}\n\nSezioni che contengono «${a.trova}» (${sel.length}):\n\n${sel.join("\n\n---\n\n")}` : `${testa}\n\nNessuna sezione contiene «${a.trova}». Prova un'altra forma (es. \"16-bis\" oppure \"16 bis\") o leggi il testo senza 'trova'.`;
   }
   let [parte, off] = String(a.da || "0.0").split(".").map(x => Math.max(0, parseInt(x, 10) || 0));
   let sez = T && T[id], parti = 1;
   if (typeof sez === "number") { parti = sez; parte = Math.min(parte, parti - 1); sez = await dati(env, base, `t/x/${id}-${parte}.json`); }
   else parte = 0;
+  if (J) {
+    const out = [];
+    let tot = 0, i = 0;
+    const L = Array.isArray(sez) ? sez : [];
+    const salta = Math.max(0, off | 0);
+    for (i = salta; i < L.length; i++) { const t = String(L[i][1]); if (out.length && tot + t.length > MAX_TESTO) break; out.push([String(L[i][0] || ""), t.slice(0, MAX_TESTO)]); tot += t.length; }
+    const seg = i < L.length ? `${parte}.${i}` : (parte + 1 < parti ? `${parte + 1}.0` : "");
+    return JSON.stringify({ id, ...m, sezioni: out, sezioni_totali_parte: L.length, parti, seguito: seg });
+  }
   const testo = Array.isArray(sez) ? sez.map(x => String(x[1])).join("\n\n") : "";
   const pezzo = testo.slice(off, off + MAX_TESTO);
   let seguito = "";
@@ -147,6 +181,29 @@ async function leggiAtto(env, base, a) {
   else if (parte + 1 < parti) seguito = `${parte + 1}.0`;
   const testa = [`[${id}] ${m.titolo || ""}`, [m.tipo, m.num && `n. ${m.num}`, m.data, m.cat].filter(Boolean).join(" · "), m.rif && `Riferimenti: ${m.rif}`, m.url && `Link ufficiale: ${m.url}`].filter(Boolean).join("\n");
   return `${testa}\n\n${pezzo || "(testo non presente nella banca dati: apri il link ufficiale)"}${seguito ? `\n\n[Il testo continua: richiama leggi_atto con id "${id}" e da "${seguito}"]` : ""}`;
+}
+
+async function cercaNotizie(env, base, a) {
+  const nz = await dati(env, base, "notizie.json");
+  if (!nz) throw new Error("notizie non disponibili");
+  const P = parole(a.parole || ""), tq = a.testata ? norm(a.testata) : "";
+  let da = "";
+  if (a.giorni) { const d = new Date(Date.now() - (Math.max(1, +a.giorni) - 1) * 864e5); da = d.toISOString().slice(0, 10); }
+  const hits = [];
+  for (const r of nz.n || []) {
+    const [id, data, testata, titolo, sintesi] = r;
+    if (da && String(data) < da) continue;
+    if (tq && !norm(testata).includes(tq)) continue;
+    let sc = 0;
+    if (P.length) { const t = norm(titolo), h = t + " " + norm(sintesi); for (const w of P) { if (t.includes(w)) sc += 3; else if (h.includes(w)) sc += 1; } if (!sc) continue; }
+    hits.push([sc, r]);
+  }
+  hits.sort((x, y) => y[0] - x[0] || String(y[1][1]).localeCompare(String(x[1][1])));
+  const n = Math.min(Math.max(+a.n || 10, 1), 20), top = hits.slice(0, n).map(([, r]) => ({ id: r[0], data: r[1], testata: r[2], titolo: r[3], sintesi: r[4], url: r[5] }));
+  if (a.formato === "json") return JSON.stringify({ aggiornato: nz.aggiornato || "", giorni: nz.giorni || 0, trovate: hits.length, notizie: top });
+  if (!top.length) return `Nessuna notizia trovata per «${a.parole || ""}» (notizie degli ultimi ${nz.giorni || "—"} giorni, aggiornate al ${nz.aggiornato || "—"}).`;
+  return `Notizie per «${a.parole || ""}»: ${hits.length} trovate (ultimi ${nz.giorni || "—"} giorni, aggiornate al ${nz.aggiornato || "—"}).\n\n` +
+    top.map((x, i) => `${i + 1}. [${x.id}] ${x.titolo}\n   ${x.testata} · ${x.data}${x.sintesi ? "\n   " + x.sintesi : ""}${x.url ? "\n   Link: " + x.url : ""}`).join("\n\n");
 }
 
 async function uguali(a, b) {
@@ -177,6 +234,7 @@ async function rispondi(env, base, m) {
       let t;
       if (params.name === "cerca_atti") t = await cercaAtti(env, base, a);
       else if (params.name === "leggi_atto") t = await leggiAtto(env, base, a);
+      else if (params.name === "cerca_notizie") t = await cercaNotizie(env, base, a);
       else return errore(id, -32602, "Strumento sconosciuto: " + params.name);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: t }] } };
     } catch (e) {
