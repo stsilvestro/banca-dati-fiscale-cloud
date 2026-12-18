@@ -15,7 +15,7 @@ de dei del della delle dello degli di e ed fra gli i il in la le lo ma ne nei ne
 non o per piu poi quale quali quando se si sia sono su sul sulla sulle sullo sugli sui tra un una uno
 art artt comma commi n nr lett`.split(/\s+/));
 
-const ISTRUZIONI = `Banca dati fiscale dello studio: ${"circa 26.500"} atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
+const ISTRUZIONI = `Banca dati fiscale dello studio: oltre 30.000 atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
 Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli. Cita tipo, numero, data e link ufficiale.
 Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
 
