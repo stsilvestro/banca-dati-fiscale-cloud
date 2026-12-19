@@ -657,6 +657,11 @@ body:has(#v-archivio.on) .topbar{display:none}
 #v-archivio .res .row a.note:hover{border-color:var(--a-acc)}
 #v-archivio .res>li{display:flex;flex-direction:column}#v-archivio .res>li>.row{margin-top:auto;padding-top:.5rem}
 /* STILE SITE123 COMUNE: vale per tutte le schede e per ogni aggiunta futura (usare queste variabili e classi) */
+/* ULTIMI AGGIORNAMENTI di una materia (stile site123) */
+#resBox{scroll-margin-top:1rem}
+.restit{margin:.2rem 0 1rem}.restit .alabel{margin:0 0 .35rem}
+.restit h2{margin:0;color:var(--a-ink);font-family:var(--a-serif);font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:400;letter-spacing:-.02em;line-height:1.1}
+.restit p:last-child{margin:.45rem 0 0;color:var(--a-mute);font-size:.95rem}
 /* UTILITY: prompt dello studio (stile site123) */
 .utcat{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 1rem}
 .utcat button{border:1px solid var(--a-bd,var(--rule));border-radius:999px;background:var(--a-glass,var(--card));color:var(--a-mute,var(--mute));font-weight:600;font-size:.8rem;min-height:2.2rem;padding:0 1rem}
@@ -1079,6 +1084,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <div class="cbox" id="preBox"><h3>Ricerche predefinite</h3><div class="pills" id="pre"></div></div>
     <div class="cbox" id="collBox"><div class="cbhead"><h3>Collezioni</h3><button type="button" class="linkbtn" id="collAll" aria-expanded="false">vedi tutte le collezioni</button></div><div id="colls"><p class="note">Caricamento collezioni…</p></div></div>
     <div id="resBox" hidden>
+      <div class="restit" id="resTit" hidden><p class="alabel">Ultimi aggiornamenti</p><h2 id="resTitN"></h2><p>Tutti gli atti della materia, dal più recente: norme, prassi, comunicati e delibere.</p></div>
       <div class="active" id="active"></div>
       <div class="txtstat" id="txtStat" role="status" hidden></div>
       <ul class="res" id="res"></ul>
@@ -1244,7 +1250,7 @@ function archDash(){if(!$('#aQuick')||ADASH===DOCS.length)return;ADASH=DOCS.leng
   $('#aNA').textContent=$('#aTot').textContent=$('#aS1').textContent=n(tot);$('#aNM').textContent=$('#aNM2').textContent=$('#aS2').textContent=n(top.length);
   $('#aS1f').textContent='con testo integrale: '+n(txt);$('#aS3').textContent=n(rec);
   const sub=id=>MAT.filter(m=>m.parent===id).slice(0,3).map(m=>m.nome).join(', ');
-  $('#aQuick').innerHTML=ord.slice(0,6).map(m=>`<button type="button" class="aqc" data-goto="${esc(m.id)}"><b>${aic('fil')}${esc(m.nome)}</b><span>${esc(sub(m.id)||n(cnt[m.id])+' atti')}</span></button>`).join('');
+  $('#aQuick').innerHTML=ord.slice(0,6).map(m=>`<button type="button" class="aqc" data-goto="${esc(m.id)}" data-ultimi="1"><b>${aic('fil')}${esc(m.nome)}</b><span>${esc(sub(m.id)||n(cnt[m.id])+' atti')}</span></button>`).join('');
   if(ord.length&&tot){const p=Math.round(cnt[ord[0].id]/tot*100);$('#aGauge').style.setProperty('--g',p+'%');$('#aGNote').textContent=`La materia più presente è «${ord[0].nome}»: ${p}% degli atti indicizzati.`}
   $('#aLeg').innerHTML=ord.slice(0,3).map(m=>`<div><span>${esc(m.nome)}</span><strong>${n(cnt[m.id])}</strong></div>`).join('');
   $('#aRail').innerHTML=ord.slice(0,8).map(m=>`<button type="button" class="aroom" data-goto="${esc(m.id)}">${aic('fil','ai big')}<span class="rb"><span><span class="rn">${esc(m.nome)}</span><span class="rc">${n(cnt[m.id])} ${cnt[m.id]===1?'atto':'atti'}</span></span>${aic('arr')}</span></button>`).join('');
@@ -1265,6 +1271,8 @@ function renderList(){archDash();syncSQ();
   let list=filtered();const chips=[];
   if(sel.txt.trim())list=filtraTesto(list);else $('#txtStat').hidden=true;
   if(sel.mat)chips.push(['mat',(matById(sel.mat)||{}).nome||sel.mat]);
+  {const solo=!!sel.mat&&!sel.q.trim()&&!sel.txt.trim()&&!sel.idx&&!sel.coll&&!sel.cat&&!sel.tipo&&!sel.anno&&!sel.num&&!sel.gg&&!sel.mm&&!sel.tit&&!sel.dal&&!sel.al&&!sel.vig&&!sel.fonte;
+   $('#resTit').hidden=!solo;if(solo)$('#resTitN').textContent=(matById(sel.mat)||{}).nome||sel.mat}
   if(sel.idx)chips.push(['idx','Indice: '+idxNome(sel.idx)]);
   if(sel.coll)chips.push(['coll',(sel.coll.startsWith('alt:')?'Atti nascosti: ':'Collezione: ')+collNome(sel.coll)]);
   for(const k of['cat','tipo','anno'])if(sel[k])chips.push([k,sel[k]]);
@@ -1815,7 +1823,8 @@ $('#collAll').addEventListener('click',()=>{collTutte=!collTutte;renderColls()})
 document.body.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.mat){sel.mat=sel.mat===t.dataset.mat&&t.closest('#tree')?'':t.dataset.mat;location.hash='archivio';renderTree();renderList();return}
-  if(t.dataset.goto){sel.mat=t.dataset.goto;location.hash='archivio';renderTree();renderList();window.scrollTo(0,0);return}
+  if(t.dataset.goto){if(t.dataset.ultimi){sel={...SEL0(),altri:sel.altri,mat:t.dataset.goto};$('#q').value='';$('#aq').value='';openId=null;textOpen=null;renderFilters()}else sel.mat=t.dataset.goto;
+    location.hash='archivio';renderTree();renderList();const rb=$('#resBox');if(rb&&!rb.hidden)rb.scrollIntoView({block:'start'});else window.scrollTo(0,0);return}
   if(t.dataset.exweb){if(exCur)exWeb(exCur,t);return}
   if(t.dataset.exarch){sel={...SEL0(),q:t.dataset.exarch,altri:false};$('#q').value=sel.q;openId=null;textOpen=null;location.hash='archivio';renderTree();renderFilters();renderList();window.scrollTo(0,0);return}
   if(t.dataset.ixdoc){const d=DOCS.find(x=>x.id===t.dataset.ixdoc);if(d)apriAtto(d);return}
