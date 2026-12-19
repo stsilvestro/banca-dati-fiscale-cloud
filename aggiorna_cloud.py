@@ -4,7 +4,10 @@ Esegue gli stessi download dell'attività settimanale del PC, poi aggiorna i vet
 i file di testo per Google Drive. Scrive un riepilogo in Markdown (riepilogo.md e, se disponibile,
 nel riepilogo del job di GitHub Actions).
 
-Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie]
+Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie] [--minuti N]
+Le tre fonti più lente (delibere, vigenza, schede e AdER) girano a turno, una per notte.
+--minuti è il tempo massimo dei download: allo scadere i passi restanti vengono saltati (o interrotti)
+e restano solo OCR, vettori ed esportazione, così il workflow salva sempre il lavoro fatto.
 La cartella dati è in BANCA_DATI_FISCALE (deve contenere indice.sqlite scaricato da Drive).
 Un comando che fallisce non ferma gli altri: l'errore finisce nel riepilogo.
 """
@@ -13,6 +16,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -22,11 +26,20 @@ QUI = Path(__file__).resolve().parent
 S = QUI / "scripts"
 BASE = Path(os.environ.get("BANCA_DATI_FISCALE", "dati"))
 LOG = BASE / "log"
+FINE = None          # ora limite dei download (time.time()), impostata da --minuti
+RISERVA = 25 * 60    # tempo tenuto da parte per OCR, vettori ed esportazione
 
 
-def esegui(nome, argomenti, esiti, timeout=3 * 3600):
+def esegui(nome, argomenti, esiti, timeout=3 * 3600, finale=False):
     LOG.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
+    if FINE and not finale:
+        resto = FINE - RISERVA - t0
+        if resto < 5 * 60:
+            print(f"\n! {nome}: saltato, tempo massimo dei download raggiunto (riprova la prossima notte)", flush=True)
+            esiti.append((nome, -2, 0, [f"! saltato per tempo"], "saltato: tempo massimo raggiunto"))
+            return -2
+        timeout = min(timeout, resto)
     print(f"\n::group::{nome}", flush=True)
     with open(LOG / f"{nome.split()[0]}.log", "a", encoding="utf-8") as f:
         f.write(f"\n===== {date.today()} {' '.join(argomenti)}\n")
@@ -34,12 +47,19 @@ def esegui(nome, argomenti, esiti, timeout=3 * 3600):
             p = subprocess.Popen([sys.executable, *argomenti], cwd=S, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
             righe = []
+            # il limite di tempo vale davvero: allo scadere il comando viene interrotto
+            scaduto = threading.Timer(timeout, p.kill)
+            scaduto.daemon = True
+            scaduto.start()
             for riga in p.stdout:
                 print(riga, end="")
                 f.write(riga)
                 righe.append(riga.rstrip())
-            p.wait(timeout=timeout)
+            p.wait()
+            scaduto.cancel()
             codice = p.returncode
+            if codice != 0 and time.time() - t0 >= timeout - 5:
+                righe.append(f"! interrotto dopo {round(timeout / 60)} minuti (tempo massimo)")
         except Exception as e:  # timeout o errore di avvio
             codice, righe = -1, [f"! {type(e).__name__}: {e}"]
     print("::endgroup::", flush=True)
@@ -56,7 +76,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mensile", choices=["auto", "si", "no"], default="auto")
     ap.add_argument("--solo-notizie", action="store_true", help="solo notizie e Gazzetta Ufficiale (RSS)")
+    ap.add_argument("--minuti", type=int, default=0, help="tempo massimo dei download (0 = nessun limite)")
     a = ap.parse_args()
+    global FINE
+    if a.minuti:
+        FINE = time.time() + a.minuti * 60
     # data italiana; la pianificazione notturna passa --mensile si (tutto ogni notte)
     oggi = datetime.now(ZoneInfo("Europe/Rome")).date()
     anno = oggi.year
@@ -82,19 +106,25 @@ def main():
             esegui("leggi-base", ["bdf.py", "leggi-base", "--aggiorna"], esiti)
             esegui("normattiva collezioni", ["bdf.py", "normattiva", "--solo-collezioni", "--rinnova"], esiti,
                    timeout=5 * 3600)
-            esegui("delibere", ["bdf.py", "delibere", "--anni", f"{anno}-{anno + 1}"], esiti)
             esegui("sari", ["bdf.py", "sari", "--camera", "na", "--aggiorna"], esiti)
             esegui("ateco", ["bdf.py", "ateco"], esiti)
-            esegui("vigenza", ["bdf.py", "vigenza"], esiti)
             # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
             esegui("vigenza articoli", ["bdf.py", "vigenza-articoli"], esiti, timeout=3 * 3600)
-            esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
+            # le tre fonti lente (da 1 a oltre 2 ore ciascuna) insieme superano il tempo di GitHub: una per notte, a turno
+            turno = oggi.toordinal() % 3
+            print(f"Fonte lenta di stanotte: {['delibere', 'vigenza', 'schede e AdER'][turno]}", flush=True)
+            if turno == 0:
+                esegui("delibere", ["bdf.py", "delibere", "--anni", f"{anno}-{anno + 1}"], esiti)
+            elif turno == 1:
+                esegui("vigenza", ["bdf.py", "vigenza"], esiti)
+            else:
+                esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
         # sentenze e ordinanze della Corte costituzionale (open data, CC BY-SA 3.0): solo le nuove, ogni settimana
         esegui("corte costituzionale", ["bdf.py", "corte-costituzionale"], esiti, timeout=2 * 3600)
         # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
-        esegui("ocr pdf scansionati", ["ocr_senza_testo.py"], esiti)
-        esegui("vettori", ["bdf.py", "vettori"], esiti)
-        esegui("esporta drive", ["esporta_drive.py"], esiti)
+        esegui("ocr pdf scansionati", ["ocr_senza_testo.py"], esiti, timeout=15 * 60, finale=True)
+        esegui("vettori", ["bdf.py", "vettori"], esiti, timeout=30 * 60, finale=True)
+        esegui("esporta drive", ["esporta_drive.py"], esiti, finale=True)
 
     db = sqlite3.connect(BASE / "indice.sqlite")
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -109,7 +139,7 @@ def main():
          ("Completo (con le fonti mensili)" if mensile else "Completo senza le fonti mensili"), "",
          "| Passo | Esito | Minuti | Ultima riga |", "|---|---|---|---|"]
     for nome, codice, minuti, errori, ultima in esiti:
-        r.append(f"| {nome} | {'ok' if codice == 0 else f'ERRORE ({codice})'} | {minuti} | {ultima[:120].replace('|', '/')} |")
+        r.append(f"| {nome} | {'ok' if codice == 0 else 'saltato (tempo)' if codice == -2 else f'ERRORE ({codice})'} | {minuti} | {ultima[:120].replace('|', '/')} |")
     errori = [(n, e) for n, _, _, ee, _ in esiti for e in ee]
     if errori:
         r += ["", "## Avvisi e errori"] + [f"- {n}: {e.strip()[:200]}" for n, e in errori]
