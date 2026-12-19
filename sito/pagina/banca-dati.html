@@ -604,7 +604,7 @@ body:not(.home) .app>header.side nav.tabs a[aria-current=page] svg{color:var(--s
 #sMat{display:grid;gap:.15rem;max-height:12rem;overflow-y:auto}
 #sMat button span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 nav.tabs a[href="#cruscotto"]{order:1}nav.tabs a[href="#home"]{order:2}nav.tabs a[href="#archivio"]{order:3}nav.tabs .sgo[data-sgo=cs]{order:4}nav.tabs .sgo[data-sgo=rec]{order:5}nav.tabs a[href="#indice"]{order:6}nav.tabs a[href="#materie"]{order:7}
-nav.tabs .snl.g2{order:10}nav.tabs a[href="#chat"]{order:11}nav.tabs a[href="#strumenti"]{order:12}nav.tabs a[href="#scadenze"]{order:13}nav.tabs a[href="#schede"]{order:14}
+nav.tabs .snl.g2{order:10}nav.tabs a[href="#chat"]{order:11}nav.tabs a[href="#strumenti"]{order:12}nav.tabs a[href="#scadenze"]{order:13}nav.tabs a[href="#schede"]{order:14}nav.tabs a[href="#utility"]{order:15}
 nav.tabs .snl.g3{order:20}nav.tabs a[href="#novita"],nav.tabs a[href="#notiziario"]{order:21}nav.tabs a[href="#notizie"]{order:22}nav.tabs a[href="#fonti"]{order:23}nav.tabs a{order:30}
 body:not(.home) .app>header.side .sidecard{margin-top:auto;display:block;border:1px solid var(--s-bd);border-radius:.65rem;background:light-dark(rgba(255,255,255,.62),rgba(143,180,255,.06));padding:.5rem .65rem;color:var(--s-mute);font-size:.7rem;white-space:nowrap;overflow:hidden}
 body:not(.home) .app>header.side .sidecard b{color:var(--s-ink);font-size:.95rem}
@@ -749,6 +749,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <a href="#bandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Bandi</a>
     <a href="#notizie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>Notizie</a>
     <a href="#schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3.5h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg>Schede operative</a>
+    <a href="#utility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17M10.5 12.5v2h3v-2"/></svg>Utility</a>
     <a href="#archivio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>Archivio</a>
     <a href="#materie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Materie</a>
     <a href="#fonti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>Fonti</a>
@@ -1075,6 +1076,11 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <div class="cols3" id="matcols"></div>
   </section>
 
+  <section class="view" id="v-utility" aria-labelledby="utT">
+    <h2 class="sec" id="utT">Utility</h2>
+    <p class="lead">Strumenti e collegamenti di uso quotidiano per il lavoro dello studio.</p>
+    <div class="nvempty">Sezione in preparazione: i contenuti verranno aggiunti qui.</div>
+  </section>
   <section class="view" id="v-fonti">
     <h2 class="sec">Fonti</h2>
     <p class="lead">Le fonti ufficiali da cui provengono gli atti e fin dove sono state caricate. L'archivio si aggiorna rigenerando la pagina dalla banca dati locale dello studio. Le notizie di stampa (IPSOA Quotidiano, FiscoOggi, Eutekne.info, FiscoeTasse, Il Sole 24 Ore Norme e Tributi, Commercialista Telematico, Informazione Fiscale) sono nella sezione <a href="#notizie">Notizie</a> e si aggiornano ogni giorno. Le schede informative dell'Agenzia, i documenti operativi del CNDCEC e le schede SARI sono raccolti nella sezione <a href="#schede">Schede operative</a>.</p>
@@ -1690,7 +1696,7 @@ document.addEventListener('input',e=>{if(e.target.closest('.bnf')){BN.n=50;clear
 document.addEventListener('change',e=>{if(e.target.closest('.bnf')){BN.n=50;bnRender()}});
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
-  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','bandi','notizie','schede','archivio','materie','fonti'].includes(h)?h:'indice';
+  const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','bandi','notizie','schede','archivio','materie','fonti','utility'].includes(h)?h:'indice';
   if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
   if(SITO&&v==='chat'){const q=new URLSearchParams(location.hash.split('?')[1]||'').get('q');location.replace('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(q?'?q='+encodeURIComponent(q):''));return} /* e la Chat AI è quella della pagina su claude.ai */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
