@@ -1,24 +1,26 @@
 name: Aggiorna banca dati
 
 # Ogni notte alle 00:30 (ora solare italiana; 01:30 con l'ora legale): aggiornamento completo di tutte le fonti
-# (notizie e Gazzetta Ufficiale RSS, prassi AdE, INPS, MEF, norme e collezioni Normattiva, delibere, SARI, ATECO, vigenza, schede,
+# (notizie e Gazzetta Ufficiale RSS, prassi AdE, INPS, MEF, norme e collezioni Normattiva, SARI, ATECO, vigenza, schede,
 # Corte costituzionale, OCR dei PDF scansionati, vettori), poi bandi e sito.
 # Su Google Drive si salva solo il database: la copia dei testi file per file è stata tolta il 19/12/2026.
 # Dopo l'aggiornamento rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
-# Le fonti lente (delibere, vigenza, schede e AdER) girano a turno, una per notte; i download hanno un tempo massimo
-# di 4 ore (--minuti 240), così salvataggio su Drive e sito partono sempre prima del limite del job.
+# Le fonti lente (vigenza; schede e AdER) girano a turno, una per notte; le delibere comunali hanno un'esecuzione
+# a parte ogni sabato alle 9 (ora solare italiana; 10 con l'ora legale). I download
+# hanno un tempo massimo di 4 ore (--minuti 240), così salvataggio su Drive e sito partono sempre prima del limite del job.
 # L'esecuzione dura da circa 1 a 4 ore e mezza e GitHub la avvia di solito con circa 30 minuti di ritardo:
 # la rassegna di claude.ai parte alle 06:30; la pagina claude.ai è solo la Chat AI e legge i dati dal connettore del sito (/mcp).
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
 on:
   schedule:
     - cron: "30 23 * * *"   # ogni notte alle 00:30 ora solare italiana: aggiornamento completo
+    - cron: "0 8 * * 6"     # ogni sabato alle 9:00 ora solare italiana: solo delibere comunali
   workflow_dispatch:
     inputs:
       tipo:
         description: "Cosa aggiornare"
         type: choice
-        options: [settimanale, settimanale e mensile, solo notizie]
+        options: [settimanale, settimanale e mensile, solo notizie, solo delibere]
         default: settimanale
 
 concurrency:
@@ -86,8 +88,11 @@ jobs:
             case "${{ inputs.tipo }}" in
               "solo notizie") echo "args=--solo-notizie" >> $GITHUB_OUTPUT ;;
               "settimanale e mensile") echo "args=--mensile si --minuti 240" >> $GITHUB_OUTPUT ;;
+              "solo delibere") echo "args=--solo-delibere --minuti 240" >> $GITHUB_OUTPUT ;;
               *) echo "args=--mensile no --minuti 240" >> $GITHUB_OUTPUT ;;
             esac
+          elif [ "${{ github.event.schedule }}" = "0 8 * * 6" ]; then
+            echo "args=--solo-delibere --minuti 240" >> $GITHUB_OUTPUT
           else
             echo "args=--mensile si --minuti 240" >> $GITHUB_OUTPUT
           fi

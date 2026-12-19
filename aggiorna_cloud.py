@@ -4,8 +4,9 @@ Esegue gli stessi download dell'attività settimanale del PC, poi aggiorna i vet
 i file di testo per Google Drive. Scrive un riepilogo in Markdown (riepilogo.md e, se disponibile,
 nel riepilogo del job di GitHub Actions).
 
-Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie] [--minuti N]
-Le tre fonti più lente (delibere, vigenza, schede e AdER) girano a turno, una per notte.
+Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie] [--solo-delibere] [--minuti N]
+Le due fonti più lente (vigenza, schede e AdER) girano a turno, una per notte;
+le delibere comunali hanno un'esecuzione a parte (--solo-delibere), il sabato mattina.
 --minuti è il tempo massimo dei download: allo scadere i passi restanti vengono saltati (o interrotti)
 e restano solo OCR, vettori ed esportazione, così il workflow salva sempre il lavoro fatto.
 La cartella dati è in BANCA_DATI_FISCALE (deve contenere indice.sqlite scaricato da Drive).
@@ -76,6 +77,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mensile", choices=["auto", "si", "no"], default="auto")
     ap.add_argument("--solo-notizie", action="store_true", help="solo notizie e Gazzetta Ufficiale (RSS)")
+    ap.add_argument("--solo-delibere", action="store_true", help="solo le delibere comunali (sabato mattina)")
     ap.add_argument("--minuti", type=int, default=0, help="tempo massimo dei download (0 = nessun limite)")
     a = ap.parse_args()
     global FINE
@@ -93,6 +95,10 @@ def main():
     esiti = []
     if a.solo_notizie:
         esegui("news", ["bdf.py", "news"], esiti)
+    elif a.solo_delibere:
+        # delibere comunali IMU, TARI e addizionale IRPEF (elenchi MEF): una volta a settimana, il sabato alle 9
+        esegui("delibere", ["bdf.py", "delibere", "--anni", f"{anno}-{anno + 1}"], esiti)
+        esegui("vettori", ["bdf.py", "vettori"], esiti, timeout=30 * 60, finale=True)
     else:
         # anche l'aggiornamento completo (ogni notte) prende notizie e Gazzetta Ufficiale
         esegui("news", ["bdf.py", "news"], esiti)
@@ -110,12 +116,11 @@ def main():
             esegui("ateco", ["bdf.py", "ateco"], esiti)
             # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
             esegui("vigenza articoli", ["bdf.py", "vigenza-articoli"], esiti, timeout=3 * 3600)
-            # le tre fonti lente (da 1 a oltre 2 ore ciascuna) insieme superano il tempo di GitHub: una per notte, a turno
-            turno = oggi.toordinal() % 3
-            print(f"Fonte lenta di stanotte: {['delibere', 'vigenza', 'schede e AdER'][turno]}", flush=True)
+            # le due fonti lente (1 e oltre 2 ore) insieme pesano troppo: una per notte, a turno
+            # (le delibere comunali girano a parte, il sabato mattina: --solo-delibere)
+            turno = oggi.toordinal() % 2
+            print(f"Fonte lenta di stanotte: {['vigenza', 'schede e AdER'][turno]}", flush=True)
             if turno == 0:
-                esegui("delibere", ["bdf.py", "delibere", "--anni", f"{anno}-{anno + 1}"], esiti)
-            elif turno == 1:
                 esegui("vigenza", ["bdf.py", "vigenza"], esiti)
             else:
                 esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
@@ -136,6 +141,7 @@ def main():
 
     r = [f"# Aggiornamento banca dati del {oggi.strftime('%d/%m/%Y')}",
          "Solo notizie e Gazzetta Ufficiale" if a.solo_notizie else
+         "Solo delibere comunali (sabato)" if a.solo_delibere else
          ("Completo (con le fonti mensili)" if mensile else "Completo senza le fonti mensili"), "",
          "| Passo | Esito | Minuti | Ultima riga |", "|---|---|---|---|"]
     for nome, codice, minuti, errori, ultima in esiti:
