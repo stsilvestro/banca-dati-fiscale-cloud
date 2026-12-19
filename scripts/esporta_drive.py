@@ -233,9 +233,10 @@ def intestazione(did, d, data, materie, idx, vig, note, parte, parti, etichetta)
                 v += f" - da: {re.sub(chr(10), ' ', da)}"
             if dett:
                 v += f" ({dett})"
-            r.append(v + (f" [verificato il {it(quando)}]" if quando else ""))
+            # niente data del controllo nel file: cambierebbe ogni volta e costringerebbe a ricaricare tutto su Drive
+            r.append(v)
         else:
-            r.append(f"Vigenza: vigente secondo Normattiva [verificato il {it(quando)}]")
+            r.append("Vigenza: vigente secondo Normattiva")
         if conv:
             r.append(f"Conversione: {conv}")
     if note and d["cat"] == "Norma":
