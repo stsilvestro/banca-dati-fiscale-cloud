@@ -124,7 +124,7 @@ def main():
         # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
         esegui("ocr pdf scansionati", ["ocr_senza_testo.py"], esiti, timeout=15 * 60, finale=True)
         esegui("vettori", ["bdf.py", "vettori"], esiti, timeout=30 * 60, finale=True)
-        esegui("esporta drive", ["esporta_drive.py"], esiti, finale=True)
+        # la copia dei testi su Google Drive non si fa più (19/12/2026): sito e chat leggono i dati dal sito
 
     db = sqlite3.connect(BASE / "indice.sqlite")
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -156,9 +156,6 @@ def main():
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(testo)
     print(testo)
-    # l'esportazione per Drive è indispensabile: se fallisce, il workflow non sincronizza Drive
-    if not a.solo_notizie and any(n == "esporta drive" and c != 0 for n, c, *_ in esiti):
-        sys.exit(1)
 
 
 if __name__ == "__main__":

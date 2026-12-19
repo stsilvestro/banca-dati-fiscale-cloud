@@ -2,7 +2,8 @@ name: Aggiorna banca dati
 
 # Ogni notte alle 00:30 (ora solare italiana; 01:30 con l'ora legale): aggiornamento completo di tutte le fonti
 # (notizie e Gazzetta Ufficiale RSS, prassi AdE, INPS, MEF, norme e collezioni Normattiva, delibere, SARI, ATECO, vigenza, schede,
-# Corte costituzionale, OCR dei PDF scansionati, vettori ed esportazione dei testi su Google Drive), poi bandi e sito.
+# Corte costituzionale, OCR dei PDF scansionati, vettori), poi bandi e sito.
+# Su Google Drive si salva solo il database: la copia dei testi file per file è stata tolta il 19/12/2026.
 # Dopo l'aggiornamento rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
 # Le fonti lente (delibere, vigenza, schede e AdER) girano a turno, una per notte; i download hanno un tempo massimo
 # di 4 ore (--minuti 240), così salvataggio su Drive e sito partono sempre prima del limite del job.
@@ -172,24 +173,6 @@ jobs:
           else echo "::warning::Manca il secret MCP_CHIAVE (almeno 24 caratteri): il connettore MCP resta chiuso"; fi
           $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
 
-      - name: Testi su Google Drive (solo i file cambiati)
-        if: steps.tipo.outputs.args != '--solo-notizie'
-        # al massimo 40 minuti: se resta altro da caricare continua la notte dopo; il database si salva comunque
-        continue-on-error: true
-        timeout-minutes: 50
-        run: |
-          N=$(find "dati/drive/Banca dati fiscale" -type f | wc -l)
-          echo "File esportati: $N"
-          # protezione: se l'esportazione è incompleta non sincronizzare (eviterebbe cancellazioni in massa).
-          # Soglia: almeno 30.000 file e almeno il 90% di quelli della volta precedente.
-          PREC=$(cat motore/conteggio_file.txt 2>/dev/null || echo 0)
-          MIN=$(( PREC * 9 / 10 )); [ "$MIN" -lt 30000 ] && MIN=30000
-          if [ "$N" -lt "$MIN" ]; then echo "::error::Esportazione incompleta ($N file, attesi almeno $MIN): Drive non aggiornato"; exit 1; fi
-          echo "$N" > motore/conteggio_file.txt
-          rclone sync "dati/drive/Banca dati fiscale" "$TESTI" --checksum --fast-list --transfers 8 \
-            --max-delete 3000 --max-duration 40m --stats 60s --stats-one-line --stats-log-level NOTICE \
-            || echo "::warning::Testi su Drive non completati: il resto verrà caricato la notte prossima"
-
       - name: Salva il database su Drive (la versione precedente va nella cartella "precedente")
         if: success()
         run: |
@@ -198,8 +181,6 @@ jobs:
           # xz comprime il database circa il 25-30% meglio di gzip
           xz -c -T0 -6 dati/indice.sqlite > salva/indice.sqlite.xz
           rm -f dati/indice.sqlite-wal dati/indice.sqlite-shm
-          [ -f dati/drive/drive_manifest.json ] && cp dati/drive/drive_manifest.json salva/ || true
-          [ -f motore/conteggio_file.txt ] && cp motore/conteggio_file.txt salva/ || true
           cp dati/riepilogo.md salva/ultimo_riepilogo.md
           [ -f dati/vigenza_articoli.json ] && cp dati/vigenza_articoli.json salva/ || true
           # copia di riserva solo del database: la versione sostituita va in "precedente"
