@@ -32,30 +32,28 @@ def prendi(url, accept="application/xml"):
         time.sleep(PAUSA)
 
 
+SERIE = "M.IT..4+7.00ST"  # mensile, Italia, indice e var. tendenziale, indice generale senza tabacchi
+STORICO = ["169_748_DF_DCSP_FOI1B2025_1", "169_748_DF_DCSP_FOI1B2025_2", "169_745_DF_DCSP_FOI1B2015_1"]
+
+
 def main(argv):
+    """Seconda prova: storico della serie senza tabacchi nelle varie basi."""
     out = Path(argv[1] if len(argv) > 1 else "istat")
     out.mkdir(parents=True, exist_ok=True)
     log = []
-    info, xml = prendi(BASE + "dataflow/IT1")
-    log.append(info)
-    testo = xml.decode("utf-8", "replace")
-    flussi = []
-    for m in re.finditer(r'<(?:\w+:)?Dataflow\b[^>]*\bid="([^"]+)"(.*?)</(?:\w+:)?Dataflow>', testo, re.S):
-        nomi = re.findall(r'<(?:\w+:)?Name[^>]*xml:lang="it"[^>]*>(.*?)</', m.group(2), re.S)
-        nome = nomi[0].strip() if nomi else ""
-        if "FOI" in m.group(1).upper() or "FOI" in nome.upper() or "tabacchi" in nome.lower():
-            flussi.append({"id": m.group(1), "nome": nome})
-    ids = list(dict.fromkeys(NOTI + [f["id"] for f in flussi]))[:8]
-    for fid in ids:
-        info, xml = prendi(BASE + f"dataflow/IT1/{fid}/latest?references=all&detail=full")
+    csv_h = "application/vnd.sdmx.data+csv;version=1.0.0"
+    for fid in STORICO:
+        info, dati = prendi(BASE + f"data/{fid}/{SERIE}?startPeriod=2016-01", csv_h)
         log.append(info)
-        (out / f"struttura_{fid}.xml").write_bytes(xml)
-        info, csv = prendi(BASE + f"data/{fid}/all?startPeriod=2025-11&endPeriod=2026-01",
-                           "application/vnd.sdmx.data+csv;version=1.0.0")
-        log.append(info)
-        (out / f"dati_{fid}.csv").write_bytes(csv)
+        if not dati:
+            info, dati = prendi(BASE + f"data/{fid}/all?startPeriod=2025-10&endPeriod=2025-12", csv_h)
+            log.append(info)
+            info, xml = prendi(BASE + f"dataflow/IT1/{fid}/latest?references=all&detail=full")
+            log.append(info)
+            (out / f"struttura_{fid}.xml").write_bytes(xml)
+        (out / f"storico_{fid}.csv").write_bytes(dati)
     (out / "risultati_istat.json").write_text(
-        json.dumps({"flussi_foi": flussi, "richieste": log}, ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps({"richieste": log}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(log, ensure_ascii=False, indent=1))
     return 0
 
