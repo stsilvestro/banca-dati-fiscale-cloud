@@ -13,6 +13,7 @@ name: Aggiorna banca dati
 # L'esecuzione dura da circa 1 a 4 ore e mezza e GitHub la avvia di solito con circa 30 minuti di ritardo:
 # la rassegna di claude.ai parte alle 06:30; la pagina claude.ai è solo la Chat AI e legge i dati dal connettore del sito (/mcp).
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
+# Le modifiche alla sola pagina (cartella sito/) vanno online in pochi minuti con il workflow pubblica_sito.yml.
 on:
   schedule:
     - cron: "30 23 * * *"   # ogni notte alle 00:30 ora solare italiana: aggiornamento completo
@@ -144,6 +145,9 @@ jobs:
           [ -s pubblica/archivio/bandi.json.gz.txt ] && cp pubblica/archivio/bandi.json.gz.txt pagina_drive/pagina_bandi.json.gz.txt || true
           python -c "import hashlib,json,pathlib;p=pathlib.Path('pubblica');json.dump({str(f.relative_to(p)).replace(chr(92),'/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted((p/'archivio').rglob('*')) if f.is_file()},open('pagina_drive/pagina_manifest.json','w'),sort_keys=True)"
           rm pagina_drive/elenco.txt; du -sh pagina_drive
+          # pagina e functions/ dall'ultima versione su main: un'esecuzione lunga partita prima di una modifica
+          # non deve rimettere online la pagina vecchia (la pubblicazione rapida è nel workflow pubblica_sito.yml)
+          git fetch --depth=1 -q origin main && git checkout FETCH_HEAD -- sito || echo "::warning::pagina più recente non scaricata: uso quella di inizio esecuzione"
           cp -r sito/pagina/. pubblica/
           # «Il Quotidiano dello Studio»: le uscite scritte dall'agente di claude.ai e salvate su Drive (sottocartella rivista)
           mkdir -p pubblica/rivista && rclone copy "$MOTORE/rivista" pubblica/rivista --include "????-??-??.json" || echo "::warning::uscite della rivista non scaricate"

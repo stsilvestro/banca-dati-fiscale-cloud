@@ -1,0 +1,90 @@
+name: Pubblica solo la pagina del sito
+
+# Pubblicazione rapida (3-4 minuti) quando cambia solo la pagina del sito (sito/), senza toccare il database.
+# Riusa i dati dell'archivio già pronti su Drive (pagina_archivio.tar, scritto da "Aggiorna banca dati" a ogni esecuzione)
+# e le uscite della rivista; rifà solo l'indice del connettore MCP (circa 35 secondi) e ripubblica su Cloudflare Pages.
+# Parte da sola a ogni modifica salvata su main nella cartella sito/; si può avviare anche a mano da Actions.
+# Se su Drive manca qualcosa si ferma e non pubblica un sito incompleto.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sito/**"
+      - ".github/workflows/pubblica_sito.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: pubblica-sito
+  cancel-in-progress: true   # conta solo l'ultima modifica
+
+permissions:
+  contents: read
+
+env:
+  MOTORE: "gdrive_b:Banca dati fiscale - motore"
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: rclone e accesso a Google Drive
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+          if [ -z "$RCLONE_CONF" ]; then echo "::error::Manca il secret RCLONE_CONF"; exit 1; fi
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          chmod 600 ~/.config/rclone/rclone.conf
+
+      - name: Dati dell'archivio dall'ultima pubblicazione (Drive)
+        run: |
+          rm -rf drive pubblica && mkdir -p drive pubblica
+          rclone copy "$MOTORE" drive --include "pagina_archivio.tar" --include "pagina_manifest.json"
+          [ -s drive/pagina_archivio.tar ] || { echo "::error::pagina_archivio.tar non trovato su Drive: sito non pubblicato"; exit 1; }
+          rclone lsl "$MOTORE" --max-depth 1 --include "pagina_archivio.tar"
+          tar -xf drive/pagina_archivio.tar -C pubblica
+          # controllo: i file estratti devono essere quelli dell'elenco salvato con l'archivio
+          if [ -s drive/pagina_manifest.json ]; then
+            python -c "import hashlib,json,pathlib,sys;m=json.load(open('drive/pagina_manifest.json'));p=pathlib.Path('pubblica');bad=[k for k,h in m.items() if not (p/k).is_file() or hashlib.sha256((p/k).read_bytes()).hexdigest()!=h];print(len(m),'file controllati');sys.exit('File diversi o mancanti: '+', '.join(bad[:10]) if bad else 0)"
+          fi
+          rm -rf drive
+
+      - name: Pagina, rivista e indice del connettore
+        run: |
+          cp -r sito/pagina/. pubblica/
+          # «Il Quotidiano dello Studio»: uscite salvate su Drive dall'agente di claude.ai
+          mkdir -p pubblica/rivista && rclone copy "$MOTORE/rivista" pubblica/rivista --include "????-??-??.json" || echo "::warning::uscite della rivista non scaricate"
+          python scripts/rivista.py indice pubblica/rivista || echo "::warning::elenco delle uscite della rivista non preparato"
+          python scripts/mcp_indice.py pubblica/archivio pubblica/mcp-dati || { echo "::warning::indice del connettore MCP non preparato"; rm -rf pubblica/mcp-dati; }
+          N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
+          for f in index.html banca-dati.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
+            [ -s "pubblica/$f" ] || { echo "::error::Manca $f: sito non pubblicato"; exit 1; }
+          done
+          [ "$N" -ge 100 ] || { echo "::error::Sito incompleto ($N file)"; exit 1; }
+          GROSSI=$(find pubblica -type f -size +24M); [ -z "$GROSSI" ] || { echo "::error::File oltre il limite di 25 MB: $GROSSI"; exit 1; }
+
+      - name: Pubblica il sito (Cloudflare Pages)
+        working-directory: sito   # qui c'è la cartella functions/ con il controllo della password
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITO_UTENTI: ${{ secrets.SITO_UTENTI }}
+          MCP_CHIAVE: ${{ secrets.MCP_CHIAVE }}
+          PROGETTO: banca-dati-studio
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::Mancano i secret di Cloudflare"; exit 1; fi
+          if [ -z "$SITO_UTENTI" ]; then echo "::error::Manca il secret SITO_UTENTI: il sito resterebbe chiuso a tutti"; exit 1; fi
+          W="npx --yes wrangler@4"
+          printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
+          if [ ${#MCP_CHIAVE} -ge 24 ]; then printf '%s' "$MCP_CHIAVE" | $W pages secret put MCP_CHIAVE --project-name "$PROGETTO" >/dev/null
+          else echo "::warning::Manca il secret MCP_CHIAVE (almeno 24 caratteri): il connettore MCP resta chiuso"; fi
+          $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
