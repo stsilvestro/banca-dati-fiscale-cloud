@@ -1,0 +1,22 @@
+name: Prova ISTAT dal cloud
+
+# Avvio manuale: scheda Actions → "Prova ISTAT dal cloud" → Run workflow
+# Cerca la serie FOI senza tabacchi per i calcoli dello studio (scripts/prova_istat.py).
+on:
+  workflow_dispatch:
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prova dell'API SDMX dell'ISTAT
+        run: python scripts/prova_istat.py istat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: risultati-prova-istat
+          path: istat/
