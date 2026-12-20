@@ -142,6 +142,7 @@ body.home .side,body.home .topbar{display:none}body.home .app{grid-template-colu
   body.sdp,body.sdp .app,body.sdp .wrap,body.sdp main{display:block!important;background:#fff!important;color:#000!important;padding:0!important;margin:0!important;max-width:none!important}
   body.sdp #sdStampa{display:block!important;font-size:12px}body.sdp #sdStampa h2{font-size:20px;margin:0 0 4px}body.sdp #sdStampa h3{font-size:14px;margin:12px 0 4px;break-after:avoid}
   body.sdp #sdStampa ul{margin:0;padding-left:18px}body.sdp #sdStampa li{break-inside:avoid}}
+@media print{body.cdp>:not(#cdStampa){display:none!important}body.cdp{background:#fff!important;color:#000!important;padding:0!important;margin:0!important}body.cdp #cdStampa{display:block!important;font-size:12px;line-height:1.45}body.cdp .cdp-cliente{break-after:page}body.cdp #cdStampa .cdp-studio{border-bottom:2px solid var(--teal);padding-bottom:6px;margin-bottom:12px;font-size:11px}body.cdp #cdStampa h1{font-size:20px;margin:0 0 2px}body.cdp #cdStampa h2{font-size:15px;margin:14px 0 4px;break-after:avoid}body.cdp #cdStampa h3{font-size:13px;margin:12px 0 4px;break-after:avoid}body.cdp #cdStampa .cdp-ris{font-size:15px;font-weight:600}body.cdp #cdStampa table{border-collapse:collapse;width:100%}body.cdp #cdStampa th,body.cdp #cdStampa td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}body.cdp #cdStampa li{break-inside:avoid}body.cdp #cdStampa a{color:#000}body.cdp #cdStampa .cdp-nota{margin-top:18px;font-style:italic}}
 .arch{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}
 aside.tree{font-size:15px;border-right:1px solid var(--rule);padding-right:20px}
 .macro{margin-bottom:18px}.macro>h3{font-size:19px;margin-bottom:6px;color:var(--teal)}
@@ -978,8 +979,8 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
         <details class="chtools" open><summary>Strumenti</summary>
           <button type="button" class="chtool" data-tool="progetti"><span aria-hidden="true">📁</span> Pratiche</button>
           <button type="button" class="chtool" data-tool="temi"><span aria-hidden="true">🔔</span> Temi seguiti <span class="tmbadge" id="tmBadge" hidden></span></button>
-          <button type="button" class="chtool" data-tool="fogli"><span aria-hidden="true">▤</span> Fogli di calcolo</button>
-          <button type="button" class="chtool" data-tool="calcoli"><span aria-hidden="true">±</span> Calcoli e verifiche</button>
+          <button type="button" class="chtool" data-tool="istat"><span aria-hidden="true">%</span> Adeguamento ISTAT del canone</button>
+          <button type="button" class="chtool" data-tool="registro"><span aria-hidden="true">€</span> Imposta di registro sulle locazioni</button>
           <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
@@ -1181,8 +1182,9 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3048,13 +3050,14 @@ function vistaConfronta(b,t){t.textContent='Confronta due documenti';
     <div class="row mt8"><button type="button" id="cfGo">Mostra le differenze</button><button type="button" class="ghost" id="cfAi">Chiedi un commento all'AI</button><button type="button" class="ghost sm" id="cfSwap">Scambia</button></div><div id="cfOut" class="mt8"></div>`}
 
 /* ---- 5. Fogli di calcolo in Excel, con le formule ---- */
-const TASSI_LEGALI=[[2019,0.8],[2020,0.05],[2021,0.01],[2022,1.25],[2023,5],[2024,2.5],[2025,2],[2026,1.6]];
+// tasso legale: 2027 = 3,40% (D.M. 14/12/2026, G.U. n. 291 del 15/12/2026)
+const TASSI_LEGALI=[[2019,0.8],[2020,0.05],[2021,0.01],[2022,1.25],[2023,5],[2024,2.5],[2025,2],[2026,1.6],[2027,3.4]];
 const FG={rav:{imposta:'1000',scad:oggiISO(45),vers:oggiISO(0)},forf:{ric:'50000',coef:'78',aliq:'15',costi:'10000',inps:'26.07',fissi:'',add:'2'}};
 const eur=v=>(Math.round(v*100)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const xlsData=s=>{const[y,m,d]=String(s).split('-').map(Number);return{t:'n',v:(Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5,z:'dd/mm/yyyy'}};
 function ravPerc(g,nuovo){if(g<=0)return 0;return nuovo?(g<=14?g*0.25/2/15/10:g<=30?0.0125:g<=90?0.125/9:g<=365?0.25/8:0.25/7):(g<=14?g*0.001:g<=30?0.015:g<=90?0.15/9:g<=365?0.3/8:g<=730?0.3/7:0.3/6)}
 function ravAnni(r){const s=Date.parse(r.scad),v=Date.parse(r.vers),I=+r.imposta||0,out=[];
-  for(const[y,t]of[...TASSI_LEGALI,[2027,null]]){const a=Math.max(s,Date.UTC(y-1,11,31)),b=Math.min(v,Date.UTC(y,11,31)),gg=Math.max(0,Math.round((b-a)/864e5));out.push({y,t,gg,int:t==null?0:I*t*gg/36500})}return out}
+  for(const[y,t]of[...TASSI_LEGALI,[TASSI_LEGALI.at(-1)[0]+1,null]]){const a=Math.max(s,Date.UTC(y-1,11,31)),b=Math.min(v,Date.UTC(y,11,31)),gg=Math.max(0,Math.round((b-a)/864e5));out.push({y,t,gg,int:t==null?0:I*t*gg/36500})}return out}
 function ravCalc(r){const I=+r.imposta||0,s=Date.parse(r.scad),v=Date.parse(r.vers);if(!(I>0)||isNaN(s)||isNaN(v)||v<=s)return null;
   const g=Math.round((v-s)/864e5),nuovo=r.scad>='2024-09-01',p=ravPerc(g,nuovo),A=ravAnni(r);
   const manca=A.some(x=>x.t==null&&x.gg>0)||+r.scad.slice(0,4)<2019;
@@ -3244,8 +3247,116 @@ $('#chDlgBody').addEventListener('change',async e=>{const k=e.target.dataset&&e.
 $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('button[data-rdgo],button[data-rdx]');if(!b)return;
   if(b.dataset.rdx){RD[b.dataset.rdx].file=null;stRender();return}rdVai(b.dataset.rdgo)});
 
+/* ==== Calcoli dello studio (dal 20/12/2026): un pulsante Strumenti per ogni strumento. Calcoli in calcoli_locazioni.js,
+   prospetto comune in calcoli_prospetto.js (stampa del browser, «Salva come PDF»), indici ISTAT in archivio/tabelle_calcoli.json
+   (scripts/tabelle_calcoli.py, ogni notte in cloud). Intestazione dalla Carta intestata; «Cliente / riferimento» resta solo in memoria. */
+const CD={cliente:'',foi:undefined,carica:null,
+  istat:{canone:'',mese:'',meseRif:'',percentuale:'75',uso:'abitativo',cedolare:false},
+  reg:{atto:'registrazione',tipo:'abitativo',canone:'',scaletta:'',durata:'4',inizio:'',stipula:'',modo:'annuale',iva:false,cedolare:false}};
+const CD_NORME={
+  tu:{testo:'D.Lgs. 1 agosto 2025, n. 123 (testo unico dell\'imposta di registro, in vigore dal 1/1/2027): artt. 17, 21, 39, 44, 45 e Tariffa Parte I, art. 5',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123'},
+  ced:{testo:'D.Lgs. 14 marzo 2011, n. 23, art. 3 (cedolare secca)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2011-03-14;23~art3'},
+  l392:{testo:'L. 27 luglio 1978, n. 392, art. 32 (aggiornamento del canone)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1978-07-27;392~art32'},
+  r14:{testo:'Agenzia delle Entrate, Risoluzione n. 14/E del 24/01/2014 (codici tributo F24 Elide)',url:'https://www.agenziaentrate.gov.it/portale/documents/20143/303964/Risoluzione+14E+del+24+gennaio+2014_ris+14Ex.pdf/737db8f6-8f07-d409-3c35-217fcf7f7a21'},
+  dm:{testo:'D.M. 14 dicembre 2026 (G.U. n. 291 del 15/12/2026): tasso legale 3,40% dal 1/1/2027',url:'https://www.gazzettaufficiale.it/atto/vediMenuHTML?atto.codiceRedazionale=26A06595&atto.dataPubblicazioneGazzetta=2026-12-15&tipoSerie=serie_generale&tipoVigenza=originario'}};
+const cdNum=v=>{let s=String(v??'').trim().replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?NaN:Number(s)};
+const cdData=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const cdMese=am=>{const m=/^(\d{4})-(\d{2})$/.exec(am||'');return m?`${CLOC.MESI[+m[2]-1]} ${m[1]}`:''};
+const cdMesePrima=am=>{const m=/^(\d{4})-(\d{2})$/.exec(am||'');if(!m)return'';const y=+m[1],n=+m[2];return n===1?`${y-1}-12`:`${y}-${String(n-1).padStart(2,'0')}`};
+const cdTasso=y=>(TASSI_STORICI.find(x=>x[0]===y)||[])[1];
+function cdStudio(){const c=ST.carta||{};return ['studio','titolare','indirizzo','contatti','piva'].map(k=>String(c[k]||'').trim()).filter(Boolean).join('\n')}
+function cdTesta(){const s=cdStudio();
+  return `<p class="note">Il calcolo avviene nel browser: i dati non escono dal PC e il riferimento del cliente non viene salvato. Il pulsante «Prospetto PDF» apre la stampa: scegli «Salva come PDF».</p>
+  <div class="stform fggrid"><label>Cliente / riferimento (non salvato)<input data-cd="cliente" value="${esc(CD.cliente)}" maxlength="120" placeholder="es. Contratto via Roma 1"></label>
+  <p class="note">Intestazione del prospetto: ${s?esc(s.split('\n')[0]):'nessuna'} · <button type="button" class="ghost sm" data-cdcarta>${s?'Modifica':'Compila'} la carta intestata</button></p></div>`}
+function cdCaricaFoi(){if(!CD.carica)CD.carica=getJSON('archivio/tabelle_calcoli.json').then(d=>{CD.foi=d&&d.foi&&d.foi.var12?d.foi:null}).catch(()=>{CD.foi=null}).then(()=>{if(stVista==='istat')cdOut()});return CD.carica}
+/* --- Adeguamento ISTAT --- */
+function cdIstatCalc(){const I=CD.istat;if(!CD.foi)return null;
+  return CLOC.adeguamentoIstat({canone:cdNum(I.canone),meseRif:I.meseRif,percentuale:+I.percentuale,uso:I.uso,cedolare:I.cedolare},CD.foi)}
+function cdIstatHtml(){if(CD.foi===undefined)return'<p class="note">Caricamento degli indici ISTAT…</p>';
+  if(!CD.foi)return'<p class="warn">Indici ISTAT non disponibili: il calcolo non si può fare. Riprova più tardi (si aggiornano ogni notte).</p>';
+  const r=cdIstatCalc(),F=CD.foi,agg=`<p class="note">Indici ISTAT (FOI senza tabacchi) aggiornati al ${esc(cdData(F.aggiornato))}, ultimo mese disponibile ${esc(cdMese(F.ultimo))}.</p>`;
+  if(!r.ok)return`<p class="warn">${esc(r.errore)}</p>${agg}`;
+  return `<table class="fgres"><tr><td>Variazione ISTAT di ${esc(cdMese(CD.istat.meseRif))}</td><td>${esc(String(r.variazione).replace('.',','))}%</td></tr>
+    <tr><td>Variazione applicata (${esc(CD.istat.percentuale)}%)</td><td>${esc(String(r.applicata).replace('.',','))}%</td></tr>
+    <tr><td>Nuovo canone annuo</td><td><b>€ ${eur(r.nuovoAnnuo)}</b></td></tr><tr><td>Nuovo canone mensile</td><td><b>€ ${eur(r.nuovoMensile)}</b></td></tr></table>
+    ${r.avvisi.map(a=>`<p class="warn">${esc(a)}</p>`).join('')}${agg}
+    <div class="row"><button type="button" data-cdpdf="istat">Prospetto PDF</button></div>`}
+function cdIstatProspetto(){const I=CD.istat,r=cdIstatCalc(),F=CD.foi,m=cdMese(I.meseRif),pc=x=>String(x).replace('.',',')+'%';
+  return {titolo:'Adeguamento ISTAT del canone',
+    esito:{risultato:`Nuovo canone annuo: € ${eur(r.nuovoAnnuo)}\nNuovo canone mensile: € ${eur(r.nuovoMensile)}`,
+      cosaFare:[`Applicare il nuovo canone dalla data di aggiornamento prevista dal contratto${I.mese?` (${cdMese(I.mese)})`:''}.`,
+        'L\'aggiornamento non cambia l\'imposta di registro dell\'annualità in corso: conta dalle annualità successive (D.Lgs. 123/2025, art. 39, comma 2).'],
+      spiegazione:`Il canone si aggiorna del ${pc(r.applicata)}: il ${I.percentuale}% della variazione dei prezzi al consumo misurata dall'ISTAT per ${m} rispetto allo stesso mese dell'anno prima (${pc(r.variazione)}).`},
+    avvisi:r.avvisi,
+    tecnico:{dati:[['Canone annuo attuale',`€ ${eur(cdNum(I.canone))}`],['Mese di aggiornamento',cdMese(I.mese)||'—'],['Mese ISTAT di riferimento',m],['Percentuale del contratto',I.percentuale+'%'],['Uso dell\'immobile',I.uso==='commerciale'?'diverso dall\'abitativo':'abitativo'],['Cedolare secca','no']],
+      tabelle:[{nome:'Indice FOI senza tabacchi, variazione sullo stesso mese dell\'anno precedente',fonte:F.fonte||'ISTAT',aggiornato:F.aggiornato}],
+      passaggi:[`Variazione ISTAT di ${m}: ${pc(r.variazione)}`,`${pc(r.variazione)} × ${I.percentuale}% = ${pc(r.applicata)}`,`€ ${eur(cdNum(I.canone))} × (1 + ${pc(r.applicata)}) = € ${eur(r.nuovoAnnuo)}`,`€ ${eur(r.nuovoAnnuo)} / 12 = € ${eur(r.nuovoMensile)}`],
+      norme:[CD_NORME.l392,CD_NORME.ced,CD_NORME.tu]}}}
+function vistaIstat(b,t){t.textContent='Adeguamento ISTAT del canone';cdCaricaFoi();const I=CD.istat;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Dati del contratto</h4><div class="stform fggrid">
+    <label>Canone annuo attuale (€)<input type="number" min="0" step="0.01" data-cd="istat.canone" value="${esc(I.canone)}"></label>
+    <label>Mese di aggiornamento<input type="month" data-cd="istat.mese" value="${esc(I.mese)}"></label>
+    <label>Mese ISTAT di riferimento<input type="month" data-cd="istat.meseRif" value="${esc(I.meseRif)}"></label>
+    <label>Percentuale del contratto<select data-cd="istat.percentuale">${[['75','75%'],['100','100%']].map(([v,e])=>`<option value="${v}"${I.percentuale===v?' selected':''}>${e}</option>`).join('')}</select></label>
+    <label>Uso dell'immobile<select data-cd="istat.uso">${[['abitativo','Abitativo'],['commerciale','Diverso dall\'abitativo (commerciale)']].map(([v,e])=>`<option value="${v}"${I.uso===v?' selected':''}>${e}</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" data-cd="istat.cedolare"${I.cedolare?' checked':''}> Cedolare secca</label></div>
+    <p class="note">Il mese ISTAT di riferimento è di solito quello prima del mese di aggiornamento: controlla la clausola del contratto.</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- Imposta di registro --- */
+function cdRegDati(){const R=CD.reg,sc=String(R.scaletta||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean).map(cdNum);
+  return{atto:R.atto,tipo:R.tipo,canoni:sc.length?sc:[cdNum(R.canone)],durata:Number(R.durata),inizio:R.inizio,stipula:R.atto==='registrazione'&&R.stipula?R.stipula:undefined,modo:R.modo,cedolare:R.cedolare,ivaImponibile:R.iva}}
+const cdRegCalc=()=>CLOC.registroLocazione(cdRegDati(),{tassoLegale:cdTasso,lavorativo:SDZ.lavorativo});
+const CD_TIPI={abitativo:'Abitativo o altro immobile (2%)',strumentale:'Immobile strumentale (1%)',rustico:'Fondo rustico (0,50%)'};
+function cdRegHtml(){const r=cdRegCalc();if(!r.ok)return`<p class="warn">${esc(r.errore)}</p>`;
+  return `<table class="fgres"><tr><th>Annualità</th><th>Scadenza</th><th>Base</th><th>Imposta</th><th>Codice tributo</th></tr>
+    ${r.versamenti.map(v=>`<tr><td>${v.annualita}${v===r.versamenti[0]&&r.versamenti.length===1&&cdRegDati().durata>1?'–'+cdRegDati().durata:''}</td><td>${esc(cdData(v.scadenza))}</td><td>€ ${eur(v.base)}</td><td>${v.calcolato?`<b>€ ${eur(v.imposta)}</b>${v.riduzione?` <small>(ridotta del ${esc(String(v.riduzione).replace('.',','))}%)</small>`:''}`:`<small>${esc(v.nota)}</small>`}</td><td>${v.codice}</td></tr>`).join('')}</table>
+    ${r.avvisi.map(a=>`<p class="warn">${esc(a)}</p>`).join('')}
+    <p class="note">Codici tributo della Risoluzione 14/E del 2014, scritta per il DPR 131/1986: verifica se l'Agenzia ha istituito nuovi codici per il testo unico in vigore dal 2027. Scadenze spostate al primo giorno lavorativo se cadono di sabato, domenica o festivo.</p>
+    <div class="row"><button type="button" data-cdpdf="registro">Prospetto PDF</button></div>`}
+function cdRegProspetto(){const R=CD.reg,D=cdRegDati(),r=cdRegCalc(),calc=r.versamenti.filter(v=>v.calcolato),intera=r.versamenti.length===1&&D.durata>1,v0=r.versamenti[0];
+  const riga=v=>v.calcolato?`Versare € ${eur(v.imposta)} entro il ${cdData(v.scadenza)} (codice tributo ${v.codice}, annualità ${v.annualita}${intera?'–'+D.durata:''}).`:`Annualità ${v.annualita}, scadenza ${cdData(v.scadenza)}: ${v.nota}`;
+  return {titolo:R.atto==='proroga'?'Imposta di registro sulla proroga della locazione':'Imposta di registro sul contratto di locazione',
+    esito:{risultato:calc.length?(intera?`Imposta per l'intera durata: € ${eur(v0.imposta)}`:`Imposta della prima annualità calcolata: € ${eur(calc[0].imposta)}\nTotale delle annualità calcolate: € ${eur(calc.reduce((a,v)=>a+v.imposta,0))}`):'Nessun versamento calcolabile con le regole in vigore dal 1/1/2027.',
+      cosaFare:[...r.versamenti.map(riga),'Il versamento si fa con il modello F24 Elementi identificativi oppure con i servizi telematici dell\'Agenzia delle Entrate (RLI).','Codici tributo della Risoluzione 14/E del 2014: verificare se l\'Agenzia ha istituito nuovi codici per il testo unico in vigore dal 2027.'],
+      spiegazione:`Aliquota del ${String(v0.aliquota).replace('.',',')}% sul canone${intera?` dell'intera durata${v0.riduzione?`, ridotta del ${String(v0.riduzione).replace('.',',')}% (metà del tasso legale × ${D.durata} annualità)`:''}`:' di ciascuna annualità'}. L'imposta non può essere inferiore a 67 euro e si arrotonda all'euro.`},
+    avvisi:r.avvisi,
+    tecnico:{dati:[['Atto',R.atto==='proroga'?'Proroga':'Prima registrazione'],['Tipo di immobile',CD_TIPI[R.tipo]],['Canone annuo',D.canoni.map(c=>'€ '+eur(c)).join(' · ')],['Durata',D.durata+(D.durata===1?' anno':' anni')],['Inizio',cdData(R.inizio)],...(D.stipula?[['Data del contratto',cdData(D.stipula)]]:[]),['Pagamento',intera?'intera durata':'annuale'],['Soggetta a IVA',R.iva?'sì':'no'],['Cedolare secca','no']],
+      tabelle:[{nome:'Tasso legale per anno',fonte:'Decreti del Ministero dell\'economia e delle finanze',aggiornato:''}],
+      passaggi:r.versamenti.filter(v=>v.calcolato).map(v=>`Annualità ${v.annualita}${intera?'–'+D.durata:''}: € ${eur(v.base)} × ${String(v.aliquota).replace('.',',')}%${v.riduzione?` − ${String(v.riduzione).replace('.',',')}%`:''} = € ${eur(v.base*v.aliquota/100*(1-v.riduzione/100))} → € ${eur(v.imposta)} (arrotondato all'euro, minimo € 67)`),
+      norme:[CD_NORME.tu,CD_NORME.r14,CD_NORME.ced,...(intera&&v0.riduzione?[CD_NORME.dm]:[])]}}}
+function vistaRegistro(b,t){t.textContent='Imposta di registro sulle locazioni';const R=CD.reg;
+  const sel=(k,v,o)=>`<select data-cd="reg.${k}">${o.map(([x,e])=>`<option value="${x}"${v===x?' selected':''}>${esc(e)}</option>`).join('')}</select>`;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Dati del contratto</h4><div class="stform fggrid">
+    <label>Atto${sel('atto',R.atto,[['registrazione','Prima registrazione'],['proroga','Proroga']])}</label>
+    <label>Tipo di immobile${sel('tipo',R.tipo,Object.entries(CD_TIPI))}</label>
+    <label>Canone annuo (€)<input type="number" min="0" step="0.01" data-cd="reg.canone" value="${esc(R.canone)}"></label>
+    <label>Durata (anni)<input type="number" min="1" max="30" step="1" data-cd="reg.durata" value="${esc(R.durata)}"></label>
+    <label>${R.atto==='proroga'?'Inizio della proroga':'Inizio del contratto'}<input type="date" data-cd="reg.inizio" value="${esc(R.inizio)}"></label>
+    ${R.atto==='registrazione'?`<label>Data del contratto (se diversa)<input type="date" data-cd="reg.stipula" value="${esc(R.stipula)}"></label>`:''}
+    <label>Pagamento${sel('modo',R.modo,[['annuale','Anno per anno'],['intera','Intera durata (con riduzione)']])}</label>
+    <label>Canone a scaletta (facoltativo)<input data-cd="reg.scaletta" value="${esc(R.scaletta)}" placeholder="es. 10000; 11000; 12000; 12000"></label>
+    <label class="chk"><input type="checkbox" data-cd="reg.iva"${R.iva?' checked':''}> Locazione soggetta a IVA</label>
+    <label class="chk"><input type="checkbox" data-cd="reg.cedolare"${R.cedolare?' checked':''}> Tutti i locatori hanno la cedolare secca</label></div>
+    <p class="note">Calcolo secondo il nuovo testo unico dell'imposta di registro (D.Lgs. 123/2025), in vigore dal 1° gennaio 2027: i versamenti con scadenza precedente non vengono calcolati. Esclusi per ora: cessioni, risoluzioni e subentri.</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- comune --- */
+function cdOut(){const o=$('#cdOut');if(!o)return;o.innerHTML=stVista==='istat'?cdIstatHtml():cdRegHtml()}
+function cdStampa(tipo){const p=tipo==='istat'?cdIstatProspetto():cdRegProspetto(),oggi=new Date();
+  const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
+  s.hidden=false;document.body.classList.add('cdp');window.print()}
+addEventListener('afterprint',()=>{if(!document.body.classList.contains('cdp'))return;document.body.classList.remove('cdp');const s=$('#cdStampa');s.hidden=true;s.innerHTML=''});
+$('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-cd]');if(!x||(stVista!=='istat'&&stVista!=='registro'))return;
+  const k=x.dataset.cd,v=x.type==='checkbox'?x.checked:x.value;if(k==='cliente'){CD.cliente=v;return}
+  const[a,c]=k.split('.');CD[a][c]=v;
+  if(k==='istat.mese'&&v)CD.istat.meseRif=cdMesePrima(v),$('[data-cd="istat.meseRif"]').value=CD.istat.meseRif;
+  if(k==='reg.atto'){stRender();return}
+  cdOut()});
+$('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdpdf],[data-cdcarta]');if(!b)return;
+  if(b.dataset.cdcarta!=null){stApri('carta');return}cdStampa(b.dataset.cdpdf)});
+
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,fogli:vistaFogli,calcoli:vistaCalcoli,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
