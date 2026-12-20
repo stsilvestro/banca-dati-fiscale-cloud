@@ -137,12 +137,18 @@ jobs:
           # novità sui bandi dai siti degli enti (MIMIT, Invitalia, Regione Campania, CCIAA Napoli): si accumulano dal file del giorno prima
           rclone copy "$MOTORE" precedente --include "pagina_bandi.json.gz.txt" || true
           python scripts/bandi_enti.py pubblica/archivio --precedente precedente/pagina_bandi.json.gz.txt || echo "::warning::novità dagli enti non preparate"
+          # Scadenzario fiscale dell'Agenzia delle Entrate: si scaricano solo i giorni cambiati rispetto al file del giorno prima su Drive
+          rclone copy "$MOTORE" precedente --include "pagina_scadenzario.json.gz.txt" || true
+          MIN=15; [ "${{ github.event.schedule }}" = "30 6 * * *" ] && MIN=4   # alle 7:30 solo un controllo veloce
+          timeout 25m python scripts/scadenzario.py pubblica/archivio --precedente precedente/pagina_scadenzario.json.gz.txt --minuti $MIN \
+            || echo "::warning::Scadenzario dell'Agenzia non aggiornato"
           # dati della pagina claude.ai per le attività pianificate in cloud (solo l'esportazione, prima dei file del sito)
           rm -rf pagina_drive && mkdir pagina_drive
           (cd pubblica && find archivio -type f | LC_ALL=C sort > ../pagina_drive/elenco.txt \
             && tar --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf ../pagina_drive/pagina_archivio.tar -T ../pagina_drive/elenco.txt)
           cp pubblica/archivio/notizie.json.gz.txt pagina_drive/pagina_notizie.json.gz.txt
           [ -s pubblica/archivio/bandi.json.gz.txt ] && cp pubblica/archivio/bandi.json.gz.txt pagina_drive/pagina_bandi.json.gz.txt || true
+          [ -s pubblica/archivio/scadenzario.json.gz.txt ] && cp pubblica/archivio/scadenzario.json.gz.txt pagina_drive/pagina_scadenzario.json.gz.txt || true
           python -c "import hashlib,json,pathlib;p=pathlib.Path('pubblica');json.dump({str(f.relative_to(p)).replace(chr(92),'/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted((p/'archivio').rglob('*')) if f.is_file()},open('pagina_drive/pagina_manifest.json','w'),sort_keys=True)"
           rm pagina_drive/elenco.txt; du -sh pagina_drive
           # pagina e functions/ dall'ultima versione su main: un'esecuzione lunga partita prima di una modifica
