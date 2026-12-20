@@ -22,6 +22,10 @@ on:
         type: choice
         options: [settimanale, settimanale e mensile, solo notizie, solo delibere]
         default: settimanale
+      mail:
+        description: "Invia anche la mail con il riepilogo"
+        type: boolean
+        default: false
 
 concurrency:
   group: banca-dati
@@ -199,6 +203,17 @@ jobs:
           rclone deletefile "$MOTORE/indice.sqlite.gz" 2>/dev/null || true
           rclone deletefile "$PRECEDENTE/vettori.tar.gz" 2>/dev/null || true
           rclone deletefile "$PRECEDENTE/indice.sqlite.gz" 2>/dev/null || true
+
+      - name: Mail con il riepilogo (ogni giorno dopo l'aggiornamento pianificato)
+        if: always() && (github.event_name == 'schedule' || inputs.mail)
+        continue-on-error: true
+        env:
+          MAIL_UTENTE: ${{ secrets.MAIL_UTENTE }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_A: ${{ secrets.MAIL_A }}
+          ESITO: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python scripts/invia_mail.py dati
 
       - name: Mantieni attiva la pianificazione (GitHub la sospende dopo 60 giorni senza commit)
         if: success() && steps.tipo.outputs.args != '--solo-notizie'
