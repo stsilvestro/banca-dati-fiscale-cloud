@@ -983,6 +983,8 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="registro"><span aria-hidden="true">€</span> Imposta di registro sulle locazioni</button>
           <button type="button" class="chtool" data-tool="interessi"><span aria-hidden="true">‰</span> Interessi legali</button>
           <button type="button" class="chtool" data-tool="ravvedimento"><span aria-hidden="true">↺</span> Ravvedimento operoso</button>
+          <button type="button" class="chtool" data-tool="iva"><span aria-hidden="true">±</span> IVA e scorporo</button>
+          <button type="button" class="chtool" data-tool="ritenuta"><span aria-hidden="true">−</span> Ritenuta d'acconto</button>
           <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
@@ -1186,7 +1188,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3255,7 +3257,8 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('button[da
 const CD={cliente:'',foi:undefined,carica:null,
   istat:{canone:'',mese:'',meseRif:'',percentuale:'75',uso:'abitativo',cedolare:false},
   reg:{atto:'registrazione',tipo:'abitativo',canone:'',scaletta:'',durata:'4',inizio:'',stipula:'',modo:'annuale',iva:false,cedolare:false},
-  int:{capitale:'',da:'',a:'',tasso:''},rav:{imposta:'',scadenza:'',versamento:'',termine:''}};
+  int:{capitale:'',da:'',a:'',tasso:''},rav:{imposta:'',scadenza:'',versamento:'',termine:''},
+  iva:{imp:'',al:'22',tot:'',alS:'22'},rit:{compenso:'',tipo:'autonomo',rivalsa:'0',iva:'22'}};
 const CD_NORME={
   tu:{testo:'D.Lgs. 1 agosto 2025, n. 123 (testo unico dell\'imposta di registro, in vigore dal 1/1/2027): artt. 17, 21, 39, 44, 45 e Tariffa Parte I, art. 5',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123'},
   ced:{testo:'D.Lgs. 14 marzo 2011, n. 23, art. 3 (cedolare secca)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2011-03-14;23~art3'},
@@ -3431,8 +3434,68 @@ async function cdRavXls(){const R=CD.rav,r=cdRavCalc();if(!r.ok){toast('Completa
     [`Calcolo generato dalla banca dati dello studio il ${new Date().toLocaleDateString('it-IT')}: calcolo indicativo, da verificare dal professionista sul caso concreto.`]);
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsSheet(rows,[46,16,14,26,10,14]),'Ravvedimento');
   await xlsScarica(wb,`Ravvedimento ${R.scadenza}`)}
+/* --- IVA, scorporo e ritenuta d'acconto (calcoli in calcoli_iva.js) --- */
+const CD_NORME3={
+  iva:{testo:'D.P.R. 26 ottobre 1972, n. 633, art. 16 (aliquote: 22%; 4, 5 e 10% per i beni e servizi delle tabelle A)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1972-10-26;633~art16'},
+  tuiva:{testo:'D.Lgs. 19 gennaio 2026, n. 10 (testo unico IVA, applicabile dal 1/1/2027): dal 2027 le norme sono raccolte qui; controllare l\'articolo corrispondente',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10'},
+  r25:{testo:'D.P.R. 29 settembre 1973, n. 600, art. 25 (ritenuta del 20% sui compensi di lavoro autonomo)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1973-09-29;600~art25'},
+  r25b:{testo:'D.P.R. 29 settembre 1973, n. 600, art. 25-bis (ritenuta sulle provvigioni: 50% o 20% dell\'importo)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1973-09-29;600~art25bis'},
+  tuir11:{testo:'D.P.R. 22 dicembre 1986, n. 917, art. 11 (aliquota del primo scaglione IRPEF, 23%)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art11'},
+  inps:{testo:'INPS, messaggio n. 7751 del 7/5/2012 (rivalsa del 4%, L. 662/1996 art. 1 c. 212: soggetta a ritenuta e a IVA)',url:'https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2012.05.messaggio-numero-7751-del-07-05-2012_10983.html'},
+  i312:{testo:'Agenzia delle Entrate, risposta a interpello n. 312 del 30/4/2021 (ritenuta del 20% sul lavoro autonomo)',url:'https://www.agenziaentrate.gov.it/portale/documents/20143/3357291/Risposta_312_30.04.2021.pdf/c705a70c-8b84-cf5f-6245-cea5e08b53a7'}};
+const cdAl=a=>String(a).replace('.',',')+'%';
+const cdAvvisoIva=['Dal 1° gennaio 2027 la disciplina dell\'IVA è raccolta nel testo unico (D.Lgs. 10/2026): il prospetto cita ancora il D.P.R. 633/1972, da cui le aliquote sono state lette; per i versamenti e le fatture dal 2027 controllare l\'articolo corrispondente del testo unico.'];
+/* --- IVA e scorporo --- */
+function cdIvaCalc(){const V=CD.iva;return CIVA.iva({imponibile:cdNum(V.imp),aliquota:cdNum(V.al)})}
+function cdScCalc(){const V=CD.iva;return CIVA.scorporo({totale:cdNum(V.tot),aliquota:cdNum(V.alS)})}
+function cdIvaHtml(){const a=cdIvaCalc(),s=cdScCalc();
+  return `<h4>Calcolo dell'IVA</h4>${a.ok?`<table class="fgres"><tr><td>Imponibile</td><td>€ ${eur(a.imponibile)}</td></tr><tr><td>IVA ${cdAl(a.aliquota)}</td><td><b>€ ${eur(a.iva)}</b></td></tr><tr><td><b>Totale</b></td><td><b>€ ${eur(a.totale)}</b></td></tr></table>
+    <div class="row"><button type="button" data-cdpdf="iva">Prospetto PDF</button></div>`:`<p class="note">${esc(a.errore)}</p>`}
+    <h4>Scorporo dell'IVA da un totale</h4>${s.ok?`<table class="fgres"><tr><td>Totale IVA compresa</td><td>€ ${eur(s.totale)}</td></tr><tr><td>Imponibile</td><td><b>€ ${eur(s.imponibile)}</b></td></tr><tr><td>IVA ${cdAl(s.aliquota)}</td><td><b>€ ${eur(s.iva)}</b></td></tr></table>
+    <p class="note">Imponibile = totale ÷ (1 + aliquota), arrotondato al centesimo; l'IVA è la differenza, così la somma torna al totale.</p>
+    <div class="row"><button type="button" data-cdpdf="scorporo">Prospetto PDF</button></div>`:`<p class="note">${esc(s.errore)}</p>`}`}
+function cdIvaProspetto(){const r=cdIvaCalc();
+  return {titolo:'Calcolo dell\'IVA',esito:{risultato:`IVA ${cdAl(r.aliquota)}: € ${eur(r.iva)}\nTotale: € ${eur(r.totale)}`,cosaFare:[],spiegazione:`Su un imponibile di € ${eur(r.imponibile)} l'IVA al ${cdAl(r.aliquota)} è € ${eur(r.iva)}.`},
+    avvisi:cdAvvisoIva,tecnico:{dati:[['Imponibile',`€ ${eur(r.imponibile)}`],['Aliquota',cdAl(r.aliquota)]],tabelle:[],passaggi:[`€ ${eur(r.imponibile)} × ${cdAl(r.aliquota)} = € ${eur(r.iva)} (arrotondato al centesimo)`,`Totale: € ${eur(r.imponibile)} + € ${eur(r.iva)} = € ${eur(r.totale)}`],norme:[CD_NORME3.iva,CD_NORME3.tuiva]}}}
+function cdScProspetto(){const r=cdScCalc();
+  return {titolo:'Scorporo dell\'IVA',esito:{risultato:`Imponibile: € ${eur(r.imponibile)}\nIVA ${cdAl(r.aliquota)}: € ${eur(r.iva)}`,cosaFare:[],spiegazione:`Dal totale di € ${eur(r.totale)} comprensivo di IVA al ${cdAl(r.aliquota)} si ricavano imponibile e IVA; l'IVA è la differenza, così la somma torna al totale.`},
+    avvisi:cdAvvisoIva,tecnico:{dati:[['Totale IVA compresa',`€ ${eur(r.totale)}`],['Aliquota',cdAl(r.aliquota)]],tabelle:[],passaggi:[`Imponibile: € ${eur(r.totale)} ÷ (1 + ${cdAl(r.aliquota)}) = € ${eur(r.imponibile)} (arrotondato al centesimo)`,`IVA: € ${eur(r.totale)} − € ${eur(r.imponibile)} = € ${eur(r.iva)}`],norme:[CD_NORME3.iva,CD_NORME3.tuiva]}}}
+function vistaIva(b,t){t.textContent='IVA e scorporo';const V=CD.iva,AL=[['22','22%'],['10','10%'],['5','5%'],['4','4%']];
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Dati</h4><div class="stform fggrid">
+    <label>Imponibile (€)<input type="text" inputmode="decimal" data-cd="iva.imp" value="${esc(V.imp)}" placeholder="es. 1.000,00"></label>
+    <label>Aliquota IVA<select data-cd="iva.al">${AL.map(([v,n])=>`<option value="${v}"${V.al===v?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label>Totale IVA compresa, da scorporare (€)<input type="text" inputmode="decimal" data-cd="iva.tot" value="${esc(V.tot)}" placeholder="es. 1.220,00"></label>
+    <label>Aliquota dello scorporo<select data-cd="iva.alS">${AL.map(([v,n])=>`<option value="${v}"${V.alS===v?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    <p class="note">Aliquote dell'art. 16 del D.P.R. 633/1972: 22%; 4%, 5% e 10% per i beni e servizi elencati nelle tabelle A allegate (quale si applichi all'operazione va verificato sulla tabella).</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- Ritenuta d'acconto --- */
+function cdRitCalc(){const R=CD.rit;return CIVA.fattura({compenso:cdNum(R.compenso),rivalsa:Number(R.rivalsa),aliquotaIva:cdNum(R.iva),tipo:R.tipo})}
+function cdRitHtml(){const r=cdRitCalc();if(!r.ok)return`<p class="note">${esc(r.errore)}</p>`;
+  return `<table class="fgres"><tr><td>Compenso</td><td>€ ${eur(r.compenso)}</td></tr>${r.rivalsa?`<tr><td>Rivalsa INPS 4%</td><td>€ ${eur(r.rivalsa)}</td></tr>`:''}
+    <tr><td>Imponibile IVA</td><td>€ ${eur(r.imponibile)}</td></tr><tr><td>IVA ${cdAl(r.aliquotaIva)}</td><td>€ ${eur(r.iva)}</td></tr>
+    <tr><td><b>Totale fattura</b></td><td><b>€ ${eur(r.totale)}</b></td></tr>
+    <tr><td>Ritenuta d'acconto: ${cdAl(r.aliquotaRitenuta)} su € ${eur(r.baseRitenuta)}</td><td>− € ${eur(r.ritenuta)}</td></tr>
+    <tr><td><b>Netto da pagare</b></td><td><b>€ ${eur(r.netto)}</b></td></tr></table>
+    <p class="note">${esc(r.nome)}: ${esc(r.norma)}. Esclusi: contributo integrativo di casse professionali, bollo, regime forfetario e ritenute sui non residenti.</p>
+    <div class="row"><button type="button" data-cdpdf="ritenuta">Prospetto PDF</button></div>`}
+function cdRitProspetto(){const R=CD.rit,r=cdRitCalc(),prov=r.tipo!=='autonomo';
+  return {titolo:'Ritenuta d\'acconto e fattura',esito:{risultato:`Totale fattura: € ${eur(r.totale)}\nRitenuta d'acconto: € ${eur(r.ritenuta)}\nNetto da pagare: € ${eur(r.netto)}`,cosaFare:[],
+      spiegazione:`${r.nome}: la ritenuta è del ${cdAl(r.aliquotaRitenuta)} su ${r.quotaRitenuta===100?'compenso e rivalsa':r.quotaRitenuta+'% di compenso e rivalsa'}, cioè su € ${eur(r.baseRitenuta)}. L'IVA non entra nella base della ritenuta.`},
+    avvisi:[...cdAvvisoIva,...(prov?['Aliquota delle provvigioni: l\'art. 25-bis rinvia al primo scaglione IRPEF dell\'art. 11 del TUIR (23%); esiste ora anche il testo unico delle imposte sui redditi (D.Lgs. 117/2026): controllare l\'articolo corrispondente.']:[])],
+    tecnico:{dati:[['Tipo di compenso',r.nome],['Compenso',`€ ${eur(r.compenso)}`],['Rivalsa INPS',r.rivalsa?'4%':'assente'],['Aliquota IVA',cdAl(r.aliquotaIva)]],tabelle:[],
+      passaggi:[`Rivalsa: € ${eur(r.compenso)} × ${r.rivalsa?'4%':'0%'} = € ${eur(r.rivalsa)}`,`Imponibile IVA: € ${eur(r.compenso)} + € ${eur(r.rivalsa)} = € ${eur(r.imponibile)}`,`IVA: € ${eur(r.imponibile)} × ${cdAl(r.aliquotaIva)} = € ${eur(r.iva)}`,`Totale fattura: € ${eur(r.totale)}`,
+        `Base della ritenuta: € ${eur(r.imponibile)} × ${r.quotaRitenuta}% = € ${eur(r.baseRitenuta)}`,`Ritenuta: € ${eur(r.baseRitenuta)} × ${cdAl(r.aliquotaRitenuta)} = € ${eur(r.ritenuta)}`,`Netto da pagare: € ${eur(r.totale)} − € ${eur(r.ritenuta)} = € ${eur(r.netto)}`],
+      norme:[prov?CD_NORME3.r25b:CD_NORME3.r25,...(prov?[CD_NORME3.tuir11]:[CD_NORME3.i312]),CD_NORME3.inps,CD_NORME3.iva,CD_NORME3.tuiva]}}}
+function vistaRitenuta(b,t){t.textContent='Ritenuta d\'acconto';const R=CD.rit;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Fattura e ritenuta</h4><div class="stform fggrid">
+    <label>Compenso (€)<input type="text" inputmode="decimal" data-cd="rit.compenso" value="${esc(R.compenso)}" placeholder="es. 1.000,00"></label>
+    <label>Tipo di compenso<select data-cd="rit.tipo">${Object.entries(CIVA.TIPI).map(([k,v])=>`<option value="${k}"${R.tipo===k?' selected':''}>${esc(v.nome)}</option>`).join('')}</select></label>
+    <label>Rivalsa INPS Gestione separata<select data-cd="rit.rivalsa"><option value="0"${R.rivalsa==='0'?' selected':''}>Nessuna</option><option value="4"${R.rivalsa==='4'?' selected':''}>4%</option></select></label>
+    <label>Aliquota IVA (%)<input type="text" inputmode="decimal" data-cd="rit.iva" value="${esc(R.iva)}"></label></div>
+    <p class="note">Ritenuta del 20% sul lavoro autonomo (art. 25 D.P.R. 600/1973) e del 23% sul 50% delle provvigioni, o sul 20% se l'agente ha dipendenti o terzi (art. 25-bis). La base comprende la rivalsa INPS e non l'IVA.</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
 /* --- comune --- */
-const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()]};
+const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()]};
 function cdOut(){const o=$('#cdOut');if(!o||!CD_VISTE[stVista])return;o.innerHTML=CD_VISTE[stVista][0]()}
 function cdStampa(tipo){const p=CD_VISTE[tipo][1](),oggi=new Date();
   const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
@@ -3448,7 +3511,7 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdp
   if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
