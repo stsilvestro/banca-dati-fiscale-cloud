@@ -65,7 +65,8 @@
 2. **Uso commerciale con 100%:** si calcola con la percentuale scelta e compare l'avviso sul limite del 75% (L. 392/1978 art. 32). Test nel Task 3.
 3. **Canone «a scaletta» con un numero di canoni diverso dalla durata:** errore «servono N canoni annui, uno per annualità»; nessun calcolo. Test nel Task 3.
 4. **Contratto registrato nel 2026 con annualità successive dal 2027:** il 2026 è «non calcolato», il 2027 e i seguenti sono calcolati. Test nel Task 3.
-5. **Campi con testo HTML** (`<b>`, `&`) nel cliente o nell'intestazione: nel prospetto compaiono come testo, non come codice. Test nel Task 2.
+5. **Abitativo affittato da un locatore con partita IVA:** non si applica in silenzio il 2%. Lo strumento segue l'art. 44 c.1 del testo unico, letto nel Task 3 Step 1. Test nel Task 3.
+6. **Campi con testo HTML** (`<b>`, `&`) nel cliente o nell'intestazione: nel prospetto compaiono come testo, non come codice. Test nel Task 2.
 
 ---
 
@@ -76,7 +77,7 @@
 - Create (dal risultato): `scripts/test_dati/istat/foi_b2015.csv`, `scripts/test_dati/istat/foi_b2025.csv` (campioni ridotti a ~30 righe)
 
 **Interfaces:**
-- Produces: le chiavi SDMX (dataflow + chiave della serie FOI senza tabacchi, misura «variazione tendenziale») e il formato di risposta, scritti in testa a `scripts/tabelle_calcoli.py` nel Task 2.
+- Produces: le chiavi SDMX (dataflow + chiave della serie FOI senza tabacchi, misura «variazione tendenziale») e il formato di risposta, scritti in testa a `scripts/tabelle_calcoli.py` nel Task 4.
 
 - [ ] **Step 1:** scrivere `prova_istat.py`, che salva in `risultati_istat.json`:
   - (a) i dataflow il cui nome contiene «FOI» (`GET dataflow/IT1`);
@@ -120,9 +121,12 @@
 
 - [ ] **Step 1: rileggere su Normattiva** (tecnica sopra) la Nota II della Tariffa art. 5 e l'art. 21 c.1 del testo unico. Annotare nel ledger, citando il testo:
   - se il minimo di 67 € vale per ogni versamento annuale o solo per la prima registrazione e per l'intera durata;
-  - da quale data decorrono i 30 giorni della prima registrazione (stipula o decorrenza).
+  - da quale data decorrono i 30 giorni della prima registrazione (stipula o decorrenza);
+  - **norma transitoria**: rileggere l'art. 205 e gli articoli vicini. Il testo unico vale per i *versamenti* dal 1/1/2027, oppure solo per i contratti *stipulati o registrati* da quella data? Se vale solo per i contratti nuovi, un contratto del 2026 resta al DPR 131/1986 anche per le annualità e le proroghe dal 2027: lo strumento non le calcola e lo dice;
+  - **tasso legale della Nota I**: di quale anno (registrazione o versamento), secondo il testo della Nota;
+  - **locatore soggetto IVA con immobile abitativo**: rileggere l'art. 44 c.1. Se in quel caso il registro è in misura fissa (o comunque diverso dal 2%), aggiungere l'input `locatoreIva: bool`: per l'abitativo lo strumento risponde «non calcolato» e cita la norma.
   - Se il testo non lo dice, chiedere all'utente e non scegliere da soli.
-  - Adattare di conseguenza le attese dei test «minimo» e «scadenze».
+  - Adattare di conseguenza le attese dei test «minimo», «scadenze», «registrato nel 2026», «tasso legale» e «locatore IVA».
 - [ ] **Step 2: test adeguamento** (canone 12.000):
   - var 1,2, 75% → `nuovoAnnuo 12108`, `nuovoMensile 1009`, `applicata 0.9`;
   - 100% → `12144`;
@@ -139,8 +143,9 @@
   - strumentale 30.000 annuale → 300; rustico 5.000 → 67;
   - cedolare → `ok:false` (art. 3 c.2);
   - scaletta con 3 canoni e durata 4 → errore;
-  - inizio 2026-03-01, annuale, 4 anni → il versamento del 2026 ha `calcolato:false` e la nota «regole precedenti (DPR 131/1986), non calcolato»; i seguenti sono calcolati;
-  - proroga di 2 anni, codice 1504;
+  - inizio 2026-03-01, annuale, 4 anni → il versamento del 2026 ha `calcolato:false` e la nota «regole precedenti (DPR 131/1986), non calcolato»; i seguenti sono calcolati (oppure tutti non calcolati, se lo Step 1 trova che il testo unico vale solo per i contratti nuovi);
+  - proroga di 2 anni, 12.000, annuale → due versamenti da 240, codice 1504; intera durata → 480 − 3,4% (1,7 × 2) = 463,68 → **464**;
+  - abitativo con locatore soggetto IVA → secondo lo Step 1 (se misura fissa: `ok:false` con la norma citata);
   - scadenza che cade di domenica → spostata al lunedì;
   - `tassoLegale(anno)` undefined con intera durata → `ok:false`, «tasso legale <anno> non disponibile».
 - [ ] **Step 4:** `node --test scripts/test_calcoli_locazioni.mjs` → FAIL.
