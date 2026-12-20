@@ -197,7 +197,8 @@
 - [ ] **Step 2:** tasso legale 2027:
   - in `TASSI_LEGALI` (riga ~3051) aggiungere `[2027,3.4]`, con un commento che cita il D.M. 14/12/2026, G.U. 291 del 15/12/2026;
   - alla riga ~3057 sostituire `[2027,null]` con `[TASSI_LEGALI.at(-1)[0]+1,null]`.
-- [ ] **Step 3:** nuovo pulsante in Strumenti dopo «Calcoli e verifiche»: `data-tool="calcolistudio"`, testo «Calcoli dello studio».
+- [ ] **Step 3 (cambiato su richiesta dell'utente del 20/12):** togliere da Strumenti i pulsanti «Fogli di calcolo» e «Calcoli e verifiche» con il loro codice e ogni rimando nella pagina. Una voce Strumenti **per ogni strumento**, senza raggruppare: `data-tool="istat"` «Adeguamento ISTAT del canone» e `data-tool="registro"` «Imposta di registro sulle locazioni», in `stVistaNuova` → `vistaIstat`, `vistaRegistro`. Intestazione dello studio e «Cliente / riferimento» in testa a ogni strumento (stessa chiave `cdStudio`). `TASSI_LEGALI`/`TASSI_STORICI` restano (servono al registro).
+- (testo originale, superato) nuovo pulsante in Strumenti dopo «Calcoli e verifiche»: `data-tool="calcolistudio"`, testo «Calcoli dello studio».
   - Aggiungere `calcolistudio:vistaCalcoliStudio` in `stVistaNuova`.
   - `vistaCalcoliStudio(b,t)` con lo stesso schema di `vistaCalcoli`:
     1. nota in alto («i dati non escono dal PC; il riferimento del cliente non viene salvato»);
@@ -223,7 +224,7 @@
   - i casi di prova danno gli stessi numeri del Task 3;
   - con `emulate_media print` di Playwright il prospetto ha la pagina cliente, poi il dettaglio, la nota finale e niente altro della pagina;
   - dopo l'uso, `localStorage` contiene `cdStudio` e nessun dato del cliente;
-  - Interessi legali con un periodo nel 2027 usa il 3,4%.
+  - nessun rimando rimasto a «Fogli di calcolo» o «Calcoli e verifiche».
   - Togliere i file di prova da `sito/pagina`; commit.
 
 ### Task 6: Prova in cloud e pubblicazione
