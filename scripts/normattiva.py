@@ -160,9 +160,28 @@ def _xml(z: zipfile.ZipFile, n: str) -> bytes:
     return re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", xml)
 
 
+def _abrogati_in_archivio(db) -> set[str]:
+    return {r[0] for r in db.execute("SELECT codice FROM normattiva_atti WHERE stato = 'abrogato'")}
+
+
 def passo_abrogati(rete, db, base, rinnova) -> set[str]:
+    """Codici degli atti abrogati. La collezione di Normattiva è un unico ZIP di oltre 300 MB che il server
+    spesso interrompe a metà: si scarica solo la domenica (cambia poco) e, se non arriva intera,
+    si usa l'elenco già registrato in archivio dai controlli precedenti invece di fermare tutto."""
     print("\n=== 1. Elenco degli atti abrogati ===")
-    f = _scarica_zip(rete, base, ABROGATI, "O", rinnova)
+    in_archivio = _abrogati_in_archivio(db)
+    f = base / "norme" / "collezioni" / (nome_file(ABROGATI) + "_O.zip")
+    if in_archivio and not f.exists() and datetime.now().weekday() != 6:
+        print(f"  uso l'elenco in archivio: {len(in_archivio)} atti abrogati (il file completo si scarica la domenica)")
+        return in_archivio
+    try:
+        f = _scarica_zip(rete, base, ABROGATI, "O", rinnova)
+    except Exception as e:  # noqa: BLE001
+        if not in_archivio:
+            raise
+        print(f"  ! collezione degli abrogati non scaricata ({str(e)[:120]}): uso l'elenco in archivio, "
+              f"{len(in_archivio)} atti abrogati")
+        return in_archivio
     codici = set()
     with zipfile.ZipFile(f) as z:
         for n in z.namelist():
