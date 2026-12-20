@@ -987,6 +987,9 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="ritenuta"><span aria-hidden="true">−</span> Ritenuta d'acconto</button>
           <button type="button" class="chtool" data-tool="simforf"><span aria-hidden="true">◔</span> Simulatore forfetario</button>
           <button type="button" class="chtool" data-tool="forford"><span aria-hidden="true">⚖</span> Forfetario o ordinario</button>
+          <button type="button" class="chtool" data-tool="pivacf"><span aria-hidden="true">✓</span> Partita IVA e codice fiscale</button>
+          <button type="button" class="chtool" data-tool="iban"><span aria-hidden="true">▤</span> Verifica IBAN</button>
+          <button type="button" class="chtool" data-tool="fatturael"><span aria-hidden="true">🧾</span> Fattura elettronica</button>
           <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
@@ -1190,7 +1193,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_forfetario.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_forfetario.js"></script><script src="calcoli_verifiche.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3262,7 +3265,8 @@ const CD={cliente:'',foi:undefined,carica:null,
   int:{capitale:'',da:'',a:'',tasso:''},rav:{imposta:'',scadenza:'',versamento:'',termine:''},
   iva:{imp:'',al:'22',tot:'',alS:'22'},rit:{compenso:'',tipo:'autonomo',rivalsa:'0',iva:'22'},
   sim:{anno:String(new Date().getFullYear()),r1:'',r2:'',r3:'',coef:'',gest:'gs',gsal:'26.07',start:false,rid:false},
-  cf:{ric:'',coef:'',aliq:'15',costi:'',inps:'26.07',fissi:'',add:''}};
+  cf:{ric:'',coef:'',aliq:'15',costi:'',inps:'26.07',fissi:'',add:''},
+  pc:{piva:'',cf:''},ib:{iban:''},fe:null};
 const CD_NORME={
   tu:{testo:'D.Lgs. 1 agosto 2025, n. 123 (testo unico dell\'imposta di registro, in vigore dal 1/1/2027): artt. 17, 21, 39, 44, 45 e Tariffa Parte I, art. 5',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123'},
   ced:{testo:'D.Lgs. 14 marzo 2011, n. 23, art. 3 (cedolare secca)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2011-03-14;23~art3'},
@@ -3620,8 +3624,69 @@ async function cdCfXls(){const C=CD.cf,r=cdCfCalc();if(!r.ok){toast('Completa pr
     [`Calcolo generato dalla banca dati dello studio il ${new Date().toLocaleDateString('it-IT')}: calcolo indicativo, da verificare dal professionista sul caso concreto.`]];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsSheet(rows,[58,16,4,30,12]),'Confronto');
   await xlsScarica(wb,'Forfetario o ordinario')}
+/* --- Verifiche formali e fattura elettronica (controlli in calcoli_verifiche.js) --- */
+const cdOk=(ok,txt,extra='')=>`<p class="${ok?'cvok':'warn'}">${ok?'✓':'✕'} ${esc(txt)}</p>${extra}`;
+function cdPivaHtml(){const r=CVER.piva(CD.pc.piva);if(r.vuoto)return'';
+  return r.ok?cdOk(true,`Formato corretto: matricola ${r.matricola}, codice ufficio ${r.ufficio}, cifra di controllo ${r.controllo}.`,'<p class="note">Il controllo formale non dice se la partita IVA è attiva: verificalo sul servizio dell\'Agenzia delle Entrate o, per le operazioni intracomunitarie, su VIES.</p>'):cdOk(false,r.motivo)}
+function cdCfHtml2(){const r=CVER.cf(CD.pc.cf);if(r.vuoto)return'';
+  if(!r.ok)return cdOk(false,r.tipo==='numerico'?r.motivo.replace('La partita IVA','Il codice fiscale numerico'):r.motivo);
+  if(r.tipo==='numerico')return cdOk(true,`Codice fiscale numerico formalmente corretto: matricola ${r.matricola}, codice ufficio ${r.ufficio}, cifra di controllo ${r.controllo}.`);
+  return cdOk(true,`Formato corretto: ${r.sesso==='F'?'donna, nata':'uomo, nato'} il ${String(r.giorno).padStart(2,'0')}/${String(r.mese).padStart(2,'0')}/..${r.anno}, codice catastale del comune (o dello Stato estero) ${r.catastale}.`,
+    `<p class="note">${r.omocodia?'Codice con omocodia (alcune cifre sostituite da lettere). ':''}Il controllo è solo formale: la corrispondenza con la persona si verifica sui servizi dell'Agenzia delle Entrate.</p>`)}
+function cdPcHtml(){return `${cdPivaHtml()}${cdCfHtml2()}`}
+function vistaPivaCf(b,t){t.textContent='Partita IVA e codice fiscale';const P=CD.pc;
+  b.innerHTML=`<div class="stcard"><h4>Controllo formale</h4><p class="note">Il controllo avviene nel browser: i dati inseriti non escono dalla pagina e non vengono salvati.</p><div class="stform fggrid">
+    <label>Partita IVA<input type="text" data-cd="pc.piva" value="${esc(P.piva)}" maxlength="20" autocomplete="off" spellcheck="false" placeholder="es. 01234567890"></label>
+    <label>Codice fiscale<input type="text" data-cd="pc.cf" value="${esc(P.cf)}" maxlength="20" autocomplete="off" spellcheck="false"></label></div>
+    <div id="cdOut" aria-live="polite">${cdPcHtml()}</div>
+    <p class="note">Si controlla la forma e la cifra (o il carattere) di controllo; non si verifica se il numero è attivo né a chi appartiene. Verifiche ufficiali: <a href="https://telematici.agenziaentrate.gov.it/VerificaPIVA/Scegli.jsp" target="_blank" rel="noopener">partita IVA sul sito dell'Agenzia delle Entrate</a> · <a href="https://ec.europa.eu/taxation_customs/vies/" target="_blank" rel="noopener">VIES (operazioni intracomunitarie)</a>.</p></div>`}
+function cdIbanHtml(){const r=CVER.iban(CD.ib.iban);if(r.vuoto)return'';if(!r.ok)return cdOk(false,r.motivo);
+  const tab=r.cin?`<table class="fgres"><tr><td>CIN</td><td>${esc(r.cin)}${r.cinOk?' ✓':` (atteso ${esc(r.cinAtteso)})`}</td></tr><tr><td>ABI (banca)</td><td>${esc(r.abi)}</td></tr><tr><td>CAB (sportello)</td><td>${esc(r.cab)}</td></tr><tr><td>Conto</td><td>${esc(r.conto)}</td></tr></table>`:'';
+  return cdOk(true,`IBAN formalmente corretto (${r.paese}, ${r.lunghezza} caratteri).`,tab+'<p class="note">Il controllo non dice se il conto esiste o a chi è intestato.</p>')}
+function vistaIban(b,t){t.textContent='Verifica IBAN';
+  b.innerHTML=`<div class="stcard"><h4>Controllo formale</h4><p class="note">Il controllo avviene nel browser: i dati inseriti non escono dalla pagina e non vengono salvati.</p><div class="stform fggrid">
+    <label>IBAN<input type="text" data-cd="ib.iban" value="${esc(CD.ib.iban)}" maxlength="42" autocomplete="off" spellcheck="false" placeholder="IT.."></label></div>
+    <div id="cdOut" aria-live="polite">${cdIbanHtml()}</div>
+    <p class="note">Lunghezza per Paese e cifre di controllo (modulo 97, standard ISO 13616) per i Paesi dell'area SEPA; per Italia e San Marino anche CIN, ABI, CAB e conto.</p></div>`}
+/* --- Fattura elettronica leggibile --- */
+const cdFeNum=v=>v===''?'':eur(+v),cdFeData=v=>v?v.split('-').reverse().join('/'):'';
+function cdFeSogg(s,tit){if(!s)return'';return`<div class="febox"><small>${tit}</small><b>${esc(s.nome||'n.d.')}</b>${s.piva?`<div>P.IVA ${esc(s.piva)}</div>`:''}${s.cf?`<div>C.F. ${esc(s.cf)}</div>`:''}${s.indirizzo?`<div>${esc(s.indirizzo)}</div>`:''}${s.regime?`<div>Regime ${esc(s.regime)}${FE_RF[s.regime]?' – '+esc(FE_RF[s.regime]):''}</div>`:''}</div>`}
+const cdFeNat=n=>n?` ${esc(n)}${FE_N[n.replace('.','_')]?' – '+esc(FE_N[n.replace('.','_')]):''}`:'';
+function cdFeVista(f){const p=[];
+  p.push(`<div class="fegrid">${cdFeSogg(f.cedente,'Cedente / prestatore')}${cdFeSogg(f.cessionario,'Cessionario / committente')}</div>${f.terzo?`<div class="fegrid">${cdFeSogg(f.terzo,'Terzo intermediario / emittente')}</div>`:''}`);
+  p.push(`<p class="fesm">${esc([f.trasmissione.codiceDestinatario&&`Codice destinatario ${f.trasmissione.codiceDestinatario}`,f.trasmissione.pec&&`PEC ${f.trasmissione.pec}`,`Formato ${f.formato||'n.d.'}`].filter(Boolean).join(' · '))}</p>`);
+  f.documenti.forEach(d=>{
+    p.push(`<h3>${esc(d.tipo)}${FE_TD[d.tipo]?' – '+esc(FE_TD[d.tipo]):''} n. ${esc(d.numero||'n.d.')} del ${esc(cdFeData(d.data))}</h3>`);
+    d.causali.forEach(c=>p.push(`<p class="fesm">Causale: ${esc(c)}</p>`));
+    if(d.righe.length)p.push(`<table class="fetab"><tr><th>Descrizione</th><th>Quantità</th><th>Prezzo unitario</th><th>Totale</th><th>IVA</th></tr>${d.righe.map(r=>`<tr><td>${esc(r.descrizione)}${r.codice?`<br><small>Cod. ${esc(r.codice)}</small>`:''}</td><td>${esc(r.quantita?(+r.quantita).toLocaleString('it-IT')+' '+r.unita:'')}</td><td>${cdFeNum(r.prezzo)}</td><td>${cdFeNum(r.totale)}</td><td>${esc(r.aliquota?(+r.aliquota).toLocaleString('it-IT')+'%':'')}${cdFeNat(r.natura)}</td></tr>`).join('')}</table>`);
+    if(d.riepiloghi.length)p.push(`<table class="fetab"><tr><th>Riepilogo IVA</th><th>Imponibile</th><th>Imposta</th><th>Esigibilità</th></tr>${d.riepiloghi.map(r=>`<tr><td>${esc(r.aliquota?(+r.aliquota).toLocaleString('it-IT')+'%':'')}${cdFeNat(r.natura)}${r.riferimento?`<br><small>${esc(r.riferimento)}</small>`:''}</td><td>${cdFeNum(r.imponibile)}</td><td>${cdFeNum(r.imposta)}</td><td>${esc(FE_ES[r.esigibilita]||r.esigibilita)}</td></tr>`).join('')}</table>`);
+    const ext=[...d.ritenute.map(r=>esc(`Ritenuta ${r.tipo} ${r.aliquota}%: € ${cdFeNum(r.importo)}`)),...d.casse.map(c=>esc(`Cassa previdenziale ${c.tipo} ${c.aliquota}%: € ${cdFeNum(c.importo)}`)),...(d.bollo?[esc(`Bollo virtuale: € ${cdFeNum(d.bollo)}`)]:[]),...(d.totale?[`<b>Totale documento: € ${cdFeNum(d.totale)}</b>`]:[])];
+    if(ext.length)p.push(`<p>${ext.join('<br>')}</p>`);
+    if(d.pagamenti.length)p.push(`<table class="fetab"><tr><th>Pagamento</th><th>Scadenza</th><th>Importo</th><th>IBAN</th></tr>${d.pagamenti.map(g=>`<tr><td>${esc(g.modalita)}${FE_MP[g.modalita]?' – '+esc(FE_MP[g.modalita]):''}</td><td>${esc(cdFeData(g.scadenza))}</td><td>${cdFeNum(g.importo)}</td><td>${esc(g.iban)}</td></tr>`).join('')}</table>`);
+    if(d.allegati.length)p.push(`<p class="fesm">Allegati contenuti nel file: ${esc(d.allegati.join(', '))}</p>`)});
+  return p.join('')}
+function cdFeContenuto(){return CD.fe?`<div class="fevista">${CD.fe.html}</div>`:'<p class="note">Apri una fattura (.xml o .p7m): il file viene letto nel browser e non esce dalla pagina. Per farlo analizzare dall\'AI usa invece «Allega documento» nella chat.</p>'}
+async function cdFeFile(f){const o=$('#cdFeOut');o.innerHTML='<p class="note">Lettura…</p>';
+  try{const est=docEst(f.name),u8=new Uint8Array(await f.arrayBuffer());
+    const xml=docDecodifica(est==='p7m'?docP7m(u8):u8),R=new DOMParser().parseFromString(xml,'application/xml').documentElement;
+    const m=CVER.fattura(R);if(!m)throw new Error('il file non è una fattura elettronica FatturaPA');
+    CD.fe={nome:f.name.replace(/\.(xml|p7m)$/ig,''),html:cdFeVista(m)};o.innerHTML=cdFeContenuto();$('#cdFePrint').disabled=false;$('#cdFeDl').disabled=false}
+  catch(e){CD.fe=null;o.innerHTML=`<p class="warn">Non riesco a leggere il file: ${esc(e.message||e)}.</p>`;$('#cdFePrint').disabled=true;$('#cdFeDl').disabled=true}}
+const cdFeNota=n=>`Rappresentazione leggibile della fattura elettronica ${esc(n)}. Il documento valido ai fini fiscali è il file XML trasmesso tramite SdI. Etichette dei codici secondo le specifiche tecniche fino alla versione 1.9.1: i codici più recenti compaiono senza descrizione.`;
+function cdFeStampa(){if(!CD.fe)return;const s=$('#cdStampa'),st=cdStudio();
+  s.innerHTML=`<article class="cdp">${st?`<header class="cdp-studio">${esc(st).replace(/\n/g,'<br>')}</header>`:''}<div class="fevista">${CD.fe.html}</div><p class="fesm">${cdFeNota(CD.fe.nome)}</p></article>`;
+  s.hidden=false;document.body.classList.add('cdp');window.print()}
+async function cdFeScarica(){if(!CD.fe)return;if(!ST.dl){toast('Il download non è disponibile in questa vista');return}
+  const doc=`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>${esc(CD.fe.nome)}</title><style>${FE_CSS}body{margin:24px}@page{margin:14mm}</style></head><body><div class="fevista">${CD.fe.html}</div><p class="fesm">${cdFeNota(CD.fe.nome)}</p></body></html>`;
+  try{await ST.dl.save({filename:`${CD.fe.nome.replace(/[^\w.-]+/g,'_').slice(0,80)||'fattura'}.html`,data:new Blob([doc],{type:'text/html'})});toast('Vista scaricata: aprila e stampala in PDF')}catch(e){toast('Download non riuscito o annullato')}}
+function vistaFatturaEl(b,t){t.textContent='Fattura elettronica';const s=cdStudio();
+  b.innerHTML=`<div class="stcard"><h4>Leggi una fattura</h4><div class="row"><label class="ghost chk" for="cdFeFile">📎 Apri una fattura (.xml o .p7m)</label><input type="file" id="cdFeFile" accept=".xml,.p7m" hidden><button type="button" id="cdFePrint" class="ghost" ${CD.fe?'':'disabled'}>Stampa o salva in PDF</button><button type="button" id="cdFeDl" class="ghost" ${CD.fe?'':'disabled'}>Scarica la vista</button></div>
+    <p class="note">La stampa porta l'intestazione dello studio: ${s?esc(s.split('\n')[0]):'nessuna'} · <button type="button" class="ghost sm" data-cdcarta>${s?'Modifica':'Compila'} la carta intestata</button></p>
+    <div id="cdFeOut">${cdFeContenuto()}</div></div>`}
+$('#chDlgBody').addEventListener('change',e=>{if(e.target.id==='cdFeFile'&&e.target.files[0]){cdFeFile(e.target.files[0]);e.target.value=''}});
+$('#chDlgBody').addEventListener('click',e=>{if(e.target.closest('#cdFePrint'))cdFeStampa();else if(e.target.closest('#cdFeDl'))cdFeScarica()});
 /* --- comune --- */
-const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()]};
+const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()],pivacf:[()=>cdPcHtml(),null],iban:[()=>cdIbanHtml(),null],fatturael:[()=>'',null]};
 function cdOut(){const o=$('#cdOut');if(!o||!CD_VISTE[stVista])return;o.innerHTML=CD_VISTE[stVista][0]()}
 function cdStampa(tipo){const p=CD_VISTE[tipo][1](),oggi=new Date();
   const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
@@ -3637,7 +3702,7 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdp
   if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){b.dataset.cdxls==='forford'?cdCfXls():cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
