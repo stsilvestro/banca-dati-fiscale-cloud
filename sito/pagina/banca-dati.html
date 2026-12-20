@@ -112,14 +112,36 @@ body.home .side,body.home .topbar{display:none}body.home .app{grid-template-colu
 .hmfonti li{background:var(--tealbg);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .hmfoot{border-top:1px solid var(--rule);padding-block:22px 36px;color:var(--mute);font-size:14px}
 @media(max-width:860px){.hmhero{grid-template-columns:minmax(0,1fr)}}
-/* SCADENZE */
-.sdm{margin-top:22px}.sdm h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px;text-transform:capitalize}
-.sdl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow)}
-.sdl li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;padding:16px 18px;border-top:1px solid var(--rule)}.sdl li:first-child{border-top:0}
-.sdl .g{text-align:center;font-size:28px;font-weight:800;line-height:1;color:var(--teal)}.sdl .g small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}
-.sdl h4{margin:0;font-size:16px}.sdl p{margin:4px 0 0;color:var(--mute);font-size:14.5px}.sdl .n{font-family:var(--serif);font-style:italic;font-size:14px}
-.sdl .q{align-self:start;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--teal)}.sdl .q.w{color:var(--warn)}
-@media(max-width:600px){.sdl li{grid-template-columns:52px minmax(0,1fr)}.sdl .q{grid-column:2;justify-self:start}}
+/* SCADENZE: calendario del mese (colori delle materie della bozza approvata) */
+.sdm-red{--sdc:#2B5480}.sdm-iva{--sdc:#1f7a8c}.sdm-lav{--sdc:#2f7d5b}.sdm-loc{--sdc:#b4561c}.sdm-alt{--sdc:#6b4fa0}
+.sdflt{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;padding:12px 14px;margin:14px 0}
+.sdflt label,.sdfg{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--a-mute,var(--mute));min-width:0}
+.sdflt select{min-width:240px;max-width:100%}
+.sdchips{display:flex;flex-wrap:wrap;gap:6px}
+.sdchips button{min-height:0;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--a-bd,var(--rule));background:transparent;color:var(--a-mute,var(--mute));cursor:pointer}
+.sdchips button[aria-pressed=true]{background:var(--sdc,var(--teal));border-color:transparent;color:#fff}.sdchips [data-sda][aria-pressed=true]{background:var(--tealbg);border-color:var(--teal);color:var(--teal)}
+.sdnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 10px}
+.sdnav h3{flex:1 1 12ch;text-align:center;margin:0;font:400 1.6rem/1.2 var(--a-serif,var(--serif));color:var(--a-ink,var(--ink));text-transform:capitalize}
+.sdnav button{min-height:0;padding:5px 12px}.sdnav button:disabled{opacity:.4;cursor:default}
+.sdcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.sdcal .w{font-size:12px;font-weight:700;color:var(--a-mute,var(--mute));text-align:center;padding-bottom:2px}
+.sdcal .d{all:unset;box-sizing:border-box;min-width:0;min-height:84px;padding:5px 6px;border:1px solid var(--a-bd,var(--rule));border-radius:10px;background:var(--a-glass,var(--card));cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.sdcal .d.x{visibility:hidden}.sdcal .d.we{background:light-dark(#eef2f7,#1b222c)}.sdcal .d.we i{color:var(--a-mute,var(--mute))}
+.sdcal .d.oggi{outline:2px solid var(--teal);outline-offset:-2px}.sdcal .d[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.sdcal .d:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.sdcal .dh{display:flex;align-items:baseline;gap:4px}.sdcal i{font-style:normal;font-weight:700}.sdcal .tot{margin-left:auto;font-size:11.5px;color:var(--a-mute,var(--mute))}
+.sdcal .nn{display:flex;flex-wrap:wrap;gap:2px}.sdcal .nn span{padding:0 5px;border-radius:5px;font-size:11px;font-weight:700;line-height:1.5;color:#fff;background:var(--sdc)}
+.sddet{margin-top:14px;padding:14px 16px}.sddet h3{margin:0 0 8px;font:400 1.35rem/1.3 var(--a-serif,var(--serif));color:var(--a-ink,var(--ink))}.sddet h3::first-letter{text-transform:uppercase}
+.sddet details{border-top:1px solid var(--a-bd,var(--rule));padding:8px 0}.sddet summary{font-weight:700;cursor:pointer;color:var(--sdc)}
+.sdit{margin:8px 0 10px 4px;padding-left:12px;border-left:3px solid var(--sdc)}.sdit p{margin:3px 0}.sdit .s{color:var(--a-mute,var(--mute));font-size:14.5px}.sdit .n{font-family:var(--serif);font-style:italic;font-size:14px}
+.sdet{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--tealbg);color:var(--teal)}.sdet.pv{color:var(--warn);background:transparent;border:1px solid var(--warn)}
+.sdlk{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px}.sdlk a{font-weight:600}
+#sdFonte{font-size:13.5px;color:var(--a-mute,var(--mute))}#sdFonte .vecchio{color:var(--warn);font-weight:700}#sdStampa{display:none}
+@media(max-width:600px){.sdcal{gap:3px}.sdcal .d{min-height:52px;padding:3px 4px;border-radius:8px}.sdcal .nn span{font-size:0;width:7px;height:7px;padding:0;border-radius:50%}.sdflt label{flex:1 1 100%}.sdflt select{min-width:0;width:100%}}
+@media print{body.sdp .side,body.sdp .topbar,body.sdp .skip,body.sdp .view:not(#v-scadenze),body.sdp #v-scadenze>:not(#sdStampa),body.sdp #toast{display:none!important}
+  body.sdp,body.sdp .app,body.sdp .wrap,body.sdp main{display:block!important;background:#fff!important;color:#000!important;padding:0!important;margin:0!important;max-width:none!important}
+  body.sdp #sdStampa{display:block!important;font-size:12px}body.sdp #sdStampa h2{font-size:20px;margin:0 0 4px}body.sdp #sdStampa h3{font-size:14px;margin:12px 0 4px;break-after:avoid}
+  body.sdp #sdStampa ul{margin:0;padding-left:18px}body.sdp #sdStampa li{break-inside:avoid}}
 .arch{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}
 aside.tree{font-size:15px;border-right:1px solid var(--rule);padding-right:20px}
 .macro{margin-bottom:18px}.macro>h3{font-size:19px;margin-bottom:6px;color:var(--teal)}
@@ -738,7 +760,7 @@ body:not(.home){--bg:light-dark(#EDF3FA,#0a1220);--card:light-dark(rgba(255,255,
 @media(min-width:1024px){body:not(.home) main{max-width:98rem;padding:1.15rem 1.15rem 3rem .2rem}body:not(.home) .topbar{max-width:98rem;padding:1.15rem 1.15rem 0 .2rem}}
 body:not(.home) main h2.sec{font-family:var(--a-serif);font-weight:400;font-size:clamp(1.9rem,4.2vw,2.7rem);letter-spacing:-.02em;line-height:1.06;color:var(--a-ink);border:0;margin:.4rem 0 .7rem}
 body:not(.home) main .view>.lead,body:not(.home) main .view>p.note{color:var(--a-mute);font-size:.9rem;line-height:1.8;max-width:46rem}
-body:not(.home) main :is(.crcard,.sttile,.hmgrid a,.sdl,.as,.filters,aside.tree,.cols3>section,.scroll,#ixList,.kpi>div,.nlist,.csbox,.cbox,.excard,.chbox,.chpan,.nvbar,.nvidx,.nvempty,.hmb.s,.hmfig){border:1px solid var(--a-bd);border-radius:1.05rem;background:var(--a-glass);box-shadow:var(--a-sh)}
+body:not(.home) main :is(.crcard,.sttile,.hmgrid a,.sdflt,.sddet,.as,.filters,aside.tree,.cols3>section,.scroll,#ixList,.kpi>div,.nlist,.csbox,.cbox,.excard,.chbox,.chpan,.nvbar,.nvidx,.nvempty,.hmb.s,.hmfig){border:1px solid var(--a-bd);border-radius:1.05rem;background:var(--a-glass);box-shadow:var(--a-sh)}
 body:not(.home) main :is(.crcard,.sttile,.excard,.kpi>div,.cbox,.csbox) h3{font-family:var(--sans);font-size:.9rem;font-weight:600;letter-spacing:0;color:var(--a-ink)}
 body:not(.home) main :is(.sttile,.hmgrid a,.excard,.crcard){transition:border-color .25s,transform .25s,box-shadow .25s}
 body:not(.home) main :is(.sttile,.hmgrid a,.excard):hover{border-color:var(--a-acc);transform:translateY(-2px);box-shadow:0 22px 44px rgba(27,42,61,.13)}
@@ -864,9 +886,18 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 
   <section class="view" id="v-scadenze" aria-labelledby="sdT">
     <h2 class="sec" id="sdT">Scadenze</h2>
-    <p class="lead">Calendario fiscale della skill principi-contabili (società di capitali con esercizio solare), con lo slittamento al primo giorno lavorativo. I riferimenti normativi indicati sono verificati sul testo vigente della banca dati; il Testo unico versamenti e riscossione (D.Lgs. 33/2025) riordina questi termini: controlla da quando si applica e le proroghe dell'anno.</p>
-    <div id="sdList"></div>
-    <p><a href="https://www.agenziaentrate.gov.it" target="_blank" rel="noopener noreferrer">Scadenzario sul sito dell'Agenzia delle Entrate</a></p>
+    <p class="lead">Scadenzario fiscale dell'Agenzia delle Entrate per i mesi pubblicati, più le scadenze INPS, INAIL, Camera di commercio e IMU del calendario dello studio. Per i mesi non ancora pubblicati, le scadenze principali dello studio, provvisorie.</p>
+    <div class="sdflt">
+      <label>Tipo di cliente<select id="sdCli"><option value="">Tutti i tipi di cliente</option><option value="A">Dipendenti e pensionati</option><option value="B">Imprenditori, artigiani, commercianti</option><option value="C">Professionisti e lavoratori autonomi</option><option value="D">Società di persone</option><option value="E">Società di capitali ed enti commerciali</option><option value="F">Banche e intermediari</option><option value="G">Enti non commerciali</option><option value="H">Amministrazioni dello Stato</option><option value="I">Altri soggetti</option></select></label>
+      <div class="sdfg"><span id="sdMl">Materia</span><div class="sdchips" role="group" aria-labelledby="sdMl"><button type="button" class="sdm-red" data-sdm="red" aria-pressed="true">Imposte sui redditi</button><button type="button" class="sdm-iva" data-sdm="iva" aria-pressed="true">IVA</button><button type="button" class="sdm-lav" data-sdm="lav" aria-pressed="true">Ritenute e lavoro</button><button type="button" class="sdm-loc" data-sdm="loc" aria-pressed="true">Tributi locali e registro</button><button type="button" class="sdm-alt" data-sdm="alt" aria-pressed="true">Altri adempimenti</button></div></div>
+      <div class="sdfg"><span id="sdAl">Tipo di adempimento</span><div class="sdchips" role="group" aria-labelledby="sdAl"><button type="button" data-sda="V" aria-pressed="true">Versamenti</button><button type="button" data-sda="D" aria-pressed="true">Dichiarazioni</button><button type="button" data-sda="C" aria-pressed="true">Comunicazioni</button><button type="button" data-sda="I" aria-pressed="true">Istanze</button></div></div>
+    </div>
+    <div class="sdnav"><button type="button" id="sdPrev" class="ghost"></button><h3 id="sdMese" aria-live="polite"></h3><button type="button" id="sdNext" class="ghost"></button><button type="button" id="sdOggi" class="ghost">Oggi</button><button type="button" id="sdPrint" class="ghost">Stampa il mese</button></div>
+    <div class="sdcal" id="sdCal"></div>
+    <div class="sddet" id="sdGiorno" aria-live="polite"></div>
+    <p id="sdFonte"></p>
+    <p class="note">Sabati, domeniche e festivi in grigio: le scadenze che vi cadono passano al primo giorno lavorativo. Controlla sempre la scheda ufficiale prima di comunicare una data al cliente. <a href="https://www1.agenziaentrate.gov.it/servizi/scadenzario/" target="_blank" rel="noopener noreferrer">Scadenzario sul sito dell'Agenzia delle Entrate</a></p>
+    <div id="sdStampa"></div>
   </section>
 
   <section class="view" id="v-bandi" aria-labelledby="bnT">
@@ -1151,6 +1182,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -1578,49 +1610,70 @@ function renderAll(){
   $('#stat').textContent=`${DOCS.filter(d=>!d._alt&&d.t).length.toLocaleString('it-IT')} con testo integrale${AGG?' · aggiornato al '+AGG:''}`;
   computeCounts();computeIdx();renderIdx();renderTree();renderFilters();renderList();renderMatCols();renderFonti();renderSchedeFilters();renderSchede();renderHome();renderCruscotto();
 }
-/* Scadenze: regole del calendario fiscale della skill principi-contabili, calcolate per l'anno in corso e il successivo,
-   con lo slittamento al primo giorno lavorativo (D.L. 70/2011, art. 7, c. 1, lett. h). Norme citate solo se verificate sulla banca dati. */
-const SD_MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
-const sdIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-function sdPasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
-function sdFestivi(y){const p=sdPasqua(y);return new Set([...['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].map(x=>y+'-'+x),sdIso(new Date(y,p.getMonth(),p.getDate()+1))])}
-function sdLav(d){const x=new Date(d);while(x.getDay()===0||x.getDay()===6||sdFestivi(x.getFullYear()).has(sdIso(x)))x.setDate(x.getDate()+1);return x}
-function sdVoce(d,titolo,testo,norma){const l=sdLav(d),sl=sdIso(l)!==sdIso(d);
-  return{data:sdIso(l),titolo,norma,testo:sl?`${testo} Il ${d.getDate()} ${SD_MESI[d.getMonth()]} è ${d.getDay()===6?'sabato':d.getDay()===0?'domenica':'festivo'}: il termine passa a ${l.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}.`:testo}}
-function sdAnno(y){const N={lipe:'D.L. 78/2010, art. 21-bis, c. 1',saldo:'D.P.R. 435/2001, art. 17, c. 1',acc:'D.P.R. 435/2001, art. 17, c. 3',imu:'L. 160/2019, art. 1, c. 762',accIva:'L. 405/1990, art. 6, c. 2',dIva:'D.P.R. 322/1998, art. 8, c. 1',dRed:'D.P.R. 322/1998, artt. 2 e 4, c. 3-bis',cu:'D.P.R. 322/1998, art. 4, c. 6-quater e 6-quinquies',intra:'D.L. 331/1993, art. 50, c. 6'};
-  const g=(m,d)=>new Date(y,m,d),fine=m=>new Date(y,m+1,0),s=[];
-  for(let m=0;m<12;m++){const p=SD_MESI[(m+11)%12];
-    s.push(m===7?sdVoce(g(7,20),'Versamenti di agosto',"Ritenute, contributi INPS e IVA mensile di luglio: i versamenti dal 1° al 20 agosto si possono fare entro il 20 senza maggiorazione. Entro la stessa data anche l'IVA del 2° trimestre per i trimestrali."):sdVoce(g(m,16),'Ritenute, contributi e IVA mensile di '+p,"Versamento con F24 delle ritenute del mese precedente, dei contributi INPS di dipendenti e Gestione separata e dell'IVA dei contribuenti mensili."));
-    s.push(sdVoce(g(m,25),'Elenchi Intrastat di '+p,'Presentazione degli elenchi riepilogativi mensili delle operazioni intracomunitarie, per chi è obbligato.',N.intra))}
-  s.push(sdVoce(g(1,16),'Autoliquidazione INAIL',"Versamento del premio: regolazione dell'anno precedente e rata dell'anno in corso."),
-    sdVoce(fine(1),'LIPE 4° trimestre e bollo fatture elettroniche','Comunicazione delle liquidazioni periodiche IVA del 4° trimestre, se non inclusa nella dichiarazione IVA presentata entro febbraio, e imposta di bollo sulle fatture elettroniche del 4° trimestre.',N.lipe),
-    sdVoce(g(2,16),'Saldo IVA annuale',"Versamento del saldo IVA dell'anno precedente, oppure rateazione o differimento al saldo delle imposte sui redditi con la maggiorazione dello 0,40% per mese o frazione."),
-    sdVoce(g(2,16),'Certificazione Unica',"Consegna ai percipienti e invio telematico delle CU dei redditi corrisposti nell'anno precedente.",N.cu),
-    sdVoce(g(2,16),'Tassa annuale di vidimazione dei libri sociali',"Versamento per SpA e SApA: l'importo dipende dal capitale sociale."),
-    sdVoce(g(3,30),'Dichiarazione IVA annuale',"Invio telematico della dichiarazione IVA dell'anno precedente (dal 1° febbraio al 30 aprile).",N.dIva),
-    sdVoce(g(3,30),'Approvazione del bilancio',"Termine ordinario di 120 giorni dalla chiusura dell'esercizio; il deposito al Registro imprese va fatto entro 30 giorni dall'approvazione."),
-    sdVoce(g(4,16),'IVA del 1° trimestre',"Versamento per i contribuenti trimestrali, con gli interessi dell'1%."),
-    sdVoce(fine(4),'LIPE 1° trimestre e bollo fatture elettroniche','Comunicazione delle liquidazioni periodiche IVA e imposta di bollo sulle fatture elettroniche del 1° trimestre (differibile se di importo ridotto).',N.lipe),
-    sdVoce(g(5,16),'Acconto IMU',"Prima rata dell'IMU dell'anno.",N.imu),
-    sdVoce(g(5,30),'Saldo IRES e IRAP e 1° acconto',"Saldo delle imposte dell'anno precedente e primo acconto (40%, 50% per i soggetti ISA) dell'anno in corso; diritto camerale e saldo IVA differito. Per i soggetti ISA verifica le proroghe dell'anno.",N.saldo),
-    sdVoce(g(5,30),'Dichiarazione IMU',"Dichiarazione delle variazioni dell'anno precedente, quando è dovuta."),
-    sdVoce(g(6,30),'Saldo e 1° acconto con maggiorazione dello 0,40%','Ultimo termine per i versamenti di giugno, con la maggiorazione dello 0,40%.'),
-    sdVoce(g(8,30),'LIPE 2° trimestre e bollo fatture elettroniche',"Comunicazione delle liquidazioni periodiche IVA del 2° trimestre e imposta di bollo sulle fatture elettroniche del 2° trimestre (con l'eventuale 1° trimestre differito).",N.lipe),
-    sdVoce(g(9,31),'Dichiarazioni Redditi, IRAP e 770',"Invio telematico delle dichiarazioni dei redditi e IRAP e del modello 770 relativi all'anno precedente.",N.dRed),
-    sdVoce(g(10,16),'IVA del 3° trimestre',"Versamento per i contribuenti trimestrali, con gli interessi dell'1%."),
-    sdVoce(g(10,30),'2° acconto IRES e IRAP',"Seconda rata dell'acconto (60%, 50% per i soggetti ISA).",N.acc),
-    sdVoce(g(10,30),'LIPE 3° trimestre e bollo fatture elettroniche','Comunicazione delle liquidazioni periodiche IVA e imposta di bollo sulle fatture elettroniche del 3° trimestre.',N.lipe),
-    sdVoce(g(11,16),'Saldo IMU',"Seconda rata dell'IMU, con le aliquote dei prospetti pubblicati dal MEF entro il 28 ottobre.",N.imu),
-    sdVoce(g(11,27),'Acconto IVA',"Versamento dell'acconto IVA (metodo storico 88%, previsionale o analitico), se l'importo supera 103,29 euro.",N.accIva));
-  return s}
-function sdProssime(){const o=new Date(),y=o.getFullYear(),z=new Date(y,o.getMonth(),o.getDate());
-  return [...sdAnno(y),...sdAnno(y+1)].map(s=>{const[a,m,d]=s.data.split('-').map(Number),g=new Date(a,m-1,d);return{...s,g,n:Math.round((g-z)/864e5)}}).filter(s=>s.n>=0&&s.n<=366).sort((a,b)=>a.data.localeCompare(b.data)||a.titolo.localeCompare(b.titolo))}
+/* SCADENZE: calendario del mese. Dati dell'Agenzia in archivio/scadenzario.json.gz.txt (scripts/scadenzario.py, ogni notte),
+   regole dello studio in scadenze_studio.js, logica in scadenze.js (SDZ). Home e Cruscotto usano solo il calendario dello studio. */
+const SD={agz:null,mappa:null,carica:null,mese:'',giorno:'',det:[],cli:'',materie:new Set(SDZ.MATERIE),tipi:new Set(SDZ.TIPI)};
+const SD_NOMI={red:'Imposte sui redditi',iva:'IVA',lav:'Ritenute e lavoro',loc:'Tributi locali e registro',alt:'Altri adempimenti'},SD_ORD=['red','iva','lav','loc','alt'];
+const SD_TIPO={V:'Versamento',D:'Dichiarazione',C:'Comunicazione',I:'Istanza',X:'Altro adempimento'};
+const SD_WD=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'});
 const sdFra=n=>n===0?'oggi':n===1?'domani':`tra ${n} giorni`;
-function renderScadenze(){const L=sdProssime(),M=new Map();L.forEach(s=>{const k=s.data.slice(0,7);if(!M.has(k))M.set(k,[]);M.get(k).push(s)});
-  $('#sdList').innerHTML=[...M].map(([k,a])=>`<section class="sdm" aria-label="${esc(a[0].g.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}"><h3>${esc(a[0].g.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</h3><ol class="sdl">${a.map(s=>`<li><div class="g">${s.g.getDate()}<small>${esc(s.g.toLocaleDateString('it-IT',{weekday:'short'}))}</small></div><div><h4>${esc(s.titolo)}</h4><p>${esc(s.testo)}</p>${s.norma?`<p class="n">${esc(s.norma)}</p>`:''}</div><span class="q${s.n<=7?' w':''}">${sdFra(s.n)}</span></li>`).join('')}</ol></section>`).join('');
-  $('#hmScad').innerHTML=L.slice(0,4).map(s=>`<li><a href="#scadenze"><span class="d">${s.g.getDate()}<small>${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</small></span><span class="t">${esc(s.titolo)}</span></a></li>`).join('')}
-function renderHome(){if(typeof DOCS==='undefined'||!DOCS.length)return;archDash();$('#hmN').textContent=DOCS.filter(d=>!d._alt).length.toLocaleString('it-IT');$('#hmL').textContent='atti in archivio'+(AGG?', aggiornato al '+AGG:'')}
-renderScadenze();
+const sdOggi=()=>{const o=new Date();return new Date(o.getFullYear(),o.getMonth(),o.getDate())};
+const sdData=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const sdMeseAdd=(m,n)=>{const[a,b]=m.split('-').map(Number),x=a*12+b-1+n;return `${Math.floor(x/12)}-${String(x%12+1).padStart(2,'0')}`};
+function sdProssime(){const z=sdOggi(),y=z.getFullYear();
+  return SDZ.prossime([...SDZ.espandi(SD_STUDIO,y),...SDZ.espandi(SD_STUDIO,y+1)],z,60).map(s=>{const g=sdData(s.d);return{...s,titolo:s.t,g,n:Math.round((g-z)/864e5)}})}
+function sdMini(){$('#hmScad').innerHTML=sdProssime().slice(0,4).map(s=>`<li><a href="#scadenze"><span class="d">${s.g.getDate()}<small>${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</small></span><span class="t">${esc(s.titolo)}</span></a></li>`).join('')}
+sdMini();
+async function sdApri(){
+  if(!SD.carica){$('#sdFonte').textContent="Caricamento dello Scadenzario dell'Agenzia…";
+    SD.carica=getJSON('archivio/scadenzario.json.gz.txt').then(d=>{SD.agz=d&&Array.isArray(d.voci)?d:null}).catch(()=>{SD.agz=null})}
+  await SD.carica;
+  if(!SD.mappa){const o=sdOggi(),y=o.getFullYear();
+    SD.mappa=SDZ.unisci(SD.agz,[...SDZ.espandi(SD_STUDIO,y-1),...SDZ.espandi(SD_STUDIO,y),...SDZ.espandi(SD_STUDIO,y+1)],o);sdVaiOggi();return}
+  sdDisegna()}
+function sdFiltra(l){return SDZ.filtra(l||[],{cliente:SD.cli,materie:SD.materie,tipi:SD.tipi})}
+function sdLimiti(){const m0=SDZ.iso(sdOggi()).slice(0,7),p=SD.agz&&SD.agz.mesi&&SD.agz.mesi[0];return[p&&p<m0?p:m0,sdMeseAdd(m0,12)]}
+function sdVaiOggi(){const o=SDZ.iso(sdOggi());SD.mese=o.slice(0,7);
+  const prima=[...SD.mappa.keys()].filter(d=>d.startsWith(SD.mese)&&d>=o&&sdFiltra(SD.mappa.get(d)).length).sort()[0];
+  SD.giorno=sdFiltra(SD.mappa.get(o)).length?o:(prima||o);sdDisegna()}
+function sdDisegna(){if(!SD.mappa)return;
+  const[min,max]=sdLimiti(),[a,m]=SD.mese.split('-').map(Number),prec=sdMeseAdd(SD.mese,-1),succ=sdMeseAdd(SD.mese,1),nome=k=>SDZ.MESI[Number(k.slice(5))-1];
+  $('#sdMese').textContent=`${SDZ.MESI[m-1]} ${a}`;
+  $('#sdPrev').textContent='‹ '+nome(prec);$('#sdPrev').disabled=prec<min;$('#sdPrev').setAttribute('aria-label','Mese precedente: '+nome(prec));
+  $('#sdNext').textContent=nome(succ)+' ›';$('#sdNext').disabled=succ>max;$('#sdNext').setAttribute('aria-label','Mese successivo: '+nome(succ));
+  const oggi=SDZ.iso(sdOggi()),fest=SDZ.festivi(a),primo=new Date(a,m-1,1),n=new Date(a,m,0).getDate();
+  let h=['lun','mar','mer','gio','ven','sab','dom'].map(w=>`<div class="w" aria-hidden="true">${w}</div>`).join('')+'<div class="d x"></div>'.repeat((primo.getDay()+6)%7);
+  for(let g=1;g<=n;g++){const dt=new Date(a,m-1,g),d=SDZ.iso(dt),c=SDZ.conta(sdFiltra(SD.mappa.get(d))),we=dt.getDay()===0||dt.getDay()===6||fest.has(d);
+    h+=`<button type="button" class="d${we?' we':''}${d===oggi?' oggi':''}" data-sdg="${d}" aria-pressed="${d===SD.giorno}" aria-label="${esc(SD_WD.format(dt))}${d===oggi?', oggi':''}: ${c.tot?c.tot+(c.tot===1?' scadenza':' scadenze'):'nessuna scadenza'}"><span class="dh"><i>${g}</i>${c.tot?`<span class="tot">${c.tot}</span>`:''}</span><span class="nn">${SD_ORD.filter(k=>c[k]).map(k=>`<span class="sdm-${k}" title="${SD_NOMI[k]}: ${c[k]}">${c[k]}</span>`).join('')}</span></button>`}
+  $('#sdCal').innerHTML=h;sdDettaglio();sdFonte()}
+function sdEtichette(v){return(v.provvisoria?`<span class="sdet pv">Provvisoria · in attesa dello Scadenzario dell'Agenzia</span>`:v.studio?'<span class="sdet">Calendario dello studio</span>':'')+(v.cat_ignote?'<span class="sdet">Categorie non ancora lette</span>':'')}
+function sdDettaglio(){
+  if(!SD.giorno.startsWith(SD.mese)){SD.det=[];$('#sdGiorno').innerHTML='<p class="note">Scegli un giorno del calendario per vedere le scadenze.</p>';return}
+  const L=sdFiltra(SD.mappa.get(SD.giorno));SD.det=L;
+  const tit=`${SD_WD.format(sdData(SD.giorno))} · ${L.length?L.length+(L.length===1?' scadenza':' scadenze'):'nessuna scadenza'}`;
+  $('#sdGiorno').innerHTML=`<h3>${esc(tit)}</h3>`+SD_ORD.map(k=>{const G=L.map((v,i)=>[v,i]).filter(([v])=>v.m===k);if(!G.length)return'';
+    return`<details class="sdm-${k}"><summary>${SD_NOMI[k]} (${G.length})</summary>${G.map(([v,i])=>`<div class="sdit sdm-${k}"><p><b>${esc(v.t)}</b> · ${SD_TIPO[v.a]||SD_TIPO.X}${sdEtichette(v)}</p>${v.s?`<p class="s">${esc(v.s)}</p>`:''}${v.norma?`<p class="n">${esc(v.norma)}</p>`:''}<p class="sdlk">${v.link?`<a href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">Scheda dell'Agenzia ↗</a>`:''}<button type="button" class="linkbtn" data-sdask="${i}">Chiedi all'AI</button><button type="button" class="linkbtn" data-sdarch="${i}">Cerca in archivio</button></p></div>`).join('')}</details>`}).join('')}
+function sdFonte(){const f=$('#sdFonte');
+  if(!SD.agz){f.textContent="Scadenzario dell'Agenzia non disponibile: sono mostrate le scadenze dello studio.";return}
+  const d=String(SD.agz.aggiornato||''),vecchio=d&&(sdOggi()-sdData(d))/864e5>3,it=d?d.split('-').reverse().join('/'):'';
+  f.innerHTML=`Fonte: ${esc(SD.agz.fonte||'Agenzia delle Entrate · Scadenzario fiscale')}${it?`, <span${vecchio?' class="vecchio"':''}>aggiornato al ${esc(it)}</span>`:''}. INPS, INAIL, Camera di commercio, IMU e mesi non ancora pubblicati: calendario dello studio.`}
+function sdStampa(){const[a,m]=SD.mese.split('-').map(Number),giorni=[...SD.mappa.keys()].filter(d=>d.startsWith(SD.mese)).sort();
+  const cli=$('#sdCli').selectedOptions[0].textContent,mat=SD_ORD.filter(k=>SD.materie.has(k)).map(k=>SD_NOMI[k]).join(', ')||'nessuna',tip=SDZ.TIPI.filter(k=>SD.tipi.has(k)).map(k=>SD_TIPO[k]).join(', ')||'nessuno';
+  $('#sdStampa').innerHTML=`<h2>Scadenze di ${SDZ.MESI[m-1]} ${a}</h2><p>${esc(cli)} · Materie: ${esc(mat)} · Tipi: ${esc(tip)}</p>`+giorni.map(d=>{const L=sdFiltra(SD.mappa.get(d));if(!L.length)return'';
+    return`<h3>${esc(SD_WD.format(sdData(d)))}</h3><ul>${L.map(v=>`<li>${esc(v.t)} · ${SD_TIPO[v.a]||SD_TIPO.X}${v.provvisoria?' · provvisoria':v.studio?' · calendario dello studio':''}</li>`).join('')}</ul>`}).join('')+`<p>${esc($('#sdFonte').textContent)}</p>`;
+  document.body.classList.add('sdp');window.print()}
+addEventListener('afterprint',()=>document.body.classList.remove('sdp'));
+$('#v-scadenze').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!SD.mappa)return;const x=b.dataset;
+  if(x.sdm||x.sda){const S=x.sdm?SD.materie:SD.tipi,k=x.sdm||x.sda,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));on?S.add(k):S.delete(k);sdDisegna();return}
+  if(x.sdg){SD.giorno=x.sdg;sdDisegna();$(`#sdCal [data-sdg="${x.sdg}"]`).focus();return}
+  if(x.sdask){const v=SD.det[+x.sdask];if(!v)return;const q=`Spiega la scadenza del ${SD_WD.format(sdData(v.d))}: «${v.t}». Chi è tenuto, cosa va fatto, con quale modello o codice tributo, e quali proroghe o eccezioni verificare.`;
+    if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
+    else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener');return}
+  if(x.sdarch){const v=SD.det[+x.sdarch];if(v)apriRicerca({q:v.t.slice(0,80)});return}
+  if(b.id==='sdPrev'||b.id==='sdNext'){SD.mese=sdMeseAdd(SD.mese,b.id==='sdPrev'?-1:1);sdDisegna();return}
+  if(b.id==='sdOggi'){sdVaiOggi();return}
+  if(b.id==='sdPrint')sdStampa()});
+$('#sdCli').addEventListener('change',e=>{SD.cli=e.target.value;sdDisegna()});
 /* ---- BANDI E INCENTIVI: archivio/bandi.json.gz.txt (scripts/bandi.py, open data MIMIT IODL 2.0) ---- */
 const BN={dati:null,carica:null,n:50,cli:[],coll:null,sel:''};
 const BN_REG=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
@@ -1755,7 +1808,7 @@ function route(){
   if(SITO&&v==='chat'){const q=new URLSearchParams(location.hash.split('?')[1]||'').get('q');location.replace('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(q?'?q='+encodeURIComponent(q):''));return} /* e la Chat AI è quella della pagina su claude.ai */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);if(v==='bandi')bnApri();
+  if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);if(v==='bandi')bnApri();if(v==='scadenze')sdApri();
   document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='novita'?'notizie':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const nav=$('nav.tabs'),cur=nav.querySelector('[aria-current]');if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-16;
 }

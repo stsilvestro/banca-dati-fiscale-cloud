@@ -217,6 +217,8 @@ class Scaricamento(unittest.TestCase):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--campione":
         # file di prova per l'anteprima della pagina: mai nel commit
-        main([sys.argv[2], "--minuti", "1"], scarica=Finto(), pausa=0, oggi=OGGI)
+        pagina_28 = campione("giorno_16-12-2026_p1.html").replace("16-12-2026", "28-12-2026")
+        main([sys.argv[2], "--minuti", "1"], scarica=Finto({"npag=1&op=2&entroil=28-12-2026": pagina_28}),
+             pausa=0, oggi=OGGI)
     else:
         unittest.main()
