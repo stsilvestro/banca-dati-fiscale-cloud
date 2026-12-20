@@ -981,6 +981,8 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="temi"><span aria-hidden="true">🔔</span> Temi seguiti <span class="tmbadge" id="tmBadge" hidden></span></button>
           <button type="button" class="chtool" data-tool="istat"><span aria-hidden="true">%</span> Adeguamento ISTAT del canone</button>
           <button type="button" class="chtool" data-tool="registro"><span aria-hidden="true">€</span> Imposta di registro sulle locazioni</button>
+          <button type="button" class="chtool" data-tool="interessi"><span aria-hidden="true">‰</span> Interessi legali</button>
+          <button type="button" class="chtool" data-tool="ravvedimento"><span aria-hidden="true">↺</span> Ravvedimento operoso</button>
           <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
@@ -1184,7 +1186,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3252,7 +3254,8 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('button[da
    (scripts/tabelle_calcoli.py, ogni notte in cloud). Intestazione dalla Carta intestata; «Cliente / riferimento» resta solo in memoria. */
 const CD={cliente:'',foi:undefined,carica:null,
   istat:{canone:'',mese:'',meseRif:'',percentuale:'75',uso:'abitativo',cedolare:false},
-  reg:{atto:'registrazione',tipo:'abitativo',canone:'',scaletta:'',durata:'4',inizio:'',stipula:'',modo:'annuale',iva:false,cedolare:false}};
+  reg:{atto:'registrazione',tipo:'abitativo',canone:'',scaletta:'',durata:'4',inizio:'',stipula:'',modo:'annuale',iva:false,cedolare:false},
+  int:{capitale:'',da:'',a:'',tasso:''},rav:{imposta:'',scadenza:'',versamento:'',termine:''}};
 const CD_NORME={
   tu:{testo:'D.Lgs. 1 agosto 2025, n. 123 (testo unico dell\'imposta di registro, in vigore dal 1/1/2027): artt. 17, 21, 39, 44, 45 e Tariffa Parte I, art. 5',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123'},
   ced:{testo:'D.Lgs. 14 marzo 2011, n. 23, art. 3 (cedolare secca)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2011-03-14;23~art3'},
@@ -3340,23 +3343,112 @@ function vistaRegistro(b,t){t.textContent='Imposta di registro sulle locazioni';
     <label class="chk"><input type="checkbox" data-cd="reg.cedolare"${R.cedolare?' checked':''}> Tutti i locatori hanno la cedolare secca</label></div>
     <p class="note">Calcolo secondo il nuovo testo unico dell'imposta di registro (D.Lgs. 123/2025), in vigore dal 1° gennaio 2027: i versamenti con scadenza precedente non vengono calcolati. Esclusi per ora: cessioni, risoluzioni e subentri.</p></div>
     <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- Interessi legali e ravvedimento (calcoli in calcoli_interessi.js) --- */
+const CD_NORME2={
+  cc:{testo:'Codice civile, art. 1284 (saggio degli interessi legali)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262~art1284'},
+  tu14:{testo:'D.Lgs. 5 novembre 2024, n. 173 (testo unico delle sanzioni tributarie, in vigore dal 1/1/2027, art. 102): art. 14 (ravvedimento) e art. 38 (omessi versamenti)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2024-11-05;173~art14'},
+  d472:{testo:'D.Lgs. 18 dicembre 1997, n. 472, art. 13 (ravvedimento)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-12-18;472~art13'},
+  d471:{testo:'D.Lgs. 18 dicembre 1997, n. 471, art. 13 (ritardati od omessi versamenti)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-12-18;471~art13'},
+  d87:{testo:'D.Lgs. 14 giugno 2024, n. 87, art. 5 (le nuove sanzioni valgono per le violazioni dal 1/9/2024)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2024-06-14;87~art5'},
+  ade:{testo:'Agenzia delle Entrate, scheda «Ravvedimento» (percentuali e tassi legali)',url:'https://www.agenziaentrate.gov.it/portale/schede/accertamenti/ravvedimento-operoso/schedai_ravvedimentooperoso'}};
+const cdPc=x=>(Math.round(x*1000)/1000).toLocaleString('it-IT',{maximumFractionDigits:3})+'%';
+const cdTabTassi={nome:'Tasso legale per anno',fonte:'Decreti del Ministero dell\'economia e delle finanze (art. 1284 c.c.)',aggiornato:''};
+const cdNormeTassi=righe=>righe.some(x=>x.anno===2027)?[CD_NORME.dm]:[];
+const cdRigheTassi=(righe,base)=>righe.map(x=>`${x.anno}: € ${eur(base)} × ${cdPc(x.tasso)} × ${x.giorni} giorni / 36500 = € ${eur(x.interessi)}`);
+/* --- Interessi legali --- */
+function cdIntCalc(){const I=CD.int,t=cdNum(I.tasso);return CINT.interessiLegali({capitale:cdNum(I.capitale),da:I.da,a:I.a,tassoFisso:isNaN(t)?undefined:t},cdTasso)}
+function cdIntHtml(){const r=cdIntCalc();if(!r.ok)return`<p class="warn">${esc(r.errore)}</p>`;
+  return `<table class="fgres"><tr><th>Anno</th><th>Giorni</th><th>Tasso</th><th>Interessi</th></tr>${r.righe.map(x=>`<tr><td>${x.anno}</td><td>${x.giorni}</td><td>${cdPc(x.tasso)}</td><td>€ ${eur(x.interessi)}</td></tr>`).join('')}
+    <tr><td colspan="3"><b>Totale interessi</b></td><td><b>€ ${eur(r.totale)}</b></td></tr><tr><td colspan="3">Capitale più interessi</td><td>€ ${eur(r.montante)}</td></tr></table>
+    <p class="note">Interesse semplice, anno di 365 giorni, giorni contati dal giorno dopo la data iniziale. Non calcola la capitalizzazione né gli interessi di mora delle transazioni commerciali.</p>
+    <div class="row"><button type="button" data-cdpdf="interessi">Prospetto PDF</button></div>`}
+function cdIntProspetto(){const I=CD.int,r=cdIntCalc(),cap=cdNum(I.capitale),fisso=String(I.tasso).trim()!=='';
+  return {titolo:'Interessi legali',
+    esito:{risultato:`Interessi: € ${eur(r.totale)}\nCapitale più interessi: € ${eur(r.montante)}`,cosaFare:[],
+      spiegazione:`Interessi su € ${eur(cap)} dal ${cdData(I.da)} al ${cdData(I.a)} (${r.giorni} giorni), ${fisso?`al tasso fisso del ${cdPc(cdNum(I.tasso))}`:'al tasso legale in vigore in ciascun anno'}.`},
+    avvisi:[],
+    tecnico:{dati:[['Capitale',`€ ${eur(cap)}`],['Dal',cdData(I.da)],['Al',cdData(I.a)],['Tasso',fisso?`fisso ${cdPc(cdNum(I.tasso))}`:'tasso legale di ciascun anno']],
+      tabelle:fisso?[]:[cdTabTassi],passaggi:[...cdRigheTassi(r.righe,cap),`Totale (arrotondato al centesimo): € ${eur(r.totale)}`],
+      norme:[CD_NORME2.cc,...(fisso?[]:cdNormeTassi(r.righe))]}}}
+function vistaInteressi(b,t){t.textContent='Interessi legali';const I=CD.int;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Dati</h4><div class="stform fggrid">
+    <label>Capitale (€)<input type="text" inputmode="decimal" data-cd="int.capitale" value="${esc(I.capitale)}" placeholder="es. 10.000,00"></label>
+    <label>Dal<input type="date" data-cd="int.da" value="${esc(I.da)}"></label>
+    <label>Al<input type="date" data-cd="int.a" value="${esc(I.a)}"></label>
+    <label>Tasso fisso % (facoltativo)<input type="text" inputmode="decimal" data-cd="int.tasso" value="${esc(I.tasso)}" placeholder="vuoto = tasso legale dell'anno"></label></div>
+    <p class="note">Tasso legale dell'art. 1284 del codice civile, fissato ogni anno con decreto del Ministero dell'economia: ${esc(TASSI_LEGALI.slice(-3).map(([y,v])=>`${y} ${cdPc(v)}`).join(' · '))}.</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- Ravvedimento --- */
+function cdRavCalc(){const R=CD.rav;return CINT.ravvedimento({imposta:cdNum(R.imposta),scadenza:R.scadenza,versamento:R.versamento,termineDichiarazione:R.termine},cdTasso)}
+const cdRavRegole=r=>r.nuovo?'violazioni dal 1° settembre 2024 (sanzione piena 25%)':'violazioni prima del 1° settembre 2024 (sanzione piena 30%)';
+function cdRavHtml(){const r=cdRavCalc();if(!r.ok)return`<p class="warn">${esc(r.errore)}</p>`;
+  return `<table class="fgres"><tr><td>Giorni di ritardo</td><td><b>${r.giorni}</b></td></tr><tr><td>Regole</td><td>${esc(cdRavRegole(r))}</td></tr>
+    <tr><td>Sanzione ridotta</td><td>${esc(cdPc(r.base))} × ${esc(r.frazione)} = <b>${esc(cdPc(r.perc))}</b> = € ${eur(r.sanzione)}</td></tr>
+    <tr><td>Interessi legali</td><td>€ ${eur(r.interessi)}</td></tr><tr><td><b>Totale da versare</b></td><td><b>€ ${eur(r.totale)}</b></td></tr></table>
+    ${r.avvisi.map(a=>`<p class="warn">${esc(a)}</p>`).join('')}
+    <p class="note">${r.disciplina==='tu'?'Versamento dal 2027: testo unico delle sanzioni tributarie (D.Lgs. 173/2024, artt. 14 e 38).':r.disciplina==='vigente'?'Versamento entro il 2026: D.Lgs. 472/1997, art. 13, e D.Lgs. 471/1997, art. 13. Dal 2027 le stesse regole sono nel testo unico D.Lgs. 173/2024.':'Regole precedenti al D.Lgs. 87/2024 (art. 5).'}</p>
+    <div class="row"><button type="button" data-cdpdf="ravvedimento">Prospetto PDF</button><button type="button" class="ghost" data-cdxls>Scarica in Excel</button></div>`}
+function cdRavNorme(r){const n=r.disciplina==='tu'?[CD_NORME2.tu14]:r.disciplina==='vigente'?[CD_NORME2.d472,CD_NORME2.d471]:[{...CD_NORME2.d472,testo:CD_NORME2.d472.testo+', nel testo anteriore al D.Lgs. 87/2024'},{...CD_NORME2.d471,testo:CD_NORME2.d471.testo+', nel testo anteriore al D.Lgs. 87/2024'}];
+  return [...n,CD_NORME2.d87,CD_NORME2.ade,CD_NORME2.cc,...cdNormeTassi(r.righe)]}
+function cdRavProspetto(){const R=CD.rav,r=cdRavCalc(),I=cdNum(R.imposta);
+  return {titolo:'Ravvedimento operoso per omesso o tardivo versamento',
+    esito:{risultato:`Totale da versare: € ${eur(r.totale)}\nImposta € ${eur(I)} · sanzione ridotta € ${eur(r.sanzione)} · interessi € ${eur(r.interessi)}`,
+      cosaFare:[`Versare insieme imposta, sanzione ridotta e interessi con il modello F24 il ${cdData(R.versamento)}: con una data diversa gli importi cambiano.`,
+        'Indicare nel modello F24 i codici tributo dell\'imposta, della sanzione da ravvedimento e degli interessi previsti per quel tributo.'],
+      spiegazione:`Il versamento avviene con ${r.giorni} giorni di ritardo. La sanzione del ${cdPc(r.base)} si riduce a ${r.frazione}: ${cdPc(r.perc)} dell'imposta. Gli interessi si calcolano al tasso legale, giorno per giorno, dalla scadenza al versamento.`},
+    avvisi:r.avvisi,
+    tecnico:{dati:[['Imposta non versata',`€ ${eur(I)}`],['Scadenza del versamento',cdData(R.scadenza)],['Data del ravvedimento',cdData(R.versamento)],['Termine della dichiarazione dell\'anno',r.termine?cdData(r.termine):'non indicato'],['Regole',cdRavRegole(r)]],
+      tabelle:[cdTabTassi],
+      passaggi:[`Giorni di ritardo: ${r.giorni}`,`Sanzione: ${cdPc(r.base)} × ${r.frazione} = ${cdPc(r.perc)}; € ${eur(I)} × ${cdPc(r.perc)} = € ${eur(r.sanzione)}`,...cdRigheTassi(r.righe,I),`Totale: € ${eur(I)} + € ${eur(r.sanzione)} + € ${eur(r.interessi)} = € ${eur(r.totale)}`],
+      norme:cdRavNorme(r)}}}
+function vistaRavvedimento(b,t){t.textContent='Ravvedimento operoso';const R=CD.rav;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Omesso o tardivo versamento</h4><div class="stform fggrid">
+    <label>Imposta non versata (€)<input type="text" inputmode="decimal" data-cd="rav.imposta" value="${esc(R.imposta)}" placeholder="es. 1.000,00"></label>
+    <label>Scadenza del versamento<input type="date" data-cd="rav.scadenza" value="${esc(R.scadenza)}"></label>
+    <label>Data del ravvedimento<input type="date" data-cd="rav.versamento" value="${esc(R.versamento)}"></label>
+    <label>Termine della dichiarazione dell'anno (facoltativo)<input type="date" data-cd="rav.termine" value="${esc(R.termine)}"></label></div>
+    <p class="note">Il termine della dichiarazione serve per la riduzione a 1/8 (fino a quel giorno) o a 1/7: è il termine di presentazione della dichiarazione relativa all'anno in cui è stata commessa la violazione. Se manca, si usa un anno dalla scadenza. Esclusi: dichiarazioni tardive o infedeli, cumulo giuridico, ravvedimento parziale.</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+async function cdRavXls(){const R=CD.rav,r=cdRavCalc();if(!r.ok){toast('Completa prima i dati del ravvedimento');return}if(!await xlsLib())return;
+  const n0=15,nN=n0+r.righe.length-1;
+  const post='IF(B7<=14,B7*0.125/15/10,IF(B7<=30,0.0125,IF(B7<=90,0.125/9,IF(IF(B6<>"",B5<=B6,B7<=365),0.25/8,0.25/7))))',pre='IF(B7<=14,B7*0.01/10,IF(B7<=30,0.015,IF(B7<=90,0.15/9,IF(B7<=365,0.3/8,IF(B7<=730,0.3/7,0.3/6)))))';
+  const rows=[['Ravvedimento operoso per omesso o tardivo versamento'],[],
+    ['Imposta non versata (€) - modificabile',{v:cdNum(R.imposta),z:EUR}],['Scadenza del versamento - modificabile',xlsData(R.scadenza)],['Data del ravvedimento - modificabile',xlsData(R.versamento)],
+    ['Termine della dichiarazione dell\'anno (facoltativo)',r.termine?xlsData(r.termine):''],
+    ['Giorni di ritardo',{f:'MAX(0,B5-B4)',v:r.giorni}],
+    ['Regole',{f:'IF(B4>=DATE(2024,9,1),"violazioni dal 1/9/2024: sanzione piena 25%","violazioni prima del 1/9/2024: sanzione piena 30%")',t:'s',v:r.nuovo?'violazioni dal 1/9/2024: sanzione piena 25%':'violazioni prima del 1/9/2024: sanzione piena 30%'}],
+    ['Sanzione ridotta (% dell\'imposta)',{f:`IF(B7<=0,0,IF(B4>=DATE(2024,9,1),${post},${pre}))`,v:r.perc/100,z:'0.000%'}],
+    ['Sanzione ridotta (€)',{f:'ROUND(B3*B9,2)',v:r.sanzione,z:EUR}],
+    ['Interessi legali (€)',{f:`ROUND(SUM(F${n0}:F${nN}),2)`,v:r.interessi,z:EUR}],
+    ['Totale da versare (€)',{f:'B3+B10+B11',v:r.totale,z:EUR}],[],
+    ['Anno','Dal','Al','Tasso legale % (modificabile)','Giorni','Interessi (€)']];
+  r.righe.forEach((x,i)=>{const k=n0+i;rows.push([x.anno,xlsData(`${x.anno}-01-01`),xlsData(`${x.anno}-12-31`),x.tasso,{f:`MAX(0,MIN(C${k},$B$5)-MAX(B${k}-1,$B$4))`,v:x.giorni},{f:`$B$3*D${k}*E${k}/36500`,v:x.interessi,z:EUR}])});
+  rows.push([],['Note'],
+    ['Sanzione per omesso versamento: D.Lgs. 173/2024 art. 38 (dal 2027; prima D.Lgs. 471/1997 art. 13). Riduzioni: D.Lgs. 173/2024 art. 14 (prima D.Lgs. 472/1997 art. 13).'],
+    ['Violazioni prima del 1/9/2024: regole precedenti (D.Lgs. 87/2024, art. 5), con le soglie di uno e due anni della scheda «Ravvedimento» dell\'Agenzia delle Entrate.'],
+    ['Termine della dichiarazione: se indicato, la riduzione è 1/8 fino a quel giorno; se vuoto, si usa un anno dalla scadenza.'],
+    ['Interessi: imposta × tasso legale × giorni / 36500, anno per anno.'],
+    [`Calcolo generato dalla banca dati dello studio il ${new Date().toLocaleDateString('it-IT')}: calcolo indicativo, da verificare dal professionista sul caso concreto.`]);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsSheet(rows,[46,16,14,26,10,14]),'Ravvedimento');
+  await xlsScarica(wb,`Ravvedimento ${R.scadenza}`)}
 /* --- comune --- */
-function cdOut(){const o=$('#cdOut');if(!o)return;o.innerHTML=stVista==='istat'?cdIstatHtml():cdRegHtml()}
-function cdStampa(tipo){const p=tipo==='istat'?cdIstatProspetto():cdRegProspetto(),oggi=new Date();
+const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()]};
+function cdOut(){const o=$('#cdOut');if(!o||!CD_VISTE[stVista])return;o.innerHTML=CD_VISTE[stVista][0]()}
+function cdStampa(tipo){const p=CD_VISTE[tipo][1](),oggi=new Date();
   const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
   s.hidden=false;document.body.classList.add('cdp');window.print()}
 addEventListener('afterprint',()=>{if(!document.body.classList.contains('cdp'))return;document.body.classList.remove('cdp');const s=$('#cdStampa');s.hidden=true;s.innerHTML=''});
-$('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-cd]');if(!x||(stVista!=='istat'&&stVista!=='registro'))return;
+$('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-cd]');if(!x||!CD_VISTE[stVista])return;
   const k=x.dataset.cd,v=x.type==='checkbox'?x.checked:x.value;if(k==='cliente'){CD.cliente=v;return}
   const[a,c]=k.split('.');CD[a][c]=v;
   if(k==='istat.mese'&&v)CD.istat.meseRif=cdMesePrima(v),$('[data-cd="istat.meseRif"]').value=CD.istat.meseRif;
   if(k==='reg.atto'){stRender();return}
   cdOut()});
-$('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdpdf],[data-cdcarta]');if(!b)return;
-  if(b.dataset.cdcarta!=null){stApri('carta');return}cdStampa(b.dataset.cdpdf)});
+$('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdpdf],[data-cdcarta],[data-cdxls]');if(!b)return;
+  if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
