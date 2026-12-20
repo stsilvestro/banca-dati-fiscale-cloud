@@ -1,6 +1,6 @@
 # Pagina Scadenze: calendario del mese con tutte le materie
 
-Data: 20/12/2026. Stato: da approvare.
+Data: 20/12/2026. Stato: approvato dall'utente il 20/12/2026.
 
 ## Perché
 
