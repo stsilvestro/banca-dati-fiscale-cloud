@@ -985,6 +985,8 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="ravvedimento"><span aria-hidden="true">↺</span> Ravvedimento operoso</button>
           <button type="button" class="chtool" data-tool="iva"><span aria-hidden="true">±</span> IVA e scorporo</button>
           <button type="button" class="chtool" data-tool="ritenuta"><span aria-hidden="true">−</span> Ritenuta d'acconto</button>
+          <button type="button" class="chtool" data-tool="simforf"><span aria-hidden="true">◔</span> Simulatore forfetario</button>
+          <button type="button" class="chtool" data-tool="forford"><span aria-hidden="true">⚖</span> Forfetario o ordinario</button>
           <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
@@ -1188,7 +1190,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_forfetario.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3258,7 +3260,9 @@ const CD={cliente:'',foi:undefined,carica:null,
   istat:{canone:'',mese:'',meseRif:'',percentuale:'75',uso:'abitativo',cedolare:false},
   reg:{atto:'registrazione',tipo:'abitativo',canone:'',scaletta:'',durata:'4',inizio:'',stipula:'',modo:'annuale',iva:false,cedolare:false},
   int:{capitale:'',da:'',a:'',tasso:''},rav:{imposta:'',scadenza:'',versamento:'',termine:''},
-  iva:{imp:'',al:'22',tot:'',alS:'22'},rit:{compenso:'',tipo:'autonomo',rivalsa:'0',iva:'22'}};
+  iva:{imp:'',al:'22',tot:'',alS:'22'},rit:{compenso:'',tipo:'autonomo',rivalsa:'0',iva:'22'},
+  sim:{anno:String(new Date().getFullYear()),r1:'',r2:'',r3:'',coef:'',gest:'gs',gsal:'26.07',start:false,rid:false},
+  cf:{ric:'',coef:'',aliq:'15',costi:'',inps:'26.07',fissi:'',add:''}};
 const CD_NORME={
   tu:{testo:'D.Lgs. 1 agosto 2025, n. 123 (testo unico dell\'imposta di registro, in vigore dal 1/1/2027): artt. 17, 21, 39, 44, 45 e Tariffa Parte I, art. 5',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123'},
   ced:{testo:'D.Lgs. 14 marzo 2011, n. 23, art. 3 (cedolare secca)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2011-03-14;23~art3'},
@@ -3494,8 +3498,130 @@ function vistaRitenuta(b,t){t.textContent='Ritenuta d\'acconto';const R=CD.rit;
     <label>Aliquota IVA (%)<input type="text" inputmode="decimal" data-cd="rit.iva" value="${esc(R.iva)}"></label></div>
     <p class="note">Ritenuta del 20% sul lavoro autonomo (art. 25 D.P.R. 600/1973) e del 23% sul 50% delle provvigioni, o sul 20% se l'agente ha dipendenti o terzi (art. 25-bis). La base comprende la rivalsa INPS e non l'IVA.</p></div>
     <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- Regime forfetario: simulatore e confronto con l'ordinario (calcoli in calcoli_forfetario.js) --- */
+const CD_NORME4={
+  l190:{testo:'L. 23 dicembre 2014, n. 190, art. 1, commi 54-89 (regime forfetario: c. 54 soglia di 85.000 euro; c. 64 reddito, imposta sostitutiva del 15% e deduzione dei contributi versati; c. 65 aliquota del 5%; c. 71 uscita oltre 100.000 euro; c. 77 riduzione contributiva del 35%)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-12-23;190~art1'},
+  i14:{testo:'INPS, circolare n. 14 del 9/2/2026 (artigiani e commercianti 2026: minimale 18.808 euro, aliquote 24% e 24,48%, un punto in più oltre 56.224 euro, massimale 122.295 euro per gli iscritti dal 1996, rate del minimale)',url:'https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.02.circolare-numero-14-del-09-02-2026_15162.html'},
+  i8:{testo:'INPS, circolare n. 8 del 3/2/2026 (Gestione separata 2026: professionisti 26,07%, massimale 122.295 euro)',url:'https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.02.circolare-numero-8-del-03-02-2026_15153.html'},
+  rr:{testo:'Agenzia delle Entrate, istruzioni al modello Redditi 2026 PF, fascicolo 2, «INPS - Modalità di calcolo degli acconti» (due acconti di pari importo: artigiani e commercianti sul reddito eccedente il minimale dell\'anno precedente, Gestione separata sull\'80% del reddito dell\'anno precedente)',url:'https://www.agenziaentrate.gov.it/portale/documents/d/guest/pf2_istruzioni_2026_agg-13-05-2026'},
+  ade:{testo:'Agenzia delle Entrate, scheda «Imposte sui redditi» (acconto dovuto oltre 51,65 euro; unico entro il 30 novembre sotto 257,52 euro, altrimenti in due rate)',url:'https://www.agenziaentrate.gov.it/portale/schede/pagamenti/imposte-sui-redditi/cosa-imposte-sui-redditi'},
+  r93:{testo:'Agenzia delle Entrate, risoluzione n. 93/E del 12/11/2019 (acconti in due rate del 50% per i soggetti ISA, forfetari compresi)',url:'https://www.agenziaentrate.gov.it/portale/documents/20143/2139920/Risoluzione+n.+93+del+12+novembre+2019.pdf/731cf395-788b-06d4-4d6b-f8f69be11928'},
+  tuir13:{testo:'D.P.R. 22 dicembre 1986, n. 917, art. 13, c. 5 e 5-ter (detrazione per redditi di lavoro autonomo e d\'impresa minore; 50 euro in più oltre 11.000 e fino a 17.000 euro)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art13'},
+  tuir10:{testo:'D.P.R. 22 dicembre 1986, n. 917, art. 10, c. 1, lett. e (contributi previdenziali obbligatori deducibili)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art10'}};
+const cdAvvisoTuir='Esiste ora anche il testo unico delle imposte sui redditi (D.Lgs. 117/2026): il calcolo dell\'IRPEF cita il TUIR (D.P.R. 917/1986), da cui scaglioni e detrazioni sono stati letti; controllare l\'articolo corrispondente.';
+const cdAvvisoInps=`Valori contributivi INPS ${CFORF.INPS.anno} (circolari n. 14/2026 e n. 8/2026), usati anche per gli anni successivi: l'INPS pubblica i nuovi valori di solito a febbraio.`;
+const cdGest=g=>CFORF.GESTIONI[g]||'';
+const cdVuoto=v=>String(v??'').trim()==='';
+/* --- Simulatore del regime forfetario --- */
+function cdSimCalc(){const S=CD.sim;if(cdVuoto(S.r1))return{ok:false,errore:'Inserisci i ricavi del primo anno.'};
+  return CFORF.simula({anno:Number(S.anno),ricavi:[S.r1,S.r2,S.r3].map(v=>cdVuoto(v)?0:cdNum(v)),coef:cdNum(S.coef),gestione:S.gest,gsAliquota:cdNum(S.gsal),start:!!S.start,riduzione:!!S.rid})}
+const cdEur=v=>v<0?`− € ${eur(-v)}`:`€ ${eur(v)}`;
+function cdSimHtml(){const r=cdSimCalc();if(!r.ok)return`<p class="note">${esc(r.errore)}</p>`;
+  return `<table class="fgres"><tr><td><b>Anno</b></td><td><b>Ricavi</b></td><td><b>Reddito forfetario</b></td><td><b>Contributi dell'anno</b></td><td><b>Imposta sostitutiva</b></td><td><b>Da accantonare</b></td></tr>
+    ${r.anni.map(a=>`<tr><td>${a.anno}</td><td>€ ${eur(a.ricavi)}</td><td>€ ${eur(a.reddito)}</td><td>€ ${eur(a.contributi)}</td><td>€ ${eur(a.imposta)} (${a.aliquota}%)</td><td><b>€ ${eur(a.accantonare)}</b></td></tr>`).join('')}</table>
+    <h4>Calendario dei versamenti</h4><table class="fgres">${r.eventi.map(e=>`<tr><td>${cdData(e.data)}</td><td>${esc(e.cosa)}</td><td>${cdEur(e.importo)}</td></tr>`).join('')}</table>
+    ${[...r.avvisi].map(a=>`<p class="warn">${esc(a)}</p>`).join('')}
+    <p class="note">Date di legge: se cadono di sabato o di giorno festivo il versamento slitta al primo giorno lavorativo successivo (nel 2026 la prima rata del minimale scade il 18 maggio). Saldo e primo acconto al 30 giugno senza la maggiorazione dello 0,40% per il 30 luglio. Esclusi: rateizzazione, compensazioni, altri redditi, requisiti e cause di esclusione dal regime.</p>
+    <div class="row"><button type="button" data-cdpdf="simforf">Prospetto PDF</button></div>`}
+function cdSimProspetto(){const S=CD.sim,r=cdSimCalc(),co=cdNum(S.coef),gs=S.gest==='gs';
+  return {titolo:'Simulatore del regime forfetario',
+    esito:{risultato:r.anni.map(a=>`${a.anno}: contributi € ${eur(a.contributi)}, imposta sostitutiva € ${eur(a.imposta)}, da accantonare € ${eur(a.accantonare)}`).join('\n'),
+      cosaFare:['Accantonare ogni anno i contributi e l\'imposta indicati e versarli con il modello F24 alle date del calendario.','Quando l\'INPS pubblica i valori del nuovo anno (di solito a febbraio), rifare il calcolo.'],
+      spiegazione:`Il reddito forfetario è dato dai ricavi per il coefficiente di redditività del ${cdAl(co)}. L'imposta sostitutiva del ${r.anni[0].aliquota}% si calcola sul reddito meno i contributi versati nell'anno. Contributi: ${cdGest(S.gest)}${!gs&&S.rid?', con la riduzione del 35%':''}; gli acconti dei contributi sono pari ${gs?'all\'80% del reddito dell\'anno prima per l\'aliquota':'al contributo dovuto sul reddito oltre il minimale dell\'anno prima'}, in due rate uguali.`},
+    avvisi:[...r.avvisi.filter(a=>a!==cdAvvisoInps&&!/^Contributi calcolati/.test(a)),cdAvvisoInps,'Massimale contributivo usato: 122.295 euro (iscritti dal 1996). Per artigiani e commercianti con anzianità contributiva prima del 1996 il massimale è 93.707 euro.','Date di legge: se cadono di sabato o di giorno festivo il versamento slitta al primo giorno lavorativo successivo.'],
+    tecnico:{dati:[['Primo anno',String(S.anno)],['Ricavi',r.anni.map(a=>`${a.anno} € ${eur(a.ricavi)}`).join(' · ')],['Coefficiente di redditività',cdAl(co)],['Gestione previdenziale',cdGest(S.gest)],
+        gs?['Aliquota Gestione separata',cdAl(cdNum(S.gsal))]:['Riduzione contributiva del 35%',S.rid?'sì':'no'],['Imposta sostitutiva',S.start?'5% (nuova attività)':'15%']],
+      tabelle:[{nome:`Valori contributivi INPS ${CFORF.INPS.anno}`,fonte:'circolari INPS n. 14/2026 e n. 8/2026',aggiornato:''}],
+      passaggi:[...r.anni.map(a=>`${a.anno}: reddito € ${eur(a.ricavi)} × ${cdAl(co)} = € ${eur(a.reddito)}; contributi dell'anno € ${eur(a.contributi)}${a.fisso?` (sul minimale € ${eur(a.fisso)}, oltre il minimale € ${eur(a.variabile)})`:''}; contributi versati nell'anno € ${eur(a.versati)}; imposta (€ ${eur(a.reddito)} − € ${eur(a.versati)}) × ${a.aliquota}% = € ${eur(a.imposta)}`),
+        ...r.eventi.map(e=>`${cdData(e.data)} · ${e.cosa}: ${cdEur(e.importo)}`)],
+      norme:[CD_NORME4.l190,gs?CD_NORME4.i8:CD_NORME4.i14,CD_NORME4.rr,CD_NORME4.ade,CD_NORME4.r93]}}}
+function vistaSimForf(b,t){t.textContent='Simulatore forfetario';const S=CD.sim,gs=S.gest==='gs';
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Dati</h4><div class="stform fggrid">
+    <label>Primo anno<input type="text" inputmode="numeric" data-cd="sim.anno" value="${esc(S.anno)}"></label>
+    <label>Coefficiente di redditività (%)<input type="text" inputmode="decimal" data-cd="sim.coef" value="${esc(S.coef)}" placeholder="dall'allegato 4, secondo il codice ATECO"></label>
+    <label>Ricavi o compensi del 1° anno (€)<input type="text" inputmode="decimal" data-cd="sim.r1" value="${esc(S.r1)}" placeholder="es. 40.000,00"></label>
+    <label>Ricavi del 2° anno (€)<input type="text" inputmode="decimal" data-cd="sim.r2" value="${esc(S.r2)}" placeholder="vuoto = zero"></label>
+    <label>Ricavi del 3° anno (€)<input type="text" inputmode="decimal" data-cd="sim.r3" value="${esc(S.r3)}" placeholder="vuoto = zero"></label>
+    <label>Gestione previdenziale<select data-cd="sim.gest">${Object.entries(CFORF.GESTIONI).map(([k,v])=>`<option value="${k}"${S.gest===k?' selected':''}>${esc(v)}</option>`).join('')}</select></label>
+    ${gs?`<label>Aliquota Gestione separata (%)<input type="text" inputmode="decimal" data-cd="sim.gsal" value="${esc(S.gsal)}"></label>`:`<label class="chk"><input type="checkbox" data-cd="sim.rid"${S.rid?' checked':''}> Riduzione contributiva del 35% (c. 77)</label>`}
+    <label class="chk"><input type="checkbox" data-cd="sim.start"${S.start?' checked':''}> Nuova attività: imposta al 5% (c. 65)</label></div>
+    <p class="note">Coefficiente di redditività: allegato 4 della L. 190/2014, secondo il codice ATECO dell'attività. Gestione separata 2026: 26,07% per i professionisti senza altra copertura (circolare INPS n. 8/2026). Artigiani e commercianti: contributi fissi sul minimale di 18.808 euro e percentuale sul reddito oltre il minimale (circolare INPS n. 14/2026).</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+/* --- Forfetario o ordinario --- */
+function cdCfCalc(){const C=CD.cf;return CFORF.confronto({ricavi:cdNum(C.ric),coef:cdNum(C.coef),aliquota:Number(C.aliq),costi:cdVuoto(C.costi)?0:cdNum(C.costi),inpsAliquota:cdNum(C.inps),contributiFissi:cdVuoto(C.fissi)?null:cdNum(C.fissi),addizionali:cdVuoto(C.add)?0:cdNum(C.add)})}
+const cdCfMeglio=r=>r.ricavi>100000?'forfetario non applicabile: ricavi oltre 100.000 euro':r.ricavi>85000?'forfetario non applicabile dall\'anno successivo: ricavi oltre 85.000 euro':r.differenza>=0?'forfetario':'ordinario';
+function cdCfHtml(){const r=cdCfCalc();if(!r.ok)return`<p class="note">${esc(r.errore)}</p>`;const F=r.forf,O=r.ord;
+  return `<table class="fgres"><tr><td></td><td><b>Forfetario</b></td><td><b>Ordinario</b></td></tr>
+    <tr><td>Reddito</td><td>€ ${eur(F.reddito)}</td><td>€ ${eur(O.reddito)}</td></tr>
+    <tr><td>Contributi INPS</td><td>€ ${eur(F.contributi)}</td><td>€ ${eur(O.contributi)}</td></tr>
+    <tr><td>Reddito imponibile</td><td>€ ${eur(F.imponibile)}</td><td>€ ${eur(O.imponibile)}</td></tr>
+    <tr><td>Imposta</td><td>sostitutiva ${r.aliquota}%: € ${eur(F.imposta)}</td><td>IRPEF lorda € ${eur(O.lorda)} − detrazione € ${eur(O.detrazione)} = € ${eur(O.netta)}</td></tr>
+    <tr><td>Addizionali</td><td>—</td><td>€ ${eur(O.addizionali)}</td></tr>
+    <tr><td><b>Imposte e contributi</b></td><td><b>€ ${eur(F.totale)}</b></td><td><b>€ ${eur(O.totale)}</b></td></tr>
+    <tr><td><b>Differenza (ordinario − forfetario)</b></td><td colspan="2"><b>${cdEur(r.differenza)}</b>: più conveniente il ${esc(cdCfMeglio(r))}</td></tr></table>
+    ${r.avvisi.map(a=>`<p class="warn">${esc(a)}</p>`).join('')}
+    <p class="note">Confronto semplificato su un anno, con gli stessi ricavi nei due regimi: i contributi dedotti sono quelli dovuti per l'anno (la legge deduce quelli versati). Esclusi: IVA, IRAP, altre detrazioni e crediti, acconti, altri redditi, requisiti e cause di esclusione dal forfetario.</p>
+    <div class="row"><button type="button" data-cdpdf="forford">Prospetto PDF</button><button type="button" class="ghost" data-cdxls="forford">Scarica in Excel</button></div>`}
+function cdCfProspetto(){const C=CD.cf,r=cdCfCalc(),F=r.forf,O=r.ord,fx=!cdVuoto(C.fissi);
+  return {titolo:'Regime forfetario o regime ordinario: confronto',
+    esito:{risultato:`Forfetario: € ${eur(F.totale)}\nOrdinario: € ${eur(O.totale)}\nDifferenza: ${cdEur(r.differenza)}, più conveniente il ${cdCfMeglio(r)}`,cosaFare:[],
+      spiegazione:`Con ricavi di € ${eur(r.ricavi)}, il forfetario tassa il ${cdAl(r.coef)} dei ricavi con l'imposta sostitutiva del ${r.aliquota}%; l'ordinario tassa ricavi meno costi con l'IRPEF a scaglioni e le addizionali. In entrambi i casi si deducono i contributi INPS.`},
+    avvisi:[...r.avvisi,'Confronto semplificato su un anno: i contributi dedotti sono quelli dovuti per l\'anno, mentre la legge deduce quelli versati nell\'anno (L. 190/2014, art. 1, c. 64; TUIR art. 10).',cdAvvisoTuir],
+    tecnico:{dati:[['Ricavi o compensi',`€ ${eur(r.ricavi)}`],['Coefficiente di redditività',cdAl(r.coef)],['Imposta sostitutiva',cdAl(r.aliquota)],['Costi effettivi (ordinario)',`€ ${eur(cdVuoto(C.costi)?0:cdNum(C.costi))}`],
+        fx?['Contributi INPS fissi',`€ ${eur(cdNum(C.fissi))}`]:['Aliquota contributiva INPS',cdAl(cdNum(C.inps))],['Addizionali regionale e comunale',cdAl(cdVuoto(C.add)?0:cdNum(C.add))]],
+      tabelle:[{nome:'Scaglioni IRPEF 23% fino a 28.000, 33% fino a 50.000, 43% oltre',fonte:'art. 11 TUIR',aggiornato:''}],
+      passaggi:[`Forfetario: reddito € ${eur(r.ricavi)} × ${cdAl(r.coef)} = € ${eur(F.reddito)}; contributi € ${eur(F.contributi)}; imponibile € ${eur(F.imponibile)}; imposta × ${r.aliquota}% = € ${eur(F.imposta)}; totale € ${eur(F.totale)}`,
+        `Ordinario: reddito € ${eur(O.reddito)}; contributi € ${eur(O.contributi)}; imponibile € ${eur(O.imponibile)}`,
+        `IRPEF lorda € ${eur(O.lorda)}; detrazione art. 13 c. 5${O.imponibile>11000&&O.imponibile<=17000?' e 5-ter':''} € ${eur(O.detrazione)}; IRPEF netta € ${eur(O.netta)}; addizionali € ${eur(O.addizionali)}; totale € ${eur(O.totale)}`,
+        `Differenza: € ${eur(O.totale)} − € ${eur(F.totale)} = ${cdEur(r.differenza)}`],
+      norme:[CD_NORME4.l190,CD_NORME3.tuir11,CD_NORME4.tuir13,CD_NORME4.tuir10,CD_NORME4.i8]}}}
+function vistaForfOrd(b,t){t.textContent='Forfetario o ordinario';const C=CD.cf;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Dati</h4><div class="stform fggrid">
+    <label>Ricavi o compensi (€)<input type="text" inputmode="decimal" data-cd="cf.ric" value="${esc(C.ric)}" placeholder="es. 50.000,00"></label>
+    <label>Coefficiente di redditività (%)<input type="text" inputmode="decimal" data-cd="cf.coef" value="${esc(C.coef)}" placeholder="dall'allegato 4, secondo il codice ATECO"></label>
+    <label>Imposta sostitutiva<select data-cd="cf.aliq"><option value="15"${C.aliq==='15'?' selected':''}>15%</option><option value="5"${C.aliq==='5'?' selected':''}>5% (nuova attività)</option></select></label>
+    <label>Costi effettivi nel regime ordinario (€)<input type="text" inputmode="decimal" data-cd="cf.costi" value="${esc(C.costi)}" placeholder="vuoto = zero"></label>
+    <label>Aliquota contributiva INPS (%)<input type="text" inputmode="decimal" data-cd="cf.inps" value="${esc(C.inps)}"></label>
+    <label>Contributi INPS fissi (€, facoltativo)<input type="text" inputmode="decimal" data-cd="cf.fissi" value="${esc(C.fissi)}" placeholder="se compilato sostituisce l'aliquota"></label>
+    <label>Addizionali regionale e comunale (%)<input type="text" inputmode="decimal" data-cd="cf.add" value="${esc(C.add)}" placeholder="quelle del cliente; vuoto = zero"></label></div>
+    <p class="note">Aliquota proposta: Gestione separata 2026, 26,07% (circolare INPS n. 8/2026). Per artigiani e commercianti indica nei contributi fissi l'importo dell'anno. IRPEF del regime ordinario: art. 11 e art. 13, c. 5 e 5-ter, TUIR.</p></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+async function cdCfXls(){const C=CD.cf,r=cdCfCalc();if(!r.ok){toast('Completa prima i dati del confronto');return}if(!await xlsLib())return;const F=r.forf,O=r.ord,fx=!cdVuoto(C.fissi);
+  const rows=[['Regime forfetario o regime ordinario: confronto semplificato (persona fisica)','','','Scaglioni IRPEF (art. 11 TUIR)','Aliquota %'],
+    ['Dati (modificabili)','','',{v:28000,z:'#,##0'},23],
+    ['Ricavi o compensi (€)',{v:r.ricavi,z:EUR},'',{v:50000,z:'#,##0'},33],
+    ['Coefficiente di redditività (%)',r.coef,'','oltre',43],
+    ['Imposta sostitutiva (%)',r.aliquota],
+    ['Costi effettivi nel regime ordinario (€)',{v:cdVuoto(C.costi)?0:cdNum(C.costi),z:EUR}],
+    ['Aliquota contributiva INPS (%)',cdVuoto(C.inps)?0:cdNum(C.inps)],
+    ['Contributi INPS fissi (€): se compilato sostituisce l\'aliquota',fx?{v:cdNum(C.fissi),z:EUR}:''],
+    ['Addizionali regionale e comunale (%)',cdVuoto(C.add)?0:cdNum(C.add)],[],
+    ['REGIME FORFETARIO'],
+    ['Reddito (ricavi × coefficiente)',{f:'ROUND(B3*B4/100,2)',v:F.reddito,z:EUR}],
+    ['Contributi INPS',{f:'IF(B8<>"",B8,ROUND(B12*B7/100,2))',v:F.contributi,z:EUR}],
+    ['Reddito imponibile',{f:'MAX(0,B12-B13)',v:F.imponibile,z:EUR}],
+    ['Imposta sostitutiva',{f:'ROUND(B14*B5/100,2)',v:F.imposta,z:EUR}],
+    ['Totale imposte e contributi',{f:'B13+B15',v:F.totale,z:EUR}],[],
+    ['REGIME ORDINARIO'],
+    ['Reddito (ricavi − costi)',{f:'MAX(0,B3-B6)',v:O.reddito,z:EUR}],
+    ['Contributi INPS (deducibili)',{f:'IF(B8<>"",B8,ROUND(B19*B7/100,2))',v:O.contributi,z:EUR}],
+    ['Reddito imponibile IRPEF',{f:'MAX(0,B19-B20)',v:O.imponibile,z:EUR}],
+    ['IRPEF lorda',{f:'ROUND(MIN(B21,D2)*E2/100+MAX(0,MIN(B21,D3)-D2)*E3/100+MAX(0,B21-D3)*E4/100,2)',v:O.lorda,z:EUR}],
+    ['Detrazione art. 13, c. 5 e 5-ter, TUIR',{f:'ROUND(IF(B21<=5500,1265,IF(B21<=28000,500+765*(28000-B21)/22500,IF(B21<=50000,500*(50000-B21)/22000,0)))+IF(AND(B21>11000,B21<=17000),50,0),2)',v:O.detrazione,z:EUR}],
+    ['IRPEF netta',{f:'MAX(0,B22-B23)',v:O.netta,z:EUR}],
+    ['Addizionali',{f:'ROUND(B21*B9/100,2)',v:O.addizionali,z:EUR}],
+    ['Totale imposte e contributi',{f:'B20+B24+B25',v:O.totale,z:EUR}],[],
+    ['Differenza (ordinario − forfetario)',{f:'B26-B16',v:r.differenza,z:EUR}],
+    ['Regime più conveniente',{f:'IF(B3>100000,"forfetario non applicabile: ricavi oltre 100.000 euro",IF(B3>85000,"forfetario non applicabile dall\'anno successivo: ricavi oltre 85.000 euro",IF(B28>=0,"forfetario","ordinario")))',t:'s',v:cdCfMeglio(r)}],[],
+    ['Note'],
+    ['Regime forfetario: L. 190/2014, art. 1, commi 54-89 (c. 54 soglia di 85.000 euro; c. 71 uscita già nell\'anno oltre 100.000 euro). IRPEF: artt. 11 e 13, c. 5 e 5-ter, TUIR.'],
+    ['Aliquota INPS proposta: Gestione separata professionisti 2026, 26,07% (circolare INPS n. 8/2026). Artigiani e commercianti: indicare i contributi dell\'anno in B8.'],
+    ['Confronto semplificato: si deducono i contributi dovuti per l\'anno (la legge deduce quelli versati). Esclusi: IVA, IRAP, altre detrazioni e crediti, acconti, altri redditi, requisiti e cause di esclusione.'],
+    [`Calcolo generato dalla banca dati dello studio il ${new Date().toLocaleDateString('it-IT')}: calcolo indicativo, da verificare dal professionista sul caso concreto.`]];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsSheet(rows,[58,16,4,30,12]),'Confronto');
+  await xlsScarica(wb,'Forfetario o ordinario')}
 /* --- comune --- */
-const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()]};
+const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()]};
 function cdOut(){const o=$('#cdOut');if(!o||!CD_VISTE[stVista])return;o.innerHTML=CD_VISTE[stVista][0]()}
 function cdStampa(tipo){const p=CD_VISTE[tipo][1](),oggi=new Date();
   const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
@@ -3505,13 +3631,13 @@ $('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-cd]
   const k=x.dataset.cd,v=x.type==='checkbox'?x.checked:x.value;if(k==='cliente'){CD.cliente=v;return}
   const[a,c]=k.split('.');CD[a][c]=v;
   if(k==='istat.mese'&&v)CD.istat.meseRif=cdMesePrima(v),$('[data-cd="istat.meseRif"]').value=CD.istat.meseRif;
-  if(k==='reg.atto'){stRender();return}
+  if(k==='reg.atto'||k==='sim.gest'){stRender();return}
   cdOut()});
 $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdpdf],[data-cdcarta],[data-cdxls]');if(!b)return;
-  if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){cdRavXls();return}cdStampa(b.dataset.cdpdf)});
+  if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){b.dataset.cdxls==='forford'?cdCfXls():cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
