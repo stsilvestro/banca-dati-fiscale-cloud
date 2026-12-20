@@ -2,13 +2,18 @@
 
 Lancio: python -m unittest scripts.test_scadenzario -v   (dalla radice del repository)
 """
+import base64
+import datetime
+import gzip
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from scadenzario import (  # noqa: E402
-    leggi_giorno, leggi_mese, leggi_mesi_pubblicati, leggi_scheda, materia,
+    aggiorna, main, leggi_giorno, leggi_mese, leggi_mesi_pubblicati, leggi_scheda, materia,
     pulisci, tipo_adempimento, unisci_voci_giorno,
 )
 
@@ -80,5 +85,138 @@ class Lettura(unittest.TestCase):
         self.assertEqual(pulisci("l&#146;anno &quot;x&quot;"), "l’anno \"x\"")
 
 
+OGGI = datetime.date(2026, 12, 20)
+VUOTA = "<html><body></body></html>"
+
+
+class Finto:
+    """Finto sito dell'Agenzia: restituisce i campioni e conta le richieste."""
+
+    def __init__(self, extra=None, errore=False):
+        self.chiamate = []
+        self.errore = errore
+        self.pagine = {
+            "?mesesel=12-2026&vista=0": campione("mese_2026-12.html"),
+            "npag=1&op=2&entroil=16-12-2026": campione("giorno_16-12-2026_p1.html"),
+            "op=4&chi=1&cosa=10863&come=507": campione("scheda_1-10863-507.html"),
+        }
+        self.pagine.update(extra or {})
+
+    def __call__(self, url):
+        self.chiamate.append(url)
+        if self.errore:
+            raise RuntimeError("non raggiungibile")
+        for chiave, testo in self.pagine.items():
+            if chiave in url:
+                return testo
+        return VUOTA
+
+    def giorno(self, gg_mm_aaaa):
+        return [u for u in self.chiamate if "op=2&entroil=" + gg_mm_aaaa in u]
+
+
+def voce(d, k="9-9-9", t="Vecchia voce"):
+    return {"d": d, "k": k, "t": t, "tp": ["Iva"], "m": "iva", "a": "V", "c": "B", "s": ""}
+
+
+FIRMA_16 = "a1:8|a10:16|a12:26|a13:4|a14:30|a2:17|a3:8|a4:6|a9:17"
+
+
+class Scaricamento(unittest.TestCase):
+    def test_primo_giro(self):
+        dati, avvisi = aggiorna(None, Finto(), OGGI, scadenza=float("inf"), pausa=0)
+        del16 = [v for v in dati["voci"] if v["d"] == "2026-12-16"]
+        self.assertEqual({v["k"] for v in del16}, {"4077-10732-507", "1-10863-507"})
+        v = next(v for v in del16 if v["k"] == "1-10863-507")
+        self.assertEqual((v["m"], v["a"], v["c"]), ("red", "V", "BCDEFG"))
+        self.assertEqual(v["tp"], ["Imposte sostitutive"])
+        self.assertEqual(dati["giorni"]["2026-12-16"], FIRMA_16)
+        self.assertEqual(dati["schede"]["1-10863-507"], "BCDEFG")
+        self.assertEqual(dati["ultimo_mese"], "2027-01")
+        self.assertEqual(dati["aggiornato"], "2026-12-20")
+        self.assertIn("Agenzia delle Entrate", dati["fonte"])
+
+    def test_giorno_invariato_non_riscarica(self):
+        prec = {"voci": [voce("2026-12-16")], "giorni": {"2026-12-16": FIRMA_16},
+                "schede": {"9-9-9": "B"}, "mesi": ["2026-12"]}
+        finto = Finto()
+        dati, _ = aggiorna(prec, finto, OGGI, scadenza=float("inf"), pausa=0)
+        self.assertEqual(finto.giorno("16-12-2026"), [])
+        self.assertIn(voce("2026-12-16"), dati["voci"])
+
+    def test_giorno_vuoto_tiene_precedente(self):
+        prec = {"voci": [voce("2026-12-16")], "giorni": {"2026-12-16": "vecchia"},
+                "schede": {"9-9-9": "B"}, "mesi": ["2026-12"]}
+        finto = Finto({"npag=1&op=2&entroil=16-12-2026": VUOTA})
+        dati, avvisi = aggiorna(prec, finto, OGGI, scadenza=float("inf"), pausa=0)
+        self.assertIn(voce("2026-12-16"), dati["voci"])
+        self.assertEqual(dati["giorni"]["2026-12-16"], "vecchia")
+        self.assertIn("giorno 2026-12-16: nessuna voce letta", avvisi)
+
+    def test_tempo_finito(self):
+        prec = {"voci": [voce("2026-12-16")], "giorni": {"2026-12-16": "vecchia"},
+                "schede": {"9-9-9": "B"}, "mesi": ["2026-12"], "ultimo_mese": "2026-12"}
+        dati, _ = aggiorna(prec, Finto(), OGGI, scadenza=0, pausa=0)
+        self.assertEqual(dati["voci"], [voce("2026-12-16")])
+        self.assertEqual(dati["giorni"]["2026-12-16"], "vecchia")
+        self.assertEqual(dati["ultimo_mese"], "2027-01")
+
+    def test_agenzia_non_risponde(self):
+        prec = {"voci": [voce("2026-12-16")], "giorni": {}, "schede": {}, "mesi": ["2026-12"]}
+        dati, avvisi = aggiorna(prec, Finto(errore=True), OGGI, scadenza=float("inf"), pausa=0)
+        self.assertIs(dati, prec)
+        self.assertIn("Scadenzario dell'Agenzia non raggiungibile", avvisi)
+        dati, _ = aggiorna(None, Finto(errore=True), OGGI, scadenza=float("inf"), pausa=0)
+        self.assertIsNone(dati)
+
+    def test_mesi_vecchi_tolti(self):
+        prec = {"voci": [voce("2025-11-17", "1-1-1"), voce("2025-12-16", "2-2-2")],
+                "giorni": {"2025-11-17": "x", "2025-12-16": "y"}, "schede": {"1-1-1": "B", "2-2-2": "B"},
+                "mesi": ["2025-11", "2025-12"]}
+        dati, _ = aggiorna(prec, Finto(), OGGI, scadenza=float("inf"), pausa=0)
+        date = {v["d"] for v in dati["voci"]}
+        self.assertNotIn("2025-11-17", date)
+        self.assertIn("2025-12-16", date)
+        self.assertNotIn("2025-11", dati["mesi"])
+        self.assertIn("2025-12", dati["mesi"])
+
+    def test_mese_vuoto_tiene_precedente(self):  # pagina del mese senza giorni: errore, non si cancella niente
+        prec = {"voci": [voce("2027-01-18")], "giorni": {"2027-01-18": "x"}, "schede": {"9-9-9": "B"},
+                "mesi": ["2027-01"]}
+        dati, avvisi = aggiorna(prec, Finto(), OGGI, scadenza=float("inf"), pausa=0)
+        self.assertIn(voce("2027-01-18"), dati["voci"])
+        self.assertTrue(any("2027-01" in a for a in avvisi))
+
+    def test_mese_con_giorno_non_letto_non_e_pubblicato(self):  # il 28/12 del campione risulta vuoto
+        dati, _ = aggiorna(None, Finto(), OGGI, scadenza=float("inf"), pausa=0)
+        self.assertNotIn("2026-12", dati["mesi"])
+        pagina_28 = campione("giorno_16-12-2026_p1.html").replace("16-12-2026", "28-12-2026")
+        dati, _ = aggiorna(None, Finto({"npag=1&op=2&entroil=28-12-2026": pagina_28}), OGGI,
+                           scadenza=float("inf"), pausa=0)
+        self.assertIn("2026-12", dati["mesi"])
+
+    def test_file_compresso(self):
+        with tempfile.TemporaryDirectory() as cartella:
+            esito = main([cartella, "--minuti", "1"], scarica=Finto(), pausa=0, oggi=OGGI)
+            self.assertEqual(esito, 0)
+            raw = (Path(cartella) / "scadenzario.json.gz.txt").read_bytes()
+            dati = json.loads(gzip.decompress(base64.b64decode(raw)))
+            self.assertTrue(any(v["k"] == "1-10863-507" for v in dati["voci"]))
+            # rilancio con il file appena scritto come precedente: il 16 non si riscarica
+            finto = Finto()
+            main([cartella, "--precedente", str(Path(cartella) / "scadenzario.json.gz.txt")],
+                 scarica=finto, pausa=0, oggi=OGGI)
+            self.assertEqual(finto.giorno("16-12-2026"), [])
+
+    def test_main_senza_rete_esce_zero(self):
+        with tempfile.TemporaryDirectory() as cartella:
+            self.assertEqual(main([cartella], scarica=Finto(errore=True), pausa=0, oggi=OGGI), 0)
+            self.assertFalse((Path(cartella) / "scadenzario.json.gz.txt").exists())
+
+
 if __name__ == "__main__":
-    unittest.main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--campione":
+        # file di prova per l'anteprima della pagina: mai nel commit
+        main([sys.argv[2], "--minuti", "1"], scarica=Finto(), pausa=0, oggi=OGGI)
+    else:
+        unittest.main()
