@@ -662,6 +662,32 @@ body:has(#v-archivio.on) .topbar{display:none}
 .restit{margin:.2rem 0 1rem}.restit .alabel{margin:0 0 .35rem}
 .restit h2{margin:0;color:var(--a-ink);font-family:var(--a-serif);font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:400;letter-spacing:-.02em;line-height:1.1}
 .restit p:last-child{margin:.45rem 0 0;color:var(--a-mute);font-size:.95rem}
+/* IL QUOTIDIANO DELLO STUDIO: rivista giornaliera nel Notiziario (stile site123) */
+.rv{display:grid;gap:18px;max-width:78ch}
+.rvcop{border:1px solid var(--a-bd,var(--rule));border-radius:1.3rem;background:var(--a-glass,var(--card));padding:1.6rem 1.7rem;box-shadow:0 12px 32px rgba(27,42,61,.05)}
+.rvcop h3{margin:.45rem 0 .4rem;color:var(--a-ink,var(--ink));font-family:var(--a-serif,var(--serif));font-weight:400;font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:-.02em;line-height:1.1}
+.rvsub{margin:0 0 .6rem;color:var(--a-mute,var(--mute));font-size:1.02rem}
+.rvtemi{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rvtemi li{border:1px solid var(--a-bd,var(--rule));border-radius:999px;padding:.3rem .8rem;font-size:.86rem;color:var(--a-acc2,var(--ink));background:light-dark(rgba(43,84,128,.06),rgba(143,180,255,.08))}
+.rvsom{border:1px solid var(--a-bd,var(--rule));border-radius:1.1rem;padding:1rem 1.2rem;background:var(--a-glass,var(--card))}
+.rvsom ol{margin:0;padding-left:1.3rem;display:grid;gap:.35rem}.rvsom a{color:var(--a-ink,var(--ink));text-decoration:none}.rvsom a:hover{color:var(--a-acc,var(--teal))}
+.rvr{display:inline-block;min-width:10.5rem;color:var(--a-soft,var(--mute));font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-right:.5rem}
+.rvfh,.rvih{margin:0 0 .45rem;color:var(--a-soft,var(--mute));font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.rvrub{display:grid;gap:14px}.rvrh{margin:.6rem 0 0;color:var(--a-ink,var(--ink));font-family:var(--a-serif,var(--serif));font-weight:400;font-size:1.5rem;border-bottom:1px solid var(--a-bd,var(--rule));padding-bottom:.3rem}
+.rva{border:1px solid var(--a-bd,var(--rule));border-radius:1.3rem;background:var(--a-glass,var(--card));padding:1.3rem 1.4rem;box-shadow:0 12px 32px rgba(27,42,61,.05);scroll-margin-top:1rem}
+.rva.rvp{border-color:var(--a-acc,var(--teal));box-shadow:0 16px 40px rgba(27,42,61,.09)}
+.rva h4{margin:.35rem 0 .35rem;color:var(--a-ink,var(--ink));font-family:var(--a-serif,var(--serif));font-weight:500;font-size:1.3rem;line-height:1.25;letter-spacing:-.01em}
+.rva.rvp h4{font-size:1.7rem;font-weight:400}
+.rvs{margin:0 0 .7rem;color:var(--a-mute,var(--mute));font-style:italic}
+.rvb p,.rvb li{line-height:1.65;color:var(--a-ink,var(--ink))}.rvb p{margin:0 0 .75rem}.rvb ul{margin:0 0 .75rem;padding-left:1.2rem}
+.rvb h5{margin:1rem 0 .35rem;font-size:1rem;color:var(--a-acc2,var(--ink))}
+.rvf{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--a-bd,var(--rule));font-size:.92rem}.rvf ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.rvf a{color:var(--a-acc,var(--teal))}.rvt{color:var(--a-soft,var(--mute));font-size:.85rem}
+.rvact{margin-top:.8rem;display:flex;gap:8px;flex-wrap:wrap}
+.rvnota{margin:0;color:var(--a-soft,var(--mute));font-size:.86rem;border-top:1px solid var(--a-bd,var(--rule));padding-top:.8rem}
+#nzIdx a[data-rvusc]{flex-direction:column;align-items:flex-start;gap:2px;font-size:14px}#nzIdx a[data-rvusc].on{background:var(--tealbg);color:var(--teal)}
+.rvid{display:block;font-size:.75rem;color:var(--a-soft,var(--mute));font-weight:600;text-transform:capitalize}
+@media print{body.nzp .rvact,body.nzp .rvsom,body.nzp .linkbtn{display:none!important}body.nzp .rva,body.nzp .rvcop{box-shadow:none;border:0;border-bottom:1px solid #ccc;border-radius:0;break-inside:avoid-page}body.nzp .rv{max-width:none}}
 /* UTILITY: prompt dello studio (stile site123) */
 .utcat{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 1rem}
 .utcat button{border:1px solid var(--a-bd,var(--rule));border-radius:999px;background:var(--a-glass,var(--card));color:var(--a-mute,var(--mute));font-weight:600;font-size:.8rem;min-height:2.2rem;padding:0 1rem}
@@ -1950,7 +1976,7 @@ function nzPer(t,off){const o=new Date();o.setHours(0,0,0,0);let da,al;
   else{da=new Date(o.getFullYear(),o.getMonth()-off,1);al=new Date(o.getFullYear(),o.getMonth()-off+1,0)}
   return{da,al,dS:isoDay(da),aS:isoDay(al),oggi:isoDay(o)}}
 const nzTitolo=(t,p)=>t==='g'?`Notiziario di ${NZ_D.format(p.da)}`:t==='s'?`Notiziario settimanale ${nvDal(p.da,'dal')} ${nvDal(p.al,'al')} ${p.al.getFullYear()}`:`Notiziario di ${NZ_M.format(p.da)}`;
-function renderNotiziario(){
+function renderNotiziarioNews(){
   if(!NEWS.length)return;
   const p=nzPer(NZ_T,NZ_OFF),min=NEWS.reduce((a,n)=>n.data&&n.data<a?n.data:a,'9999');
   const L=NEWS.filter(n=>n.data>=p.dS&&n.data<=p.aS).sort((x,y)=>y.data.localeCompare(x.data));
@@ -1968,6 +1994,80 @@ $('#nzNext').addEventListener('click',()=>{if(NZ_OFF>0){NZ_OFF--;renderNotiziari
 $('#nzIdx').addEventListener('click',e=>{const a=e.target.closest('a[data-nv]');if(!a)return;e.preventDefault();const s=document.getElementById(a.dataset.nv);if(s){s.scrollIntoView({behavior:RIDUCI.matches?'auto':'smooth'});s.querySelector('h3').setAttribute('tabindex','-1');s.querySelector('h3').focus({preventScroll:true})}});
 $('#nzPrint').addEventListener('click',()=>{document.body.classList.add('nzp');window.print()});
 addEventListener('afterprint',()=>document.body.classList.remove('nzp'));
+/* «Il Quotidiano dello Studio»: la rivista giornaliera scritta dall'agente AI (attività pianificata su claude.ai)
+   dalle novità della banca dati. Prende il posto del pulsante «Giornaliero» del Notiziario.
+   Dati: rivista/indice.json (elenco delle uscite) e rivista/AAAA-MM-GG.json (un'uscita). */
+const RV={indice:null,uscite:{},car:false};
+const RV_LEAD_NEWS=document.querySelector('#v-notiziario .lead')?.textContent||'';
+const RV_LEAD='La rivista del giorno dello studio: un approfondimento in primo piano e articoli brevi per rubrica sulle novità arrivate nella banca dati, con i collegamenti agli atti ufficiali. Gli articoli sono redatti ogni mattina da un agente AI a partire dalle fonti ufficiali: vanno verificati sull\'atto prima di applicarli. Le notizie delle testate sono nei pulsanti Settimanale e Mensile.';
+const rvEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rvUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const RV_DATA=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const rvGiorno=d=>{const[a,m,g]=String(d).split('-').map(Number);return a?RV_DATA.format(new Date(a,m-1,g)):d};
+function rvTesto(t){
+  const inl=s=>rvEsc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  return String(t||'').split(/\n\s*\n/).map(b=>{const r=b.split('\n').map(x=>x.trim()).filter(Boolean);if(!r.length)return'';
+    if(r.every(x=>/^[-•]\s/.test(x)))return`<ul>${r.map(x=>`<li>${inl(x.replace(/^[-•]\s+/,''))}</li>`).join('')}</ul>`;
+    if(/^#{2,3}\s/.test(r[0]))return`<h5>${inl(r[0].replace(/^#+\s*/,''))}</h5>`+(r.length>1?`<p>${r.slice(1).map(inl).join('<br>')}</p>`:'');
+    return`<p>${r.map(inl).join(' ')}</p>`}).join('')}
+async function rvCaricaIndice(){if(RV.indice||RV.car)return;RV.car=true;
+  try{const r=await fetch('rivista/indice.json',{cache:'no-cache'});RV.indice=r.ok?await r.json():{uscite:[]}}catch(e){RV.indice={uscite:[]}}
+  RV.car=false;if(NZ_T==='g')renderNotiziario()}
+async function rvCaricaUscita(d){if(RV.uscite[d])return RV.uscite[d];
+  try{const r=await fetch('rivista/'+encodeURIComponent(d)+'.json',{cache:'no-cache'});RV.uscite[d]=r.ok?await r.json():{errore:true}}catch(e){RV.uscite[d]={errore:true}}
+  return RV.uscite[d]}
+function rvArticolo(a,i){
+  const fonti=(a.fonti||[]).map(f=>{const u=rvUrl(f.url);return`<li>${u?`<a href="${rvEsc(u)}" target="_blank" rel="noopener noreferrer">${rvEsc(f.titolo||u)} <span aria-hidden="true">↗</span></a>`:rvEsc(f.titolo)}${f.atto?` · <button type="button" class="linkbtn" data-rvatto="${rvEsc(f.atto)}" data-rvtit="${rvEsc((f.titolo||'').slice(0,80))}">Apri nell'archivio</button>`:''}</li>`}).join('');
+  const nz=(a.notizie||[]).map(n=>{const u=rvUrl(n.url);return u?`<li><a href="${rvEsc(u)}" target="_blank" rel="noopener noreferrer">${rvEsc(n.titolo)}</a>${n.testata?` <span class="rvt">${rvEsc(n.testata)}</span>`:''}</li>`:''}).join('');
+  return`<article class="rva${a.rubrica==='In primo piano'?' rvp':''}" id="rv-a${i}">
+    <p class="alabel">${rvEsc(a.rubrica)}</p><h4>${rvEsc(a.titolo)}</h4>${a.sommario?`<p class="rvs">${rvEsc(a.sommario)}</p>`:''}
+    <div class="rvb">${rvTesto(a.testo)}</div>
+    ${fonti?`<div class="rvf"><p class="rvfh">Fonti ufficiali</p><ul>${fonti}</ul></div>`:''}
+    ${nz?`<div class="rvf rvn"><p class="rvfh">Ne parlano</p><ul>${nz}</ul></div>`:''}
+    <div class="rvact"><button type="button" class="ghost" data-rvask="${i}">Chiedi all'AI</button></div></article>`}
+async function renderRivista(){
+  const lead=document.querySelector('#v-notiziario .lead');if(lead)lead.textContent=RV_LEAD;
+  const idx=$('#nzIdx'),list=$('#nzList');
+  if(!RV.indice){$('#nzTit').textContent='Il Quotidiano dello Studio';$('#nzStat').textContent='Caricamento della rivista…';idx.hidden=true;list.innerHTML='';rvCaricaIndice();return}
+  const U=RV.indice.uscite||[];
+  if(!U.length){$('#nzTit').textContent='Il Quotidiano dello Studio';$('#nzStat').textContent='Nessuna uscita ancora pubblicata';idx.hidden=true;$('#nzPrev').disabled=$('#nzNext').disabled=true;
+    list.innerHTML='<div class="nvempty"><h3>La prima uscita è in preparazione</h3><p>La rivista esce ogni mattina verso le 8, nei giorni con almeno tre novità. Intanto le notizie delle testate sono nei pulsanti Settimanale e Mensile.</p></div>';return}
+  if(NZ_OFF>U.length-1)NZ_OFF=U.length-1;
+  const v=U[NZ_OFF];
+  $('#nzTit').textContent='Il Quotidiano dello Studio';
+  $('#nzStat').textContent=`${v.numero?'N. '+v.numero+' · ':''}${rvGiorno(v.data)} · ${v.articoli} ${v.articoli===1?'articolo':'articoli'}`;
+  $('#nzNext').disabled=NZ_OFF===0;$('#nzPrev').disabled=NZ_OFF>=U.length-1;
+  idx.hidden=false;
+  idx.innerHTML=`<p class="rvih">Tutte le uscite</p>`+U.map((x,i)=>`<a href="#" data-rvusc="${i}" class="${i===NZ_OFF?'on':''}"${i===NZ_OFF?' aria-current="true"':''}><span><span class="rvid">${rvEsc(rvGiorno(x.data))}</span>${rvEsc(x.titolo)}</span></a>`).join('');
+  list.innerHTML='<p class="note">Caricamento dell\'uscita…</p>';
+  const u=await rvCaricaUscita(v.data);
+  if(NZ_T!=='g'||(RV.indice.uscite[NZ_OFF]||{}).data!==v.data)return;
+  if(u.errore){list.innerHTML='<div class="nvempty"><h3>Uscita non disponibile</h3><p>Il file di questa uscita non si è caricato: riprova tra poco.</p></div>';return}
+  RV.cur=u;
+  const A=u.articoli||[],rub=[];A.forEach((a,i)=>{let g=rub.find(r=>r.n===a.rubrica);if(!g)rub.push(g={n:a.rubrica,a:[]});g.a.push([a,i])});
+  list.innerHTML=`<div class="rv">
+    <header class="rvcop"><p class="alabel">${rvEsc(u.testata||'Il Quotidiano dello Studio')} · ${u.numero?'N. '+rvEsc(u.numero)+' · ':''}${rvEsc(rvGiorno(u.data))}</p>
+      <h3>${rvEsc(u.copertina?.titolo)}</h3>${u.copertina?.sottotitolo?`<p class="rvsub">${rvEsc(u.copertina.sottotitolo)}</p>`:''}
+      ${(u.copertina?.temi||[]).length?`<ul class="rvtemi">${u.copertina.temi.map(t=>`<li>${rvEsc(t)}</li>`).join('')}</ul>`:''}</header>
+    <nav class="rvsom" aria-label="Sommario"><p class="rvfh">Sommario</p><ol>${A.map((a,i)=>`<li><a href="#rv-a${i}" data-rvgo="rv-a${i}"><span class="rvr">${rvEsc(a.rubrica)}</span>${rvEsc(a.titolo)}</a></li>`).join('')}</ol></nav>
+    ${rub.map(g=>`<section class="rvrub" aria-label="${rvEsc(g.n)}">${g.n!=='In primo piano'?`<h3 class="rvrh">${rvEsc(g.n)}</h3>`:''}${g.a.map(([a,i])=>rvArticolo(a,i)).join('')}</section>`).join('')}
+    <p class="rvnota">Articoli redatti con l'AI dalle fonti ufficiali della banca dati${u.redatto?' il '+rvEsc(rvGiorno(String(u.redatto).slice(0,10)))+' alle '+rvEsc(String(u.redatto).slice(11,16)):''}: da verificare sull'atto ufficiale prima di applicarli al caso concreto. Le notizie delle testate citate sono solo segnalazioni: l'articolo completo si legge sul sito della testata.</p></div>`}
+const rvNews=renderNotiziarioNews;
+function renderNotiziario(){if(NZ_T==='g')return renderRivista();
+  const lead=document.querySelector('#v-notiziario .lead');if(lead&&RV_LEAD_NEWS)lead.textContent=RV_LEAD_NEWS;return rvNews()}
+function rvChiedi(i){const a=(RV.cur?.articoli||[])[i];if(!a)return;
+  const f=(a.fonti||[]).map(x=>x.titolo).filter(Boolean).slice(0,3).join('; ');
+  let q=(a.domanda||`Approfondisci «${a.titolo}».`)+(f?` Fonti indicate nell'articolo: ${f}.`:'')+' Cita norme e prassi della banca dati e indica cosa verificare sul caso concreto.';
+  q=q.slice(0,1800);
+  if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
+  else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-rvask]');if(k){rvChiedi(+k.dataset.rvask);return}
+  const u=e.target.closest('a[data-rvusc]');if(u){e.preventDefault();NZ_OFF=+u.dataset.rvusc;renderNotiziario();$('#v-notiziario').scrollIntoView({block:'start'});return}
+  const g=e.target.closest('a[data-rvgo]');if(g){e.preventDefault();const s=document.getElementById(g.dataset.rvgo);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const t=e.target.closest('[data-rvatto]');if(t){const d=(typeof DOCS!=='undefined'?DOCS:[]).find(x=>x.id===t.dataset.rvatto);
+    if(d&&typeof apriAtto==='function'){apriAtto(d);return}
+    sel={...SEL0(),q:t.dataset.rvtit||'',altri:true};$('#q').value=sel.q;openId=t.dataset.rvatto;location.hash='archivio';renderTree();renderFilters();renderList();window.scrollTo(0,0)}});
 
 /* Schede operative: AdE, CNDCEC e SARI, dagli atti dell'archivio con categoria "Schede operative" */
 let sOpen=null;

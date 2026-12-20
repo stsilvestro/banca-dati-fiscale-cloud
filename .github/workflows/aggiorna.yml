@@ -4,6 +4,8 @@ name: Aggiorna banca dati
 # (notizie e Gazzetta Ufficiale RSS, prassi AdE, INPS, MEF, norme e collezioni Normattiva, SARI, ATECO, vigenza, schede,
 # Corte costituzionale, OCR dei PDF scansionati, vettori), poi bandi e sito.
 # Su Google Drive si salva solo il database: la copia dei testi file per file è stata tolta il 19/12/2026.
+# Ogni giorno alle 7:30 un'esecuzione breve (notizie) pubblica anche «Il Quotidiano dello Studio», la rivista scritta
+# alle 7:00 dall'agente di claude.ai (scripts/rivista.py) e salvata su Drive nella sottocartella rivista del motore.
 # Dopo l'aggiornamento rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
 # Le fonti lente (vigenza; schede e AdER) girano a turno, una per notte; le delibere comunali hanno un'esecuzione
 # a parte ogni sabato alle 9 (ora solare italiana; 10 con l'ora legale). I download
@@ -15,6 +17,7 @@ on:
   schedule:
     - cron: "30 23 * * *"   # ogni notte alle 00:30 ora solare italiana: aggiornamento completo
     - cron: "0 8 * * 6"     # ogni sabato alle 9:00 ora solare italiana: solo delibere comunali
+    - cron: "30 6 * * *"    # ogni giorno alle 7:30 ora solare italiana: notizie e rivista del giorno («Il Quotidiano dello Studio»)
   workflow_dispatch:
     inputs:
       tipo:
@@ -95,6 +98,8 @@ jobs:
               "solo delibere") echo "args=--solo-delibere --minuti 240" >> $GITHUB_OUTPUT ;;
               *) echo "args=--mensile no --minuti 240" >> $GITHUB_OUTPUT ;;
             esac
+          elif [ "${{ github.event.schedule }}" = "30 6 * * *" ]; then
+            echo "args=--solo-notizie" >> $GITHUB_OUTPUT
           elif [ "${{ github.event.schedule }}" = "0 8 * * 6" ]; then
             echo "args=--solo-delibere --minuti 240" >> $GITHUB_OUTPUT
           else
@@ -140,6 +145,9 @@ jobs:
           python -c "import hashlib,json,pathlib;p=pathlib.Path('pubblica');json.dump({str(f.relative_to(p)).replace(chr(92),'/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted((p/'archivio').rglob('*')) if f.is_file()},open('pagina_drive/pagina_manifest.json','w'),sort_keys=True)"
           rm pagina_drive/elenco.txt; du -sh pagina_drive
           cp -r sito/pagina/. pubblica/
+          # «Il Quotidiano dello Studio»: le uscite scritte dall'agente di claude.ai e salvate su Drive (sottocartella rivista)
+          mkdir -p pubblica/rivista && rclone copy "$MOTORE/rivista" pubblica/rivista --include "????-??-??.json" || echo "::warning::uscite della rivista non scaricate"
+          python scripts/rivista.py indice pubblica/rivista || echo "::warning::elenco delle uscite della rivista non preparato"
           # indice a piccoli pezzi per il connettore MCP di claude.ai (sito/functions/mcp/), fuori da archivio/: non va nella pagina claude.ai
           python scripts/mcp_indice.py pubblica/archivio pubblica/mcp-dati || { echo "::warning::indice del connettore MCP non preparato"; rm -rf pubblica/mcp-dati; }
           N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
@@ -191,6 +199,8 @@ jobs:
           xz -c -T0 -6 dati/indice.sqlite > salva/indice.sqlite.xz
           rm -f dati/indice.sqlite-wal dati/indice.sqlite-shm
           cp dati/riepilogo.md salva/ultimo_riepilogo.md
+          # materiale per l'agente della rivista (atti degli ultimi 3 giorni con un estratto del testo)
+          python scripts/rivista.py materiale dati/indice.sqlite salva/rivista_materiale.json || echo "::warning::materiale della rivista non preparato"
           [ -f dati/vigenza_articoli.json ] && cp dati/vigenza_articoli.json salva/ || true
           # copia di riserva solo del database: la versione sostituita va in "precedente"
           rclone copy salva "$MOTORE" --backup-dir "$PRECEDENTE" --stats-one-line
@@ -205,7 +215,7 @@ jobs:
           rclone deletefile "$PRECEDENTE/indice.sqlite.gz" 2>/dev/null || true
 
       - name: Mail con il riepilogo (ogni giorno dopo l'aggiornamento pianificato)
-        if: always() && (github.event_name == 'schedule' || inputs.mail)
+        if: always() && ((github.event_name == 'schedule' && github.event.schedule != '30 6 * * *') || inputs.mail)
         continue-on-error: true
         env:
           MAIL_UTENTE: ${{ secrets.MAIL_UTENTE }}
