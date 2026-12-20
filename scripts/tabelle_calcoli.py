@@ -27,7 +27,7 @@ ACCEPT = "application/vnd.sdmx.data+csv;version=1.0.0"
 SERIE = "M.IT..7.00ST"   # mensile . Italia . (tutti i tipi dato) . var. tendenziale . senza tabacchi
 FLUSSI = ["169_748_DF_DCSP_FOI1B2025_1"]
 INIZIO = "2016-01"
-PAGINA = "https://esploradati.istat.it/databrowser/#/it/dw/categories/IT1,Z0400PRI,1.0/PRI_FOI"
+PAGINA = "https://esploradati.istat.it/databrowser/"   # IstatData, dove si consulta la serie
 FONTE = "ISTAT · Indice FOI senza tabacchi (variazione tendenziale)"
 PRIORITA = {"101": 2, "55": 1}   # base 2025, poi base 2015
 
