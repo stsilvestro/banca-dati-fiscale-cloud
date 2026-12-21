@@ -16,7 +16,7 @@ non o per piu poi quale quali quando se si sia sono su sul sulla sulle sullo sug
 art artt comma commi n nr lett`.split(/\s+/));
 
 const ISTRUZIONI = `Banca dati fiscale dello studio: oltre 30.000 atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
-Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Cita tipo, numero, data e link ufficiale.
+Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Per il testo di un articolo del sito (dello studio o del Quotidiano) usa leggi_articolo. Cita tipo, numero, data e link ufficiale.
 Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
 
 const STRUMENTI = [
@@ -69,6 +69,19 @@ const STRUMENTI = [
         formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" per avere i dati strutturati (lo usa la pagina della banca dati); predefinito testo" },
       },
       required: ["parole"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "leggi_articolo",
+    title: "Leggi un articolo del sito",
+    description: "Legge il testo di un articolo del sito: un articolo dello studio (id \"studio:<nome-file>\") oppure un articolo di un'uscita del Quotidiano dello Studio (id \"rivista:<AAAA-MM-GG>:<numero>\", numero da 1). Restituisce titolo, rubrica e data se ci sono, il testo in chiaro e le fonti con i link.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Identificativo: studio:<nome-file> oppure rivista:<AAAA-MM-GG>:<numero>" },
+      },
+      required: ["id"],
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -206,6 +219,58 @@ async function cercaNotizie(env, base, a) {
     top.map((x, i) => `${i + 1}. [${x.id}] ${x.titolo}\n   ${x.testata} · ${x.data}${x.sintesi ? "\n   " + x.sintesi : ""}${x.url ? "\n   Link: " + x.url : ""}`).join("\n\n");
 }
 
+const ENTITA = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
+function testoDaHtml(h) {
+  return String(h)
+    .replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(nav|div)\b[^>]*class="(?:barra|testata)"[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<br\s*\/?>|<\/(p|h[1-6]|li|div|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e) => ENTITA[e])
+    .replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+async function leggiAsset(env, base, percorso) {
+  let r = await env.ASSETS.fetch(new URL(percorso, base));
+  // Pages può reindirizzare /x.html verso /x: si segue una volta, solo sullo stesso sito
+  if (r.status >= 300 && r.status < 400 && r.headers.get("location")) {
+    const u = new URL(r.headers.get("location"), new URL(percorso, base));
+    if (u.origin !== new URL(base).origin) return null;
+    r = await env.ASSETS.fetch(u);
+  }
+  return r.ok ? r : null;
+}
+
+async function leggiArticolo(env, base, a) {
+  const id = String(a.id || "").trim();
+  const nonValido = `Identificativo non valido: «${id}». Usa studio:<nome-file> oppure rivista:<AAAA-MM-GG>:<numero>.`;
+  const nonTrovato = "Articolo non trovato: " + id;
+  let m;
+  if ((m = id.match(/^studio:([a-z0-9-]+)$/))) {
+    const r = await leggiAsset(env, base, "/articoli/" + m[1] + ".html");
+    if (!r) return nonTrovato;
+    const h = await r.text();
+    const titolo = testoDaHtml((h.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || m[1]);
+    const corpo = testoDaHtml((h.match(/<body\b[^>]*>([\s\S]*)<\/body>/i) || [])[1] || h);
+    return `TITOLO: ${titolo}\n\n${corpo.slice(0, MAX_TESTO)}`;
+  }
+  if ((m = id.match(/^rivista:(\d{4}-\d{2}-\d{2}):([1-9]\d{0,3})$/))) {
+    const r = await leggiAsset(env, base, "/rivista/" + m[1] + ".json");
+    if (!r) return nonTrovato;
+    let u; try { u = await r.json(); } catch { return nonTrovato; }
+    const art = (u && Array.isArray(u.articoli) ? u.articoli : [])[+m[2] - 1];
+    if (!art) return nonTrovato;
+    const righe = ["TITOLO: " + String(art.titolo || "")];
+    if (art.rubrica) righe.push("RUBRICA: " + String(art.rubrica));
+    righe.push("DATA: " + String(u.data || m[1]));
+    let t = righe.join("\n") + "\n\n" + String(art.testo || "").slice(0, MAX_TESTO);
+    const F = (Array.isArray(art.fonti) ? art.fonti : []).filter(f => f && (f.titolo || f.url));
+    if (F.length) t += "\n\nFONTI:\n" + F.map(f => `- ${String(f.titolo || "")}${f.url ? " — " + String(f.url) : ""}`).join("\n");
+    return t;
+  }
+  return nonValido;
+}
+
 async function uguali(a, b) {
   const enc = new TextEncoder();
   const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(a)), crypto.subtle.digest("SHA-256", enc.encode(b))]);
@@ -235,6 +300,7 @@ async function rispondi(env, base, m) {
       if (params.name === "cerca_atti") t = await cercaAtti(env, base, a);
       else if (params.name === "leggi_atto") t = await leggiAtto(env, base, a);
       else if (params.name === "cerca_notizie") t = await cercaNotizie(env, base, a);
+      else if (params.name === "leggi_articolo") t = await leggiArticolo(env, base, a);
       else return errore(id, -32602, "Strumento sconosciuto: " + params.name);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: t }] } };
     } catch (e) {
