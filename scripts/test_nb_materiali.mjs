@@ -67,6 +67,25 @@ test('argomenti dei nove tool', () => {
   assert.throws(() => NBM.argomenti('boh', c));
 });
 
+test('identificativo dell\'articolo: anche i nomi lunghi restano interi', () => {
+  const lungo = 'studio:' + 'fisco--' + 'a'.repeat(170);
+  assert.equal(NBM.idArticolo(lungo), lungo);
+  assert.equal(NBM.idArticolo(' studio:fisco--iva '), 'studio:fisco--iva');
+  assert.equal(NBM.idArticolo('rivista:2026-12-21:2'), 'rivista:2026-12-21:2');
+  for (const x of ['', null, 'studio:', 'studio:A B', 'rivista:2026-12-21:0', 'altro:x', 'studio:' + 'a'.repeat(400)])
+    assert.equal(NBM.idArticolo(x), '', String(x));
+});
+
+test('lettura dell\'articolo: titolo e testo, oppure errore', () => {
+  const ok = NBM.letturaArticolo('TITOLO: Avviso di accertamento\n\nCorpo.');
+  assert.equal(ok.titolo, 'Avviso di accertamento');
+  assert.ok(ok.testo.includes('Corpo.'));
+  assert.equal(ok.errore, undefined);
+  for (const t of ['', '  ', 'Articolo non trovato: studio:x', 'Identificativo non valido: «x».', 'Errore della banca dati: boh. Riprova tra poco.'])
+    assert.ok(NBM.letturaArticolo(t).errore, JSON.stringify(t));
+  assert.equal(NBM.letturaArticolo('Articolo non trovato: studio:x').titolo, undefined);
+});
+
 test('esito degli errori', () => {
   assert.equal(NBM.esito({ message: 'extension_disconnected' }).stato, 'scollegata');
   assert.equal(NBM.esito({ message: 'Daily quota exceeded' }).stato, 'limite');
