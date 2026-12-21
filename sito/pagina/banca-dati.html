@@ -3073,42 +3073,8 @@ function vistaConfronta(b,t){t.textContent='Confronta due documenti';
 /* ---- 5. Fogli di calcolo in Excel, con le formule ---- */
 // tasso legale: 2027 = 3,40% (D.M. 14/12/2026, G.U. n. 291 del 15/12/2026)
 const TASSI_LEGALI=[[2019,0.8],[2020,0.05],[2021,0.01],[2022,1.25],[2023,5],[2024,2.5],[2025,2],[2026,1.6],[2027,3.4]];
-const FG={rav:{imposta:'1000',scad:oggiISO(45),vers:oggiISO(0)},forf:{ric:'50000',coef:'78',aliq:'15',costi:'10000',inps:'26.07',fissi:'',add:'2'}};
 const eur=v=>(Math.round(v*100)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const xlsData=s=>{const[y,m,d]=String(s).split('-').map(Number);return{t:'n',v:(Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5,z:'dd/mm/yyyy'}};
-function ravPerc(g,nuovo){if(g<=0)return 0;return nuovo?(g<=14?g*0.25/2/15/10:g<=30?0.0125:g<=90?0.125/9:g<=365?0.25/8:0.25/7):(g<=14?g*0.001:g<=30?0.015:g<=90?0.15/9:g<=365?0.3/8:g<=730?0.3/7:0.3/6)}
-function ravAnni(r){const s=Date.parse(r.scad),v=Date.parse(r.vers),I=+r.imposta||0,out=[];
-  for(const[y,t]of[...TASSI_LEGALI,[TASSI_LEGALI.at(-1)[0]+1,null]]){const a=Math.max(s,Date.UTC(y-1,11,31)),b=Math.min(v,Date.UTC(y,11,31)),gg=Math.max(0,Math.round((b-a)/864e5));out.push({y,t,gg,int:t==null?0:I*t*gg/36500})}return out}
-function ravCalc(r){const I=+r.imposta||0,s=Date.parse(r.scad),v=Date.parse(r.vers);if(!(I>0)||isNaN(s)||isNaN(v)||v<=s)return null;
-  const g=Math.round((v-s)/864e5),nuovo=r.scad>='2024-09-01',p=ravPerc(g,nuovo),A=ravAnni(r);
-  const manca=A.some(x=>x.t==null&&x.gg>0)||+r.scad.slice(0,4)<2019;
-  const sanz=Math.round(I*p*100)/100,inte=Math.round(A.reduce((x,y)=>x+y.int,0)*100)/100;
-  return{I,g,nuovo,p,sanz,inte,tot:I+sanz+inte,manca,A}}
-function ravHtml(){const c=ravCalc(FG.rav);if(!c)return'<p class="note">Inserisci un importo e una data di ravvedimento successiva alla scadenza.</p>';
-  return `<table class="fgres"><tr><td>Giorni di ritardo</td><td><b>${c.g}</b></td></tr><tr><td>Disciplina</td><td>${c.nuovo?'violazioni dal 1/9/2024 (sanzione base 25%)':'violazioni fino al 31/8/2024 (sanzione base 30%)'}</td></tr><tr><td>Sanzione ridotta</td><td><b>${(c.p*100).toLocaleString('it-IT',{maximumFractionDigits:3})}%</b> = € ${eur(c.sanz)}</td></tr><tr><td>Interessi legali</td><td>€ ${eur(c.inte)}</td></tr><tr><td>Totale da versare</td><td><b>€ ${eur(c.tot)}</b></td></tr></table>${c.manca?'<p class="warn">Manca il tasso legale per una parte del periodo: gli interessi sono incompleti (aggiungilo nel foglio Excel).</p>':''}`}
-function forfCalc(f){const n=k=>Number(String(f[k]).replace(',','.'))||0,ric=n('ric'),fissi=String(f.fissi).trim()!=='';
-  const rl=ric*n('coef')/100,cF=fissi?n('fissi'):rl*n('inps')/100,impF=Math.max(0,rl-cF),isost=impF*n('aliq')/100,totF=cF+isost;
-  const ro=Math.max(0,ric-n('costi')),cO=fissi?n('fissi'):ro*n('inps')/100,io=Math.max(0,ro-cO);
-  const lorda=Math.min(io,28000)*.23+Math.max(0,Math.min(io,50000)-28000)*.33+Math.max(0,io-50000)*.43;
-  const det=io<=5500?1265:io<=28000?500+765*(28000-io)/22500:io<=50000?500*(50000-io)/22000:0;
-  const netta=Math.max(0,lorda-det),addiz=io*n('add')/100,totO=cO+netta+addiz;
-  return{ric,rl,cF,impF,isost,totF,ro,cO,io,lorda,det,netta,addiz,totO,diff:totO-totF}}
-function forfHtml(){const c=forfCalc(FG.forf);
-  return `<table class="fgres"><tr><th></th><th>Forfetario</th><th>Ordinario</th></tr><tr><td>Reddito</td><td>€ ${eur(c.rl)}</td><td>€ ${eur(c.ro)}</td></tr><tr><td>Contributi INPS</td><td>€ ${eur(c.cF)}</td><td>€ ${eur(c.cO)}</td></tr><tr><td>Imposte</td><td>€ ${eur(c.isost)}</td><td>€ ${eur(c.netta+c.addiz)}</td></tr><tr><td><b>Totale</b></td><td><b>€ ${eur(c.totF)}</b></td><td><b>€ ${eur(c.totO)}</b></td></tr></table>
-    <p class="${c.ric>85000?'warn':'note'}">${c.ric>85000?'Ricavi oltre 85.000 euro: il regime forfetario non è applicabile (art. 1, c. 54 e 71, L. 190/2014). ':''}Differenza a favore del ${c.diff>=0?'forfetario':'regime ordinario'}: <b>€ ${eur(Math.abs(c.diff))}</b>.</p>`}
-function vistaFogli(b,t){t.textContent='Fogli di calcolo';const r=FG.rav,f=FG.forf;
-  const campo=(k,l,tipo,v,extra='')=>`<label>${l}<input type="${tipo}" data-fg="${k}" value="${esc(v)}" ${extra}></label>`;
-  b.innerHTML=`<p class="note">Calcoli pronti: il risultato appare qui sotto e si scarica in Excel con le formule vere, così nel file puoi cambiare i dati e verificare ogni passaggio. Sono strumenti di supporto: verifica sempre sul caso concreto.</p>
-    <div class="stcard"><h4>Ravvedimento operoso per omesso o tardivo versamento</h4>
-      <div class="stform fggrid">${campo('rav.imposta','Imposta non versata (€)','number',r.imposta,'min="0" step="0.01"')}${campo('rav.scad','Scadenza del versamento','date',r.scad)}${campo('rav.vers','Data del ravvedimento','date',r.vers)}</div>
-      <div id="fgRav">${ravHtml()}</div>
-      <div class="row"><button type="button" id="fgRavX">Scarica in Excel</button></div>
-      <p class="note">Art. 13 del D.Lgs. 472/1997 e art. 13 del D.Lgs. 471/1997, come modificati dal D.Lgs. 87/2024 per le violazioni dal 1° settembre 2024; percentuali e tassi legali come nella scheda "Ravvedimento" dell'Agenzia delle Entrate (tasso legale 1,6% dal 2026). Le soglie di uno e due anni sono semplificate: per le violazioni legate a una dichiarazione contano i termini di presentazione. Dal 1° gennaio 2027 la disciplina confluisce nel testo unico delle sanzioni tributarie (D.Lgs. 173/2024): verifica i riferimenti.</p></div>
-    <div class="stcard"><h4>Regime forfetario o regime ordinario (persona fisica, confronto semplificato)</h4>
-      <div class="stform fggrid">${campo('forf.ric','Ricavi o compensi (€)','number',f.ric,'min="0" step="1"')}${campo('forf.coef','Coefficiente di redditività (%)','number',f.coef,'min="0" max="100" step="1"')}${campo('forf.aliq','Imposta sostitutiva (%: 15, o 5 per le nuove attività)','number',f.aliq,'min="0" max="100" step="1"')}${campo('forf.costi','Costi effettivi nel regime ordinario (€)','number',f.costi,'min="0" step="1"')}${campo('forf.inps','Aliquota contributiva INPS (%)','number',f.inps,'min="0" max="100" step="0.01"')}${campo('forf.fissi','Oppure contributi INPS fissi (€)','number',f.fissi,'min="0" step="1" placeholder="vuoto = usa l\'aliquota"')}${campo('forf.add','Addizionali regionale e comunale (%)','number',f.add,'min="0" max="10" step="0.01"')}</div>
-      <div id="fgForf">${forfHtml()}</div>
-      <div class="row"><button type="button" id="fgForfX">Scarica in Excel</button></div>
-      <p class="note">IRPEF con gli scaglioni dell'art. 11 del TUIR vigente (23%, 33%, 43%) e la detrazione dell'art. 13, comma 5, del TUIR; regime forfetario dell'art. 1, commi 54-89, della L. 190/2014. Aliquota INPS proposta: Gestione separata dei professionisti 2026, 26,07% (circolare INPS n. 8 del 3 febbraio 2026); per artigiani e commercianti scrivi i contributi fissi e a percentuale nella casella dei contributi fissi. Il confronto esclude IVA, IRAP, altre detrazioni e crediti, acconti e la deduzione dei contributi per cassa.</p></div>`}
 function xlsSheet(rows,larg){const ws={};let maxC=0;
   rows.forEach((r,i)=>(r||[]).forEach((x,j)=>{if(x==null||x==='')return;let c;
     if(typeof x==='number')c={t:'n',v:x};else if(typeof x==='string')c={t:'s',v:x};else c=Object.assign({t:typeof x.v==='string'?'s':'n'},x);
@@ -3122,63 +3088,6 @@ async function xlsScarica(wb,nome){
   catch(e){toast('Download non riuscito o annullato')}}
 async function xlsLib(){try{await docLib('xlsx');return true}catch(e){toast('Non riesco a caricare il modulo Excel: controlla la connessione e riprova');return false}}
 const EUR='#,##0.00';
-async function xlsRavvedimento(){const r=FG.rav,c=ravCalc(r);if(!c){toast('Completa prima i dati del ravvedimento');return}if(!await xlsLib())return;
-  const post='IF(B6<=14,B6*0.25/2/15/10,IF(B6<=30,0.0125,IF(B6<=90,0.125/9,IF(B6<=365,0.25/8,0.25/7))))',pre='IF(B6<=14,B6*0.001,IF(B6<=30,0.015,IF(B6<=90,0.15/9,IF(B6<=365,0.3/8,IF(B6<=730,0.3/7,0.3/6)))))';
-  const rows=[['Ravvedimento operoso per omesso o tardivo versamento'],[],
-    ['Imposta non versata (€) - modificabile',{v:c.I,z:EUR}],['Scadenza del versamento - modificabile',xlsData(r.scad)],['Data del ravvedimento - modificabile',xlsData(r.vers)],
-    ['Giorni di ritardo',{f:'MAX(0,B5-B4)',v:c.g}],
-    ['Disciplina applicata',{f:'IF(B4>=DATE(2024,9,1),"violazioni dal 1/9/2024: sanzione base 25%","violazioni fino al 31/8/2024: sanzione base 30%")',t:'s',v:c.nuovo?'violazioni dal 1/9/2024: sanzione base 25%':'violazioni fino al 31/8/2024: sanzione base 30%'}],
-    ['Sanzione ridotta (% dell\'imposta)',{f:`IF(B6<=0,0,IF(B4>=DATE(2024,9,1),${post},${pre}))`,v:c.p,z:'0.000%'}],
-    ['Sanzione ridotta (€)',{f:'ROUND(B3*B8,2)',v:c.sanz,z:EUR}],
-    ['Interessi legali (€)',{f:'ROUND(SUM(F15:F23),2)',v:c.inte,z:EUR}],
-    ['Totale da versare (€)',{f:'B3+B9+B10',v:c.tot,z:EUR}],[],
-    ['Interessi al tasso legale annuo: imposta × tasso × giorni / 36500'],
-    ['Anno','Dal','Al','Tasso legale % (modificabile)','Giorni','Interessi (€)']];
-  c.A.forEach((x,i)=>{const R=15+i;rows.push([x.y,xlsData(`${x.y}-01-01`),xlsData(`${x.y}-12-31`),x.t==null?'':x.t,{f:`MAX(0,MIN(C${R},$B$5)-MAX(B${R}-1,$B$4))`,v:x.gg},{f:`$B$3*D${R}*E${R}/36500`,v:x.int,z:EUR}])});
-  rows.push([],['Note'],
-    ['Riduzioni: art. 13 D.Lgs. 472/1997; sanzione per omesso versamento: art. 13 D.Lgs. 471/1997; modifiche del D.Lgs. 87/2024 per le violazioni commesse dal 1/9/2024.'],
-    ['Percentuali come nella scheda "Ravvedimento" dell\'Agenzia delle Entrate: dal 1/9/2024 0,083% al giorno fino a 14 giorni, 1,25% fino a 30, 1,39% fino a 90, 3,125% fino a un anno, 3,57% oltre.'],
-    ['Le soglie di un anno e due anni sono semplificate: per le violazioni legate a una dichiarazione contano i termini di presentazione della dichiarazione.'],
-    ['Tasso legale 2027 non ancora inserito: se il ravvedimento cade nel 2027, scrivilo nella cella D23 quando è pubblicato.'],
-    ['Dal 1/1/2027 la disciplina confluisce nel testo unico delle sanzioni tributarie (D.Lgs. 173/2024). Codici tributo: verifica le risoluzioni dell\'Agenzia (es. Ris. 38/E/2026 per la sanzione unica).'],
-    [`Calcolo generato dalla banca dati dello studio il ${new Date().toLocaleDateString('it-IT')}: strumento di supporto, da verificare sul caso concreto.`]);
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsSheet(rows,[46,16,14,26,10,14]),'Ravvedimento');
-  await xlsScarica(wb,`Ravvedimento ${r.scad}`)}
-async function xlsForfetario(){const f=FG.forf,c=forfCalc(f);if(!await xlsLib())return;const n=k=>Number(String(f[k]).replace(',','.'))||0;
-  const fissi=String(f.fissi).trim()===''?'':n('fissi');
-  const rows=[['Regime forfetario o regime ordinario: confronto semplificato (persona fisica)','','','Scaglioni IRPEF (art. 11 TUIR)','Aliquota %'],
-    ['Dati (modificabili)','','',{v:28000,z:'#,##0'},23],
-    ['Ricavi o compensi (€)',{v:c.ric,z:EUR},'',{v:50000,z:'#,##0'},33],
-    ['Coefficiente di redditività (%)',n('coef'),'','oltre',43],
-    ['Imposta sostitutiva (%)',n('aliq')],
-    ['Costi effettivi nel regime ordinario (€)',{v:n('costi'),z:EUR}],
-    ['Aliquota contributiva INPS (%)',n('inps')],
-    ['Contributi INPS fissi (€): se compilato sostituisce l\'aliquota',fissi===''?'':{v:fissi,z:EUR}],
-    ['Addizionali regionale e comunale (%)',n('add')],[],
-    ['REGIME FORFETARIO'],
-    ['Reddito lordo (ricavi × coefficiente)',{f:'B3*B4/100',v:c.rl,z:EUR}],
-    ['Contributi INPS',{f:'IF(B8<>"",B8,B12*B7/100)',v:c.cF,z:EUR}],
-    ['Reddito imponibile',{f:'MAX(0,B12-B13)',v:c.impF,z:EUR}],
-    ['Imposta sostitutiva',{f:'B14*B5/100',v:c.isost,z:EUR}],
-    ['Totale imposte e contributi',{f:'B13+B15',v:c.totF,z:EUR}],[],
-    ['REGIME ORDINARIO'],
-    ['Reddito (ricavi - costi)',{f:'MAX(0,B3-B6)',v:c.ro,z:EUR}],
-    ['Contributi INPS (deducibili)',{f:'IF(B8<>"",B8,B19*B7/100)',v:c.cO,z:EUR}],
-    ['Reddito imponibile IRPEF',{f:'MAX(0,B19-B20)',v:c.io,z:EUR}],
-    ['IRPEF lorda',{f:'MIN(B21,D2)*E2/100+MAX(0,MIN(B21,D3)-D2)*E3/100+MAX(0,B21-D3)*E4/100',v:c.lorda,z:EUR}],
-    ['Detrazione art. 13, c. 5, TUIR',{f:'IF(B21<=5500,1265,IF(B21<=28000,500+765*(28000-B21)/22500,IF(B21<=50000,500*(50000-B21)/22000,0)))',v:c.det,z:EUR}],
-    ['IRPEF netta',{f:'MAX(0,B22-B23)',v:c.netta,z:EUR}],
-    ['Addizionali',{f:'B21*B9/100',v:c.addiz,z:EUR}],
-    ['Totale imposte e contributi',{f:'B20+B24+B25',v:c.totO,z:EUR}],[],
-    ['Differenza (ordinario - forfetario)',{f:'B26-B16',v:c.diff,z:EUR}],
-    ['Regime più conveniente',{f:'IF(B3>85000,"forfetario non applicabile: ricavi oltre 85.000 euro",IF(B28>=0,"forfetario","ordinario"))',t:'s',v:c.ric>85000?'forfetario non applicabile: ricavi oltre 85.000 euro':c.diff>=0?'forfetario':'ordinario'}],[],
-    ['Note'],
-    ['Regime forfetario: art. 1, commi 54-89, L. 190/2014 (soglia di 85.000 euro; uscita immediata oltre 100.000 euro). IRPEF: artt. 11 e 13 TUIR vigenti.'],
-    ['Aliquota INPS proposta: Gestione separata professionisti 2026, 26,07% (circolare INPS n. 8/2026). Artigiani e commercianti: indica i contributi fissi e a percentuale in B8.'],
-    ['Esclusi: IVA, IRAP, altre detrazioni e crediti, acconti, deduzione dei contributi per cassa, requisiti e cause di esclusione del forfetario.'],
-    [`Calcolo generato dalla banca dati dello studio il ${new Date().toLocaleDateString('it-IT')}: strumento di supporto, da verificare sul caso concreto.`]];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xlsSheet(rows,[58,16,4,30,12]),'Confronto');
-  await xlsScarica(wb,'Forfetario o ordinario')}
 /* tabelle di una risposta della chat → Excel, con i numeri come numeri */
 function xlsValore(s){s=String(s).trim();const m=s.replace(/^€\s*|\s*€$|^euro\s+|\s+euro$/gi,'').trim();
   if(/^-?\d{1,3}(\.\d{3})*(,\d+)?\s*%$|^-?\d+(,\d+)?\s*%$/.test(m))return{t:'n',v:Number(m.replace('%','').replace(/\./g,'').replace(',','.').trim())/100,z:'0.00%'};
@@ -3716,7 +3625,6 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdp
 /* ---- viste nuove della finestra degli strumenti ---- */
 function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
-  const g=e.target.closest('[data-fg]');if(g){const[k1,k2]=g.dataset.fg.split('.');FG[k1][k2]=g.value;if(k1==='rav')$('#fgRav').innerHTML=ravHtml();else $('#fgForf').innerHTML=forfHtml();return}
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
   const n=e.target.closest('[data-cfn]');if(n){CF[n.dataset.cfn].nome=n.value}
 });
@@ -3754,9 +3662,6 @@ $('#chDlgBody').addEventListener('click',async e=>{const b=e.target.closest('but
     chAllegato(`Confronto: ${nA} → ${nB}`.slice(0,120),testo,'confronto tra due versioni');$('#chDlg').close();location.hash='chat';
     if(!$('#chQ').value.trim())$('#chQ').value='Analizza le modifiche tra le due versioni del documento allegato: quali hanno rilievo fiscale, contabile o giuridico, quali rischi o adempimenti comportano e con quali fonti.';
     $('#chQ').focus();return}
-  /* fogli di calcolo */
-  if(b.id==='fgRavX'){await xlsRavvedimento();return}
-  if(b.id==='fgForfX'){await xlsForfetario();return}
 });
 /* azioni sulle risposte: revisione, versioni, tabelle in Excel */
 $('#chLog').addEventListener('click',async e=>{const b=e.target.closest('[data-chrev],[data-chrevx],[data-chvv],[data-chvdiff],[data-chvrip],[data-chxls]');if(!b||b.disabled)return;
@@ -4250,212 +4155,9 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('button');
 $('#chDlgBody').addEventListener('change',e=>{if(e.target.id==='vaLez'){ST.lezioni=e.target.checked;stSalva();toast(ST.lezioni?'Le note dei 👎 saranno usate come avvertenze':'Note dei 👎 non più usate')}});
 $('#chDlgBody').addEventListener('submit',e=>{if(e.target.id!=='pvForm')return;e.preventDefault();const f=e.target,q=stNorm(f.elements.q.value);if(!q)return;
   pvAggiungi(q,f.elements.a.value);toast('Domanda di prova aggiunta');pvRender()});
-/* ==== Calcoli e verifiche (08/12/2026): partita IVA e codice fiscale, IVA e scorporo, ritenuta d'acconto, IBAN,
-   interessi legali, simulatore del forfetario su tre anni, visualizzatore della fattura elettronica.
-   Tutto avviene nel browser: nessun dato esce dalla pagina. ==== */
+/* Tassi legali storici, usati dal calcolo della data del canone. */
 const TASSI_STORICI=[[2001,3.5],[2002,3],[2003,3],[2004,2.5],[2005,2.5],[2006,2.5],[2007,2.5],[2008,3],[2009,3],[2010,1],[2011,1.5],[2012,2.5],[2013,2.5],[2014,1],[2015,0.5],[2016,0.2],[2017,0.1],[2018,0.3],...TASSI_LEGALI];
-const CV={piva:'',cf:'',iva:{imp:'1000',al:'22'},sc:{tot:'1220',al:'22'},
-  rit:{comp:'1000',riv:'0',cassa:'0',iva:'22',rit:'20',base:'100',forf:false},iban:'',
-  int:{cap:'1000',da:oggiISO(365),a:oggiISO(0),tasso:''},
-  sim:{anno:String(new Date().getFullYear()),r1:'30000',r2:'40000',r3:'50000',coef:'78',start:false,gest:'gs',gsal:'26.07',rid:false},fe:null};
-const cvN=v=>{const n=Number(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
-const cvR=v=>Math.round(v*100)/100;
-const cvEsito=(ok,txt,extra='')=>`<p class="${ok?'cvok':'warn'}">${ok?'✓':'✕'} ${txt}</p>${extra}`;
-
-/* ---- partita IVA e codice fiscale: controllo formale ---- */
-function cvPiva(s){s=String(s).replace(/[\s.\-]/g,'').toUpperCase().replace(/^IT/,'');if(!s)return'';
-  if(!/^\d{11}$/.test(s))return cvEsito(false,'La partita IVA italiana è formata da 11 cifre (eventualmente precedute da IT).');
-  let t=0;for(let i=0;i<10;i++){let d=+s[i];if(i%2){d*=2;if(d>9)d-=9}t+=d}const c=(10-t%10)%10;
-  if(c!==+s[10])return cvEsito(false,`Cifra di controllo errata: con queste prime 10 cifre l'ultima dovrebbe essere ${c}.`);
-  return cvEsito(true,`Formato corretto: matricola ${s.slice(0,7)}, codice ufficio ${s.slice(7,10)}, cifra di controllo ${s[10]}.`,
-    '<p class="note">Il controllo formale non dice se la partita IVA è attiva: verificalo sul servizio dell\'Agenzia delle Entrate o, per le operazioni intracomunitarie, su VIES.</p>')}
-const CF_DISP={0:1,1:0,2:5,3:7,4:9,5:13,6:15,7:17,8:19,9:21,A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23};
-const cfPari=ch=>/\d/.test(ch)?+ch:ch.charCodeAt(0)-65;
-function cfControllo(s){let t=0;for(let i=0;i<s.length;i++)t+=i%2?cfPari(s[i]):CF_DISP[s[i]];return String.fromCharCode(65+t%26)}
-function cvCf(s){s=String(s).replace(/\s/g,'').toUpperCase();if(!s)return'';
-  if(/^\d{11}$/.test(s))return cvPiva(s).replace('La partita IVA','Il codice fiscale numerico');
-  if(!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(s))
-    return cvEsito(false,'Il codice fiscale delle persone fisiche ha 16 caratteri: 6 lettere, 2 cifre, 1 lettera, 2 cifre, 1 lettera, 3 cifre, 1 lettera (le cifre possono essere sostituite da lettere in caso di omocodia).');
-  const c=cfControllo(s.slice(0,15));if(c!==s[15])return cvEsito(false,`Carattere di controllo errato: dovrebbe essere ${c}.`);
-  const num=x=>x.replace(/[LMNPQRSTUV]/g,ch=>'LMNPQRSTUV'.indexOf(ch)),aa=num(s.slice(6,8)),gg=+num(s.slice(9,11));
-  const mesi='ABCDEHLMPRST',me=mesi.indexOf(s[8])+1,f=gg>40,g=f?gg-40:gg;
-  return cvEsito(true,`Formato corretto: ${f?'donna':'uomo'}, nato${f?'a':''} il ${String(g).padStart(2,'0')}/${String(me).padStart(2,'0')}/..${aa}, codice catastale del comune (o dello Stato estero) ${s[11]}${num(s.slice(12,15))}.`,
-    `<p class="note">${/[LMNPQRSTUV]/.test(s.slice(6,8)+s.slice(9,11)+s.slice(12,15))?'Codice con omocodia (alcune cifre sostituite da lettere). ':''}Il controllo è solo formale: la corrispondenza con la persona si verifica sui servizi dell'Agenzia delle Entrate.</p>`)}
-
-/* ---- IVA e scorporo ---- */
-function cvIva(){const imp=cvN(CV.iva.imp),al=cvN(CV.iva.al);if(!(imp>0))return'<p class="note">Inserisci l\'imponibile.</p>';
-  const r=a=>{const i=cvR(imp*a/100);return`<tr${a===al?' class="cvsel"':''}><td>${String(a).replace('.',',')}%</td><td>€ ${eur(i)}</td><td>€ ${eur(cvR(imp+i))}</td></tr>`};
-  const al4=[22,10,5,4];if(!al4.includes(al))al4.unshift(al);
-  return`<table class="fgres"><tr><th>Aliquota</th><th>IVA</th><th>Totale</th></tr>${al4.map(r).join('')}</table>`}
-function cvSc(){const tot=cvN(CV.sc.tot),al=cvN(CV.sc.al);if(!(tot>0))return'<p class="note">Inserisci il totale comprensivo di IVA.</p>';
-  const imp=cvR(tot/(1+al/100)),iva=cvR(tot-imp);
-  return`<table class="fgres"><tr><td>Imponibile</td><td><b>€ ${eur(imp)}</b></td></tr><tr><td>IVA ${String(al).replace('.',',')}%</td><td><b>€ ${eur(iva)}</b></td></tr><tr><td>Totale</td><td>€ ${eur(tot)}</td></tr></table>
-    <p class="note">Imponibile = totale ÷ (1 + aliquota), arrotondato al centesimo; l'IVA è la differenza, così la somma torna sempre al totale.</p>`}
-
-/* ---- ritenuta d'acconto e fattura del professionista ---- */
-function cvRit(){const R=CV.rit,comp=cvN(R.comp);if(!(comp>0))return'<p class="note">Inserisci il compenso.</p>';
-  const forf=!!R.forf,riv=cvR(comp*cvN(R.riv)/100),cassa=cvR((comp+riv)*cvN(R.cassa)/100),imp=comp+riv+cassa;
-  const iva=forf?0:cvR(imp*cvN(R.iva)/100),bollo=(forf||!(cvN(R.iva)>0))&&imp>77.47?2:0,tot=cvR(imp+iva+bollo);
-  const baseRit=forf?0:cvR((comp+riv)*cvN(R.base)/100),rit=cvR(baseRit*cvN(R.rit)/100),netto=cvR(tot-rit);
-  return`<table class="fgres"><tr><td>Compenso</td><td>€ ${eur(comp)}</td></tr>${riv?`<tr><td>Rivalsa INPS ${R.riv}%</td><td>€ ${eur(riv)}</td></tr>`:''}${cassa?`<tr><td>Contributo integrativo cassa ${R.cassa}%</td><td>€ ${eur(cassa)}</td></tr>`:''}
-    <tr><td>Imponibile IVA</td><td>€ ${eur(imp)}</td></tr><tr><td>IVA ${forf?'(non applicata)':R.iva+'%'}</td><td>€ ${eur(iva)}</td></tr>${bollo?`<tr><td>Imposta di bollo (rivalsa)</td><td>€ ${eur(bollo)}</td></tr>`:''}
-    <tr><td><b>Totale fattura</b></td><td><b>€ ${eur(tot)}</b></td></tr><tr><td>Ritenuta d'acconto ${forf?'(non applicata)':`${R.rit}% su € ${eur(baseRit)}`}</td><td>− € ${eur(rit)}</td></tr><tr><td><b>Netto da pagare</b></td><td><b>€ ${eur(netto)}</b></td></tr></table>
-    ${forf?'<p class="note">Regime forfetario: niente IVA (art. 1, c. 58, L. 190/2014) e niente ritenuta (c. 67), con la dicitura in fattura; bollo di 2 euro sopra 77,47 euro.</p>':''}`}
-
-/* ---- IBAN ---- */
-const IBAN_LUN={AD:24,AT:20,BE:16,BG:22,CH:21,CY:28,CZ:24,DE:22,DK:18,EE:20,ES:24,FI:18,FR:27,GB:22,GI:23,GR:27,HR:21,HU:28,IE:22,IS:26,IT:27,LI:21,LT:20,LU:20,LV:21,MC:27,MT:31,NL:18,NO:15,PL:28,PT:25,RO:24,SE:24,SI:19,SK:24,SM:27,VA:22};
-function ibanMod97(s){const r=(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(let i=0;i<r.length;i+=7)m=+(String(m)+r.slice(i,i+7))%97;return m}
-function cvIban(s){s=String(s).replace(/[\s-]/g,'').toUpperCase();if(!s)return'';
-  if(!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(s))return cvEsito(false,'L\'IBAN inizia con 2 lettere del Paese e 2 cifre di controllo, seguite da lettere e cifre.');
-  const p=s.slice(0,2),L=IBAN_LUN[p];
-  if(!L)return cvEsito(false,`Paese ${p} non compreso nell'elenco SEPA usato da questo controllo.`);
-  if(s.length!==L)return cvEsito(false,`Lunghezza errata: un IBAN ${p} ha ${L} caratteri, questo ne ha ${s.length}.`);
-  if(ibanMod97(s)!==1)return cvEsito(false,'Cifre di controllo errate (verifica modulo 97 non superata): probabile errore di battitura.');
-  let extra='';
-  if(p==='IT'||p==='SM'){const cin=s[4],abi=s.slice(5,10),cab=s.slice(10,15),conto=s.slice(15),atteso=cfControllo(abi+cab+conto);
-    extra=`<table class="fgres"><tr><td>CIN</td><td>${cin}${cin===atteso?' ✓':` (atteso ${atteso})`}</td></tr><tr><td>ABI (banca)</td><td>${abi}</td></tr><tr><td>CAB (sportello)</td><td>${cab}</td></tr><tr><td>Conto</td><td>${conto}</td></tr></table>`}
-  return cvEsito(true,`IBAN formalmente corretto (${p}, ${L} caratteri).`,extra+'<p class="note">Il controllo non dice se il conto esiste o a chi è intestato.</p>')}
-
-/* ---- interessi legali tra due date ---- */
-function cvInt(){const I=CV.int,cap=cvN(I.cap),a=Date.parse(I.da),b=Date.parse(I.a);
-  if(!(cap>0)||isNaN(a)||isNaN(b)||b<=a)return'<p class="note">Inserisci il capitale e due date, la seconda successiva alla prima.</p>';
-  const fisso=String(I.tasso).trim()!=='',righe=[];let tot=0,manca=false;
-  const y0=new Date(a).getUTCFullYear(),y1=new Date(b).getUTCFullYear();
-  for(let y=y0;y<=y1;y++){const s=Math.max(a,Date.UTC(y-1,11,31)),e=Math.min(b,Date.UTC(y,11,31)),gg=Math.round((e-s)/864e5);if(gg<=0)continue;
-    const t=fisso?cvN(I.tasso):(TASSI_STORICI.find(x=>x[0]===y)||[])[1];if(t==null){manca=true;righe.push({y,gg,t:null,i:0});continue}
-    const i=cap*t*gg/36500;tot+=i;righe.push({y,gg,t,i})}
-  return`<table class="fgres"><tr><th>Anno</th><th>Giorni</th><th>Tasso</th><th>Interessi</th></tr>${righe.map(r=>`<tr><td>${r.y}</td><td>${r.gg}</td><td>${r.t==null?'n.d.':String(r.t).replace('.',',')+'%'}</td><td>€ ${eur(r.i)}</td></tr>`).join('')}
-    <tr><td colspan="3"><b>Totale interessi</b></td><td><b>€ ${eur(cvR(tot))}</b></td></tr><tr><td colspan="3">Capitale più interessi</td><td>€ ${eur(cvR(cap+tot))}</td></tr></table>
-    ${manca?'<p class="warn">Manca il tasso legale per una parte del periodo: scrivi un tasso fisso o completa il calcolo a mano.</p>':''}
-    <p class="note">Interesse semplice, anno di 365 giorni, giorni contati dal giorno successivo alla prima data. Tassi legali dell'art. 1284 c.c. fissati ogni anno con decreto del MEF (1,6% dal 1° gennaio 2026). Non calcola la capitalizzazione né gli interessi moratori delle transazioni commerciali (D.Lgs. 231/2002).</p>`}
-
-/* ---- simulatore del regime forfetario su tre anni ---- */
-const SIM26={minimale:18808,fisso:{art:4521.36,com:4611.64},al:{art:24,com:24.48},fascia:56224,mass:122295};
-function simCalc(){const S=CV.sim,y0=Math.round(cvN(S.anno))||new Date().getFullYear(),coef=cvN(S.coef)/100,g=S.gest,rid=(g==='art'||g==='com')&&S.rid?0.65:1;
-  const ric=[cvN(S.r1),cvN(S.r2),cvN(S.r3)],ev=[],anni=[];let precT=0,precV=0,accT=0,accV=0;
-  const add=(d,cosa,imp,tipo)=>{if(Math.abs(imp)>0.004)ev.push({d,cosa:imp<0&&/saldo/.test(cosa)?cosa.replace('a saldo','a credito (da compensare o chiedere a rimborso)'):cosa,imp:cvR(imp),tipo})};
-  for(let i=0;i<3;i++){const Y=y0+i,R=ric[i],RL=R*coef,base=Math.min(RL,SIM26.mass);
-    /* contributi di competenza */
-    let fisso=0,varC=0;
-    if(g==='gs')varC=base*cvN(S.gsal)/100;
-    else{fisso=SIM26.fisso[g]*rid;const ecc=Math.max(0,base-SIM26.minimale),oltre=Math.max(0,base-SIM26.fascia);varC=(ecc*SIM26.al[g]/100+oltre/100)*rid}
-    /* versamenti dell'anno Y: rate fisse, saldo dell'anno prima e acconti */
-    if(fisso){[[`${Y}-05-16`,'1ª'],[`${Y}-08-20`,'2ª'],[`${Y}-11-16`,'3ª'],[`${Y+1}-02-16`,'4ª']].forEach(([d,n])=>add(d,`Contributi INPS sul minimale ${Y}, ${n} rata`,fisso/4,'c'))}
-    const accVY=i?precV*0.8:0;
-    if(i){add(`${Y}-06-30`,`Contributi ${Y-1} a saldo${g!=='gs'?' (quota oltre il minimale)':''}`,precV-accV,'c');add(`${Y}-06-30`,`Contributi ${Y}, 1° acconto (40%)`,accVY/2,'c');add(`${Y}-11-30`,`Contributi ${Y}, 2° acconto (40%)`,accVY/2,'c')}
-    /* imposta sostitutiva: deduce i contributi versati nell'anno (principio di cassa) */
-    const versatiY=ev.filter(x=>x.tipo==='c'&&x.d.startsWith(String(Y))).reduce((s,x)=>s+x.imp,0);
-    const aliq=S.start?5:15,T=Math.max(0,RL-versatiY)*aliq/100;
-    let accTY=0;
-    if(i){add(`${Y}-06-30`,`Imposta sostitutiva ${Y-1} a saldo`,precT-accT,'t');
-      if(precT>257.52){accTY=precT;add(`${Y}-06-30`,`Imposta sostitutiva ${Y}, 1° acconto (50%)`,precT/2,'t');add(`${Y}-11-30`,`Imposta sostitutiva ${Y}, 2° acconto (50%)`,precT/2,'t')}
-      else if(precT>51.65){accTY=precT;add(`${Y}-11-30`,`Imposta sostitutiva ${Y}, acconto unico`,precT,'t')}}
-    const C=fisso+varC;anni.push({Y,R,RL,C,versatiY,T,aliq,netto:R-C-T});
-    precT=T;precV=varC;accT=accTY;accV=accVY}
-  const Y=y0+3;add(`${Y}-06-30`,`Imposta sostitutiva ${Y-1} a saldo`,precT-accT,'t');add(`${Y}-06-30`,`Contributi ${Y-1} a saldo${g!=='gs'?' (quota oltre il minimale)':''}`,precV-accV,'c');
-  ev.sort((a,b)=>a.d.localeCompare(b.d));return{anni,ev,y0}}
-function cvSim(){const{anni,ev}=simCalc(),S=CV.sim,dt=d=>d.split('-').reverse().join('/');
-  const anniV=[...new Set(ev.map(x=>x.d.slice(0,4)))];
-  const avv=anni.filter(a=>a.R>85000).map(a=>a.R>100000?`${a.Y}: ricavi oltre 100.000 euro, si esce dal regime forfetario già dall'anno in corso (art. 1, c. 71, L. 190/2014).`:`${a.Y}: ricavi oltre 85.000 euro, si esce dal regime forfetario dall'anno successivo.`);
-  return`<table class="fgres"><tr><th></th>${anni.map(a=>`<th>${a.Y}</th>`).join('')}</tr>
-    <tr><td>Ricavi o compensi</td>${anni.map(a=>`<td>€ ${eur(a.R)}</td>`).join('')}</tr>
-    <tr><td>Reddito forfetario (${S.coef}%)</td>${anni.map(a=>`<td>€ ${eur(a.RL)}</td>`).join('')}</tr>
-    <tr><td>Contributi di competenza</td>${anni.map(a=>`<td>€ ${eur(a.C)}</td>`).join('')}</tr>
-    <tr><td>Contributi versati nell'anno (dedotti)</td>${anni.map(a=>`<td>€ ${eur(a.versatiY)}</td>`).join('')}</tr>
-    <tr><td>Imposta sostitutiva</td>${anni.map(a=>`<td>€ ${eur(a.T)} (${a.aliq}%)</td>`).join('')}</tr>
-    <tr><td><b>Da accantonare</b></td>${anni.map(a=>`<td><b>€ ${eur(a.C+a.T)}</b><br><small>${a.R?((a.C+a.T)/a.R*100).toLocaleString('it-IT',{maximumFractionDigits:1}):0}% dei ricavi</small></td>`).join('')}</tr>
-    <tr><td><b>Netto</b></td>${anni.map(a=>`<td><b>€ ${eur(a.netto)}</b><br><small>€ ${eur(a.netto/12)} al mese</small></td>`).join('')}</tr></table>
-    ${avv.map(t=>`<p class="warn">${t}</p>`).join('')}
-    <h4>Calendario dei versamenti</h4>
-    ${anniV.map(y=>{const e=ev.filter(x=>x.d.startsWith(y));return`<table class="fgres cvcal"><tr><th colspan="2">${y}</th><th>€ ${eur(e.reduce((s,x)=>s+x.imp,0))}</th></tr>${e.map(x=>`<tr><td>${dt(x.d)}</td><td>${esc(x.cosa)}</td><td>€ ${eur(x.imp)}</td></tr>`).join('')}</table>`}).join('')}`}
-
-/* ---- visualizzatore della fattura elettronica ---- */
-function feVista(xml){const d=new DOMParser().parseFromString(xml,'application/xml'),R=d.documentElement;
-  if(!R||!/FatturaElettronica/i.test(R.localName))return null;
-  const tutti=(n,el=d)=>[...el.getElementsByTagNameNS('*',n)];
-  const q=(el,...p)=>{let x=el;for(const n of p){x=x&&tutti(n,x)[0];if(!x)return''}return x.textContent.trim()};
-  const num=v=>v===''?'':eur(+v),dt=v=>v?v.split('-').reverse().join('/'):'';
-  const sogg=(el,tit)=>{if(!el)return'';const a=tutti('Anagrafica',el)[0];const nome=q(a,'Denominazione')||[q(a,'Nome'),q(a,'Cognome')].filter(Boolean).join(' ');
-    const piva=q(el,'IdFiscaleIVA','IdPaese')+q(el,'IdFiscaleIVA','IdCodice'),cf=q(el,'CodiceFiscale'),rf=q(el,'RegimeFiscale'),sede=tutti('Sede',el)[0];
-    const ind=sede?[[q(sede,'Indirizzo'),q(sede,'NumeroCivico')].filter(Boolean).join(' '),[q(sede,'CAP'),q(sede,'Comune'),q(sede,'Provincia')&&`(${q(sede,'Provincia')})`].filter(Boolean).join(' '),q(sede,'Nazione')!=='IT'?q(sede,'Nazione'):''].filter(Boolean).join(', '):'';
-    return`<div class="febox"><small>${tit}</small><b>${esc(nome||'n.d.')}</b>${piva?`<div>P.IVA ${esc(piva)}</div>`:''}${cf?`<div>C.F. ${esc(cf)}</div>`:''}${ind?`<div>${esc(ind)}</div>`:''}${rf?`<div>Regime ${esc(rf)}${FE_RF[rf]?' – '+esc(FE_RF[rf]):''}</div>`:''}</div>`};
-  const H=tutti('FatturaElettronicaHeader')[0]||R;const pez=[];
-  pez.push(`<div class="fegrid">${sogg(tutti('CedentePrestatore',H)[0],'Cedente / prestatore')}${sogg(tutti('CessionarioCommittente',H)[0],'Cessionario / committente')}</div>`);
-  const trasm=[q(H,'CodiceDestinatario')&&`Codice destinatario ${q(H,'CodiceDestinatario')}`,q(H,'PECDestinatario')&&`PEC ${q(H,'PECDestinatario')}`,`Formato ${R.getAttribute('versione')||q(H,'FormatoTrasmissione')||'n.d.'}`].filter(Boolean).join(' · ');
-  pez.push(`<p class="fesm">${esc(trasm)}</p>`);
-  tutti('FatturaElettronicaBody').forEach(B=>{const G=tutti('DatiGeneraliDocumento',B)[0],td=q(G,'TipoDocumento');
-    pez.push(`<h3>${esc(td)}${FE_TD[td]?' – '+esc(FE_TD[td]):''} n. ${esc(q(G,'Numero')||'n.d.')} del ${esc(dt(q(G,'Data')))}</h3>`);
-    tutti('Causale',G).forEach(c=>pez.push(`<p class="fesm">Causale: ${esc(c.textContent.trim())}</p>`));
-    const righe=tutti('DettaglioLinee',B);
-    if(righe.length)pez.push(`<table class="fetab"><tr><th>Descrizione</th><th>Quantità</th><th>Prezzo unitario</th><th>Totale</th><th>IVA</th></tr>${righe.map(r=>{const n=q(r,'Natura');
-      return`<tr><td>${esc(q(r,'Descrizione'))}${q(r,'CodiceValore')?`<br><small>Cod. ${esc(q(r,'CodiceValore'))}</small>`:''}</td><td>${esc(q(r,'Quantita')?(+q(r,'Quantita')).toLocaleString('it-IT')+' '+q(r,'UnitaMisura'):'')}</td><td>${num(q(r,'PrezzoUnitario'))}</td><td>${num(q(r,'PrezzoTotale'))}</td><td>${esc(q(r,'AliquotaIVA')?(+q(r,'AliquotaIVA')).toLocaleString('it-IT')+'%':'')}${n?' '+esc(n):''}</td></tr>`}).join('')}</table>`);
-    const rie=tutti('DatiRiepilogo',B);
-    if(rie.length)pez.push(`<table class="fetab"><tr><th>Riepilogo IVA</th><th>Imponibile</th><th>Imposta</th><th>Esigibilità</th></tr>${rie.map(r=>{const n=q(r,'Natura'),e=q(r,'EsigibilitaIVA');
-      return`<tr><td>${esc(q(r,'AliquotaIVA')?(+q(r,'AliquotaIVA')).toLocaleString('it-IT')+'%':'')}${n?` ${esc(n)}${FE_N[n.replace('.','_')]?' – '+esc(FE_N[n.replace('.','_')]):''}`:''}${q(r,'RiferimentoNormativo')?`<br><small>${esc(q(r,'RiferimentoNormativo'))}</small>`:''}</td><td>${num(q(r,'ImponibileImporto'))}</td><td>${num(q(r,'Imposta'))}</td><td>${esc(FE_ES[e]||e)}</td></tr>`}).join('')}</table>`);
-    const ext=[];tutti('DatiRitenuta',G).forEach(r=>ext.push(`Ritenuta ${q(r,'TipoRitenuta')} ${q(r,'AliquotaRitenuta')}%: € ${num(q(r,'ImportoRitenuta'))}`));
-    tutti('DatiCassaPrevidenziale',G).forEach(c=>ext.push(`Cassa previdenziale ${q(c,'TipoCassa')} ${q(c,'AlCassa')}%: € ${num(q(c,'ImportoContributoCassa'))}`));
-    const bo=tutti('DatiBollo',G)[0];if(bo)ext.push(`Bollo virtuale: € ${num(q(bo,'ImportoBollo'))}`);
-    if(q(G,'ImportoTotaleDocumento'))ext.push(`<b>Totale documento: € ${num(q(G,'ImportoTotaleDocumento'))}</b>`);
-    if(ext.length)pez.push(`<p>${ext.map(x=>x.startsWith('<b>')?x:esc(x)).join('<br>')}</p>`);
-    const pag=tutti('DettaglioPagamento',B);
-    if(pag.length)pez.push(`<table class="fetab"><tr><th>Pagamento</th><th>Scadenza</th><th>Importo</th><th>IBAN</th></tr>${pag.map(p=>{const m=q(p,'ModalitaPagamento');return`<tr><td>${esc(m)}${FE_MP[m]?' – '+esc(FE_MP[m]):''}</td><td>${esc(dt(q(p,'DataScadenzaPagamento')))}</td><td>${num(q(p,'ImportoPagamento'))}</td><td>${esc(q(p,'IBAN'))}</td></tr>`}).join('')}</table>`);
-    const al=tutti('Allegati',B).map(a=>q(a,'NomeAttachment')).filter(Boolean);if(al.length)pez.push(`<p class="fesm">Allegati contenuti nel file: ${esc(al.join(', '))}</p>`)});
-  return pez.join('')}
 const FE_CSS='.fevista{font:13px/1.45 system-ui,sans-serif;color:#111}.fevista h3{font-size:15px;margin:12px 0 6px}.fegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.febox{border:1px solid #bbb;border-radius:6px;padding:8px;display:grid;gap:2px}.febox small,.fesm{color:#555;font-size:12px}.fetab{width:100%;border-collapse:collapse;margin:8px 0}.fetab th,.fetab td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}.fetab td:nth-child(n+2){white-space:nowrap}';
-async function cvFeFile(f){const o=$('#cvFeOut');o.innerHTML='<p class="note">Lettura…</p>';
-  try{const est=docEst(f.name),u8=new Uint8Array(await f.arrayBuffer());
-    const xml=docDecodifica(est==='p7m'?docP7m(u8):u8),h=feVista(xml);
-    if(!h)throw new Error('il file non è una fattura elettronica FatturaPA');
-    CV.fe={nome:f.name.replace(/\.(xml|p7m)$/ig,''),html:h};o.innerHTML=`<div class="fevista">${h}</div>`;$('#cvFePrint').disabled=false;$('#cvFeDl').disabled=false}
-  catch(e){CV.fe=null;o.innerHTML=`<p class="warn">Non riesco a leggere il file: ${esc(e.message||e)}.</p>`}}
-const feDoc=()=>`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>${esc(CV.fe.nome)}</title><style>${FE_CSS}body{margin:24px}@page{margin:14mm}</style></head><body><div class="fevista">${CV.fe.html}</div><p class="fesm">Rappresentazione leggibile della fattura elettronica ${esc(CV.fe.nome)}. Il documento valido ai fini fiscali è il file XML trasmesso tramite SdI.</p></body></html>`;
-function cvFeStampa(){if(!CV.fe)return;const fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';fr.srcdoc=feDoc();
-  fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('La stampa non è consentita in questa vista: usa "Scarica la vista" e stampala dal browser')}setTimeout(()=>fr.remove(),60000)};document.body.appendChild(fr)}
-async function cvFeScarica(){if(!CV.fe)return;if(!ST.dl){toast('Il download non è disponibile in questa vista');return}
-  try{await ST.dl.save({filename:`${CV.fe.nome.replace(/[^\w.-]+/g,'_').slice(0,80)||'fattura'}.html`,data:new Blob([feDoc()],{type:'text/html'})});toast('Vista scaricata: aprila e stampala in PDF')}catch(e){toast('Download non riuscito o annullato')}}
-
-/* ---- vista ---- */
-const CV_OUT={piva:['cvPivaOut',()=>cvPiva(CV.piva)],cf:['cvCfOut',()=>cvCf(CV.cf)],iva:['cvIvaOut',cvIva],sc:['cvScOut',cvSc],rit:['cvRitOut',cvRit],iban:['cvIbanOut',()=>cvIban(CV.iban)],int:['cvIntOut',cvInt],sim:['cvSimOut',cvSim]};
-function vistaCalcoli(b,t){t.textContent='Calcoli e verifiche';
-  const campo=(k,l,tipo,v,extra='')=>`<label>${l}<input type="${tipo}" data-cv="${k}" value="${esc(v)}" ${extra}></label>`;
-  const sel=(k,l,v,opz)=>`<label>${l}<select data-cv="${k}">${opz.map(([x,e])=>`<option value="${x}"${String(v)===x?' selected':''}>${e}</option>`).join('')}</select></label>`;
-  const spunta=(k,l,v)=>`<label class="chk"><input type="checkbox" data-cv="${k}"${v?' checked':''}> ${l}</label>`;
-  const out=k=>`<div id="${CV_OUT[k][0]}" aria-live="polite">${CV_OUT[k][1]()}</div>`;
-  const R=CV.rit,I=CV.int,S=CV.sim;
-  b.innerHTML=`<p class="note">Controlli e calcoli rapidi. Tutto avviene nel browser: i dati inseriti non escono dalla pagina e non vengono salvati. I fogli Excel con le formule (ravvedimento, forfetario o ordinario) sono in "Fogli di calcolo"; i codici ATECO 2025 si cercano nell'archivio.</p>
-  <nav class="cvnav" aria-label="Strumenti">${[['cvA','Partita IVA e codice fiscale'],['cvB','IVA e scorporo'],['cvC','Ritenuta d\'acconto'],['cvD','IBAN'],['cvE','Interessi legali'],['cvF','Simulatore forfetario'],['cvG','Fattura elettronica']].map(([i,e])=>`<a href="#${i}" data-cvgo="${i}">${e}</a>`).join('')}</nav>
-  <div class="stcard" id="cvA"><h4>Partita IVA e codice fiscale: controllo formale</h4>
-    <div class="stform fggrid">${campo('piva','Partita IVA','text',CV.piva,'maxlength="20" autocomplete="off" spellcheck="false" placeholder="es. 01234567890"')}${campo('cf','Codice fiscale','text',CV.cf,'maxlength="20" autocomplete="off" spellcheck="false"')}</div>
-    ${out('piva')}${out('cf')}
-    <p class="note">Controllo della cifra di controllo (art. 9 del D.M. 23 dicembre 1976; D.M. 12 marzo 1974 per il codice fiscale). Verifiche ufficiali: <a href="https://telematici.agenziaentrate.gov.it/VerificaPIVA/Scegli.jsp" target="_blank" rel="noopener">partita IVA sul sito dell'Agenzia delle Entrate</a> · <a href="https://ec.europa.eu/taxation_customs/vies/" target="_blank" rel="noopener">VIES (operazioni intracomunitarie)</a> · <a href="https://telematici.agenziaentrate.gov.it/VerificaCF/Scegli.do?parameter=verificaCf" target="_blank" rel="noopener">codice fiscale</a>.</p></div>
-  <div class="stcard" id="cvB"><h4>Calcolo dell'IVA</h4>
-    <div class="stform fggrid">${campo('iva.imp','Imponibile (€)','number',CV.iva.imp,'min="0" step="0.01"')}${campo('iva.al','Aliquota (%)','number',CV.iva.al,'min="0" max="100" step="0.01"')}</div>${out('iva')}
-    <h4>Scorporo dell'IVA da un totale</h4>
-    <div class="stform fggrid">${campo('sc.tot','Totale IVA compresa (€)','number',CV.sc.tot,'min="0" step="0.01"')}${sel('sc.al','Aliquota',CV.sc.al,[['22','22%'],['10','10%'],['5','5%'],['4','4%']])}</div>${out('sc')}
-    <p class="note">Aliquote dell'art. 16 del D.P.R. 633/1972 e delle Tabelle A allegate.</p></div>
-  <div class="stcard" id="cvC"><h4>Ritenuta d'acconto e fattura del professionista</h4>
-    <div class="stform fggrid">${campo('rit.comp','Compenso (€)','number',R.comp,'min="0" step="0.01"')}${campo('rit.riv','Rivalsa INPS Gestione separata (%: 4 o 0)','number',R.riv,'min="0" max="4" step="1"')}${campo('rit.cassa','Contributo integrativo cassa professionale (%)','number',R.cassa,'min="0" max="10" step="0.5"')}${campo('rit.iva','IVA (%)','number',R.iva,'min="0" max="22" step="1"')}${campo('rit.rit','Ritenuta (%)','number',R.rit,'min="0" max="30" step="1"')}${sel('rit.base','Base della ritenuta',R.base,[['100','100% del compenso (lavoro autonomo)'],['50','50% (provvigioni di agenti e rappresentanti)'],['20','20% (agenti che si avvalgono di dipendenti o terzi)']])}</div>
-    ${spunta('rit.forf','Prestatore in regime forfetario',R.forf)}${out('rit')}
-    <p class="note">Ritenuta del 20% sui compensi di lavoro autonomo (art. 25 del D.P.R. 600/1973) e del 23% sulle provvigioni (art. 25-bis), calcolata su compenso e rivalsa INPS, esclusi il contributo integrativo della cassa e l'IVA. Rivalsa del 4% dell'art. 1, c. 212, L. 662/1996. Bollo di 2 euro sulle fatture senza IVA oltre 77,47 euro.</p></div>
-  <div class="stcard" id="cvD"><h4>Verifica dell'IBAN</h4>
-    <div class="stform fggrid">${campo('iban','IBAN','text',CV.iban,'maxlength="42" autocomplete="off" spellcheck="false" placeholder="IT.."')}</div>${out('iban')}
-    <p class="note">Lunghezza per Paese e cifre di controllo (modulo 97, standard ISO 13616) per i Paesi dell'area SEPA; per Italia e San Marino anche CIN, ABI, CAB e conto.</p></div>
-  <div class="stcard" id="cvE"><h4>Interessi legali tra due date</h4>
-    <div class="stform fggrid">${campo('int.cap','Capitale (€)','number',I.cap,'min="0" step="0.01"')}${campo('int.da','Dal','date',I.da)}${campo('int.a','Al','date',I.a)}${campo('int.tasso','Tasso fisso (%: vuoto = tassi legali di ogni anno)','number',I.tasso,'min="0" step="0.01"')}</div>${out('int')}</div>
-  <div class="stcard" id="cvF"><h4>Simulatore del regime forfetario su tre anni</h4>
-    <div class="stform fggrid">${campo('sim.anno','Primo anno','number',S.anno,'min="2020" max="2040" step="1"')}${campo('sim.r1','Ricavi 1° anno (€)','number',S.r1,'min="0" step="100"')}${campo('sim.r2','Ricavi 2° anno (€)','number',S.r2,'min="0" step="100"')}${campo('sim.r3','Ricavi 3° anno (€)','number',S.r3,'min="0" step="100"')}${campo('sim.coef','Coefficiente di redditività (%)','number',S.coef,'min="0" max="100" step="1"')}
-      ${sel('sim.gest','Previdenza',S.gest,[['gs','INPS Gestione separata (professionisti)'],['art','INPS artigiani'],['com','INPS commercianti']])}${campo('sim.gsal','Aliquota Gestione separata (%)','number',S.gsal,'min="0" max="40" step="0.01"')}</div>
-    ${spunta('sim.start','Aliquota del 5% per le nuove attività (primi cinque anni, se ricorrono i requisiti del c. 65)',S.start)} ${spunta('sim.rid','Riduzione contributiva del 35% (artigiani e commercianti, c. 77)',S.rid)}
-    ${out('sim')}
-    <p class="note">Imposta sostitutiva del 15% (5% per le nuove attività) sul reddito forfetario meno i contributi versati nell'anno (art. 1, c. 64, L. 190/2014); acconti al 50% e 50% dal secondo anno (risoluzione n. 93/E del 12/11/2019), acconto unico a novembre tra 51,65 e 257,52 euro. Contributi con i valori INPS 2026, usati anche per gli anni successivi: Gestione separata 26,07% (circolare n. 8/2026); artigiani e commercianti con minimale di 18.808 euro, contributi sul minimale di 4.521,36 e 4.611,64 euro in quattro rate, aliquota del 24% e 24,48% oltre il minimale e un punto in più oltre 56.224 euro (circolare n. 14/2026). Acconti contributivi pari all'80% del contributo dell'anno precedente, in due rate del 40%, alle scadenze delle imposte (circolare n. 62/2026). Un saldo a credito è mostrato con il segno meno e qui si considera compensato con gli altri versamenti dello stesso giorno. Date nominali, senza slittamenti per i giorni festivi né rateazione. Non considera altri redditi, crediti, la riduzione del 50% per i nuovi iscritti del 2025 né le casse professionali.</p></div>
-  <div class="stcard" id="cvG"><h4>Visualizzatore della fattura elettronica</h4>
-    <div class="row"><label class="ghost chk" for="cvFeFile">📎 Apri una fattura (.xml o .p7m)</label><input type="file" id="cvFeFile" accept=".xml,.p7m" hidden><button type="button" id="cvFePrint" class="ghost" ${CV.fe?'':'disabled'}>Stampa o salva in PDF</button><button type="button" id="cvFeDl" class="ghost" ${CV.fe?'':'disabled'}>Scarica la vista</button></div>
-    <div id="cvFeOut">${CV.fe?`<div class="fevista">${CV.fe.html}</div>`:'<p class="note">Il file viene letto nel browser e non esce dalla pagina. Per farlo analizzare dall\'AI usa invece "Allega documento" nella chat.</p>'}</div></div>`}
-$('#chDlgBody').addEventListener('input',e=>{const g=e.target.closest('[data-cv]');if(!g)return;const[k1,k2]=g.dataset.cv.split('.');
-  const v=g.type==='checkbox'?g.checked:g.value;if(k2)CV[k1][k2]=v;else CV[k1]=v;const o=CV_OUT[k1];if(o){const el=document.getElementById(o[0]);if(el)el.innerHTML=o[1]()}});
-$('#chDlgBody').addEventListener('change',e=>{if(e.target.id==='cvFeFile'&&e.target.files[0]){cvFeFile(e.target.files[0]);e.target.value=''}});
-$('#chDlgBody').addEventListener('click',e=>{const a=e.target.closest('[data-cvgo]');if(a){e.preventDefault();const s=document.getElementById(a.dataset.cvgo);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(e.target.closest('#cvFePrint')){cvFeStampa();return}if(e.target.closest('#cvFeDl')){cvFeScarica()}});
 {const st=document.createElement('style');st.textContent=FE_CSS.replace(/#111/g,'inherit').replace(/#555/g,'var(--muted,#666)').replace(/#bbb|#ddd/g,'var(--rule,#ccc)')+'.cvok{color:var(--ok,#1a7f37);margin:4px 0}.cvsel td{font-weight:600}.cvnav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.cvcal{margin:4px 0 10px}.cvcal th{border-bottom:1px solid var(--rule,#ccc)}@media(max-width:560px){.fegrid{grid-template-columns:1fr}}';document.head.appendChild(st)}
 
 chAvvia();
