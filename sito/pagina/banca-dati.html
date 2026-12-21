@@ -984,6 +984,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="registro"><span aria-hidden="true">€</span> Imposta di registro sulle locazioni</button>
           <button type="button" class="chtool" data-tool="interessi"><span aria-hidden="true">‰</span> Interessi legali</button>
           <button type="button" class="chtool" data-tool="ravvedimento"><span aria-hidden="true">↺</span> Ravvedimento operoso</button>
+          <button type="button" class="chtool" data-tool="imu"><span aria-hidden="true">🏠</span> IMU</button>
           <button type="button" class="chtool" data-tool="iva"><span aria-hidden="true">±</span> IVA e scorporo</button>
           <button type="button" class="chtool" data-tool="ritenuta"><span aria-hidden="true">−</span> Ritenuta d'acconto</button>
           <button type="button" class="chtool" data-tool="simforf"><span aria-hidden="true">◔</span> Simulatore forfetario</button>
@@ -1194,7 +1195,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_forfetario.js"></script><script src="calcoli_verifiche.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_imu.js"></script><script src="calcoli_forfetario.js"></script><script src="calcoli_verifiche.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3607,7 +3608,69 @@ function vistaFatturaEl(b,t){t.textContent='Fattura elettronica';const s=cdStudi
 $('#chDlgBody').addEventListener('change',e=>{if(e.target.id==='cdFeFile'&&e.target.files[0]){cdFeFile(e.target.files[0]);e.target.value=''}});
 $('#chDlgBody').addEventListener('click',e=>{if(e.target.closest('#cdFePrint'))cdFeStampa();else if(e.target.closest('#cdFeDl'))cdFeScarica()});
 /* --- comune --- */
-const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()],pivacf:[()=>cdPcHtml(),null],iban:[()=>cdIbanHtml(),null],fatturael:[()=>'',null]};
+/* --- IMU (calcoli in calcoli_imu.js) --- */
+const CD_NORME_IMU={
+  l160:{testo:'L. 27 dicembre 2019, n. 160, art. 1, commi 740-762 (IMU: base imponibile, aliquote, detrazione, riduzioni, mesi di possesso, rate)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2019-12-27;160'},
+  l296:{testo:'L. 27 dicembre 2006, n. 296, art. 1, comma 166 (arrotondamento all\'euro dei tributi locali)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2006-12-27;296'},
+  r29:{testo:'Agenzia delle Entrate, risoluzione n. 29/E del 29/5/2020 (codici tributo F24 dell\'IMU)',url:'https://www.agenziaentrate.gov.it/portale/documents/20143/2471167/RISOLUZIONE+n_29_29+maggio+2020.pdf/9595e465-9544-d227-986f-fa922b66d123'}};
+const cdImuNuovo=()=>({descr:'',uso:'fabbricato',cat:'A',rendita:'',reddito:'',valore:'',aliquota:'',aliquotaPrec:'',quota:'100',mesi:'12',riduzione:'',mesiRid:'',concordato:false,pertinenza:false,quotaDest:'',esente:false});
+CD.imu={anno:String(new Date().getFullYear()),imm:[cdImuNuovo()]};
+function cdImuDati(){const I=CD.imu,v=s=>cdVuoto(s)?undefined:cdNum(s);
+  return {anno:Number(I.anno),immobili:I.imm.map(m=>({uso:m.uso,cat:m.cat,rendita:cdNum(m.rendita),reddito:cdNum(m.reddito),valore:cdNum(m.valore),
+    aliquota:cdNum(m.aliquota),aliquotaPrec:v(m.aliquotaPrec),quota:cdNum(m.quota),mesi:Number(m.mesi),riduzione:m.riduzione||undefined,
+    mesiRiduzione:v(m.mesiRid),concordato:!!m.concordato,pertinenza:!!m.pertinenza,quotaDest:v(m.quotaDest),esente:!!m.esente}))}}
+function cdImuCalc(){return CIMU.calcola(cdImuDati())}
+const cdImuPc=n=>String(n).replace('.',',')+'%';
+function cdImuHtml(){const r=cdImuCalc();if(!r.ok)return`<p class="note">${esc(r.errore)}</p>`;
+  const imm=r.righe.map((x,k)=>`<tr><td>${k+1}. ${esc(CD.imu.imm[k].descr||CIMU.USI[x.uso])}</td><td>€ ${eur(x.base)}</td><td>€ ${eur(x.imposta)}</td></tr>`).join('');
+  return `${r.avvisi.map(a=>`<p class="warn">${esc(a)}</p>`).join('')}
+    <table class="fgres"><tr><th>Immobile</th><th>Base imponibile</th><th>Imposta dell'anno</th></tr>${imm}</table>
+    ${r.detrazione?`<p class="note">Detrazione di € ${eur(r.detrazione)} già scalata dall'abitazione principale (c. 749).</p>`:''}
+    <h4>Versamenti F24</h4><table class="fgres"><tr><th>Codice</th><th>Acconto ${cdData(r.scadenze.acconto)}</th><th>Saldo ${cdData(r.scadenze.saldo)}</th><th>Anno</th></tr>
+    ${r.codici.map(c=>`<tr><td>${c.codice} <small>${esc(c.nome)}</small></td><td>€ ${c.acconto}</td><td>${c.saldo<0?`credito € ${-c.saldo}`:`€ ${c.saldo}`}</td><td><b>€ ${c.annuo}</b></td></tr>`).join('')}
+    <tr><td><b>Totale</b></td><td><b>€ ${r.totaleAcconto}</b></td><td><b>€ ${r.totaleSaldo}</b></td><td><b>€ ${r.totale}</b></td></tr></table>
+    <p class="note">Importi arrotondati all'euro per ciascun codice. L'acconto è la metà dell'imposta calcolata con le aliquote e la detrazione dell'anno prima (c. 762), sul possesso indicato; il saldo è il conguaglio. Un saldo a credito non si versa e si compensa.</p>
+    <div class="row"><button type="button" data-cdpdf="imu">Prospetto PDF</button></div>`}
+function cdImuProspetto(){const r=cdImuCalc(),I=CD.imu;
+  const dati=[['Anno d\'imposta',String(r.anno)]];I.imm.forEach((m,k)=>{const x=r.righe[k];
+    dati.push([`Immobile ${k+1}${m.descr?`: ${m.descr}`:''}`,`${CIMU.USI[m.uso]}${m.cat&&x.base&&!['terreno','area'].includes(m.uso)?`, cat. ${CIMU.CATEGORIE[m.cat].nome}`:''}; aliquota ${cdImuPc(cdNum(m.aliquota)||0)}; quota ${cdImuPc(cdNum(m.quota))}; ${m.mesi} mesi${m.riduzione?`; riduzione 50% (${m.riduzione})`:''}${m.concordato?'; canone concordato':''}`])});
+  const passaggi=I.imm.map((m,k)=>{const x=r.righe[k];return x.base?`Immobile ${k+1}: base € ${eur(x.base)} → imposta € ${eur(x.imposta)} (base × aliquota × quota × mesi/12)`:`Immobile ${k+1}: non dovuta`});
+  if(r.detrazione)passaggi.push(`Detrazione abitazione principale: € ${eur(r.detrazione)}`);
+  passaggi.push('Arrotondamento all\'euro per ciascun codice tributo; acconto = metà con le aliquote dell\'anno precedente.');
+  return {titolo:`IMU ${r.anno}`,esito:{risultato:`Totale dell'anno: € ${r.totale}\nAcconto (${cdData(r.scadenze.acconto)}): € ${r.totaleAcconto}\nSaldo (${cdData(r.scadenze.saldo)}): € ${r.totaleSaldo}`,
+      cosaFare:r.codici.map(c=>`F24, codice ${c.codice}: acconto € ${c.acconto}, saldo € ${c.saldo}`),
+      spiegazione:`L'IMU ${r.anno} è calcolata sul possesso e sulle aliquote indicati: base imponibile, aliquota deliberata dal comune, quota di possesso e mesi. Le aliquote vanno verificate sulla delibera del comune.`},
+    avvisi:r.avvisi,tecnico:{dati,tabelle:[],passaggi,norme:[CD_NORME_IMU.l160,CD_NORME_IMU.l296,CD_NORME_IMU.r29]}}}
+function cdImuRiga(m,k){const o=(v,n)=>`<option value="${v}"${m[n[0]]===v?' selected':''}>${n[1]}</option>`,
+  f=(c,l,ph='',extra='')=>`<label>${l}<input type="text" inputmode="decimal" data-imu="${k}.${c}" value="${esc(m[c])}" ${ph?`placeholder="${ph}"`:''} ${extra}></label>`;
+  const fab=['ab_lusso','ab_principale','rurale','fabbricato'].includes(m.uso),ex=m.uso==='ab_principale';
+  const rid=m.uso==='fabbricato'?[['','Nessuna'],['storico','Fabbricato storico o artistico'],['inagibile','Inagibile o inabitabile'],['comodato','Comodato a parente di 1° grado']]:m.uso==='ab_lusso'?[['','Nessuna'],['storico','Fabbricato storico o artistico'],['inagibile','Inagibile o inabitabile']]:null;
+  return `<div class="stcard"><h4>Immobile ${k+1} ${CD.imu.imm.length>1?`<button type="button" class="ghost sm" data-imudel="${k}">Togli</button>`:''}</h4><div class="stform fggrid">
+    ${f('descr','Descrizione (facoltativa)','es. Via Roma 1')}
+    <label>Tipo<select data-imu="${k}.uso">${Object.entries(CIMU.USI).map(([v,n])=>`<option value="${v}"${m.uso===v?' selected':''}>${n}</option>`).join('')}</select></label>
+    ${ex?'<p class="note">L\'abitazione principale non di lusso non paga l\'IMU (c. 740): nessun dato da inserire.</p>':`
+    ${fab?`<label>Categoria catastale<select data-imu="${k}.cat">${Object.entries(CIMU.CATEGORIE).map(([v,n])=>`<option value="${v}"${m.cat===v?' selected':''}>${n.nome} (×${n.molt})</option>`).join('')}</select></label>${f('rendita','Rendita catastale (€)','es. 1.000,00')}`:''}
+    ${m.uso==='terreno'?f('reddito','Reddito dominicale (€)','es. 200,00'):''}${m.uso==='area'?f('valore','Valore venale al 1° gennaio (€)','es. 100.000'):''}
+    ${f('aliquota','Aliquota del comune (%)','es. 1,06')}${f('aliquotaPrec','Aliquota dell\'anno prima (%), per l\'acconto','come sopra se vuota')}
+    ${f('quota','Quota di possesso (%)')}${f('mesi','Mesi di possesso nell\'anno (1-12)')}
+    ${rid?`<label>Riduzione della base al 50%<select data-imu="${k}.riduzione">${rid.map(([v,n])=>`<option value="${v}"${(m.riduzione||'')===v?' selected':''}>${n}</option>`).join('')}</select></label>${m.riduzione==='inagibile'?f('mesiRid','Mesi di inagibilità','es. 4'):''}`:''}
+    ${m.uso==='ab_lusso'?`<label class="chk"><input type="checkbox" data-imu="${k}.pertinenza"${m.pertinenza?' checked':''}> È una pertinenza (C/2, C/6, C/7)</label>${m.pertinenza?'':f('quotaDest','Quota di destinazione ad abitazione principale (%), se diversa dal possesso')}`:''}
+    ${m.uso==='fabbricato'?`<label class="chk"><input type="checkbox" data-imu="${k}.concordato"${m.concordato?' checked':''}> Abitazione locata a canone concordato (imposta al 75%)</label>`:''}
+    ${m.uso==='terreno'?`<label class="chk"><input type="checkbox" data-imu="${k}.esente"${m.esente?' checked':''}> Terreno esente (c. 758: coltivatore diretto o IAP, isole minori, proprietà collettiva, montano o collinare)</label>`:''}`}
+  </div></div>`}
+function vistaImu(b,t){t.textContent='IMU';const I=CD.imu;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Anno d'imposta</h4><div class="stform fggrid"><label>Anno<input type="text" inputmode="numeric" data-imu="anno" value="${esc(I.anno)}" maxlength="4"></label></div>
+    <p class="note">L'aliquota la deliberano i comuni: va letta sul prospetto delle aliquote del comune (Portale del federalismo fiscale, MEF). Per l'acconto serve anche quella dell'anno prima.</p></div>
+    ${I.imm.map(cdImuRiga).join('')}<div class="row"><button type="button" class="ghost" data-imuadd>+ Aggiungi un immobile</button></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+$('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-imu]');if(!x||stVista!=='imu')return;
+  const[a,c]=x.dataset.imu.split('.'),v=x.type==='checkbox'?x.checked:x.value;
+  if(c===undefined){CD.imu[a]=v;cdOut();return}
+  CD.imu.imm[+a][c]=v;if(['uso','riduzione','pertinenza'].includes(c)){stRender();return}cdOut()});
+$('#chDlgBody').addEventListener('click',e=>{if(stVista!=='imu')return;
+  if(e.target.closest('[data-imuadd]')){CD.imu.imm.push(cdImuNuovo());stRender();return}
+  const d=e.target.closest('[data-imudel]');if(d){CD.imu.imm.splice(+d.dataset.imudel,1);stRender()}});
+const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],imu:[()=>cdImuHtml(),()=>cdImuProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()],pivacf:[()=>cdPcHtml(),null],iban:[()=>cdIbanHtml(),null],fatturael:[()=>'',null]};
 function cdOut(){const o=$('#cdOut');if(!o||!CD_VISTE[stVista])return;o.innerHTML=CD_VISTE[stVista][0]()}
 function cdStampa(tipo){const p=CD_VISTE[tipo][1](),oggi=new Date();
   const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
@@ -3623,7 +3686,7 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdp
   if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){b.dataset.cdxls==='forford'?cdCfXls():cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,imu:vistaImu,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
   const n=e.target.closest('[data-cfn]');if(n){CF[n.dataset.cfn].nome=n.value}
