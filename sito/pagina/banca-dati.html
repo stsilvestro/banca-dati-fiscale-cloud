@@ -910,6 +910,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
       <button type="button" role="tab" id="bnTabE" aria-selected="false" data-bntab="e">Novità dagli enti</button>
     </div>
     <div id="bnA">
+      <p class="note bnnb">Puoi anche fare domande libere sui bandi aperti con NotebookLM di Google: <a id="bnNbVai" href="https://notebook.google.com/notebook/39807574-5393-48aa-a8fa-cab09e9d4046" target="_blank" rel="noopener noreferrer">Chiedi a NotebookLM sui bandi aperti</a>. Il taccuino è pubblico, si apre con il tuo account Google e contiene i bandi aperti al 21/12/2026 dagli open data del Ministero: non si aggiorna da solo, per i bandi più recenti usa l'archivio qui sotto.</p>
       <div class="filters bnf">
         <input id="bnQ" type="search" autocomplete="off" placeholder="Cerca per titolo, ente o descrizione…" aria-label="Cerca nei bandi">
         <select id="bnStato" aria-label="Stato"><option value="aperti">Aperti</option><option value="prossimi">In apertura</option><option value="chiusi">Chiusi</option><option value="tutti">Tutti</option></select>
@@ -1721,7 +1722,7 @@ function bnCard(b,o,nota,cli){const s=bnStato(b,o),g=b.dc?bnGiorni(b.dc):null,ur
    ${at?`<dt>ATECO</dt><dd>${esc(at)}</dd>`:''}${(b.amb||[]).length?`<dt>Ambito</dt><dd>${esc(b.amb.join(', '))}</dd>`:''}
    ${(b.c||[]).length?`<dt>Comuni</dt><dd>${esc(b.c.length>30?b.c.slice(0,30).join(', ')+` e altri ${b.c.length-30}`:b.c.join(', '))}</dd>`:''}
    ${sp?`<dt>Spesa ammessa</dt><dd>${esc(sp)}</dd>`:''}${b.st?`<dt>Stanziamento</dt><dd>${esc(bnEuro(b.st))}</dd>`:''}</dl>
-   <div class="bnl"><button type="button" class="ghost" data-bnask="${esc(b.id)}" data-bncl="${cli?1:''}">Chiedi all'AI</button>${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina ufficiale del bando</a>`:''}${lp?`<a href="${esc(lp)}" target="_blank" rel="noopener noreferrer">Piattaforma per la domanda</a>`:''}</div></details></article>`}
+   <div class="bnl"><button type="button" class="ghost" data-bnask="${esc(b.id)}" data-bncl="${cli?1:''}">Chiedi all'AI</button>${cli?'':`<button type="button" class="ghost" data-bnnb="${esc(b.id)}">Chiedi a NotebookLM</button>`}${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina ufficiale del bando</a>`:''}${lp?`<a href="${esc(lp)}" target="_blank" rel="noopener noreferrer">Piattaforma per la domanda</a>`:''}</div></details></article>`}
 function bnRender(){if(!BN.dati)return;const o=bnOggi(),q=norm($('#bnQ').value.trim()).split(/\s+/).filter(Boolean),st=$('#bnStato').value,
   reg=$('#bnReg').value,fo=$('#bnForma').value,ob=$('#bnOb').value,di=$('#bnDim').value,sc=+$('#bnScad').value||0;
   let L=BN.dati.bandi.filter(b=>{const s=bnStato(b,o);
@@ -1789,6 +1790,12 @@ function bneChiedi(i,cli){const v=(BN.dati.enti||[])[i];if(!v)return;const c=cli
   q=(q+' Indica cosa verificare sul sito ufficiale.').slice(0,1800);
   if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
   else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
+/* «Chiedi a NotebookLM»: copia la domanda sul bando e apre il taccuino pubblico dei bandi aperti (nessun dato dei clienti) */
+async function bnNotebook(id){const b=BN.dati&&BN.dati.bandi.find(x=>x.id===id);if(!b)return;
+  const q=(`Analizza il bando «${b.t}» (${b.e||'ente non indicato'}${b.dc?', chiusura '+bnData(b.dc):', senza scadenza indicata'}). Usa solo le informazioni del taccuino: riassumi beneficiari, requisiti, spese ammesse, misura dell'agevolazione e scadenze, e indica cosa verificare sul bando ufficiale.`).slice(0,1800);
+  let ok=true;try{await navigator.clipboard.writeText(q)}catch(e){ok=false}
+  toast(ok?'Domanda copiata: incollala nel taccuino e invia':'Copia non riuscita: scrivi tu la domanda nel taccuino');
+  window.open('https://notebook.google.com/notebook/39807574-5393-48aa-a8fa-cab09e9d4046','_blank','noopener')}
 /* «Chiedi all'AI»: apre la Chat AI con la domanda già scritta (sul sito, la Chat della pagina su claude.ai) */
 function bnChiedi(id,cli){const b=BN.dati&&BN.dati.bandi.find(x=>x.id===id);if(!b)return;const c=cli?BN.cli.find(x=>x.id===BN.sel):null;
   let q=`Analizza il bando «${b.t}» (${b.e||'ente non indicato'}${b.dc?', chiusura '+bnData(b.dc):', senza scadenza indicata'}).${bnLink(b.l)?' Pagina ufficiale: '+b.l+'.':''} `;
@@ -1796,7 +1803,7 @@ function bnChiedi(id,cli){const b=BN.dati&&BN.dati.bandi.find(x=>x.id===id);if(!
   q=(q+' Indica cosa verificare sul bando ufficiale.').slice(0,1800);
   if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
   else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-bnask]');if(a){bnChiedi(a.dataset.bnask,!!a.dataset.bncl);return}
+document.addEventListener('click',e=>{const nb=e.target.closest('[data-bnnb]');if(nb){bnNotebook(nb.dataset.bnnb);return}const a=e.target.closest('[data-bnask]');if(a){bnChiedi(a.dataset.bnask,!!a.dataset.bncl);return}
   const ae=e.target.closest('[data-bneask]');if(ae){bneChiedi(+ae.dataset.bneask,!!ae.dataset.bncl);return}
   const t=e.target.closest('[data-bntab],[data-bncsel],[data-bncmod],[data-bncdel],#bnPiu,#bnCnuovo');if(!t)return;
   if(t.dataset.bntab){const k=t.dataset.bntab;for(const x of['a','c','e']){$('#bnTab'+x.toUpperCase()).setAttribute('aria-selected',x===k);$('#bn'+x.toUpperCase()).hidden=x!==k}if(k==='e')bnEnti();return}
