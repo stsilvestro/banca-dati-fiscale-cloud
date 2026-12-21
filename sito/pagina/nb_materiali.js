@@ -71,7 +71,23 @@ const NBM = (() => {
     return { stato: 'errore', msg: 'non avviato: errore' + (t ? ' (' + t.slice(0, 200) + ')' : '') };
   }
 
-  return { MATERIALI, titoloTaccuino, testoFonte, chiave, argomenti, esito };
+  /* Identificativo di un articolo del sito, come lo accetta leggi_articolo del connettore; '' se non valido.
+     I nomi degli articoli dello studio arrivano a circa 180 caratteri: non vanno accorciati. */
+  function idArticolo(s) {
+    const id = String(s == null ? '' : s).trim();
+    return /^studio:[a-z0-9-]{1,300}$/.test(id) || /^rivista:\d{4}-\d{2}-\d{2}:[1-9]\d{0,3}$/.test(id) ? id : '';
+  }
+
+  /* Risposta di leggi_articolo: {titolo, testo} oppure {errore} quando il connettore non ha trovato l'articolo. */
+  function letturaArticolo(t) {
+    t = String(t == null ? '' : t);
+    if (!t.trim()) return { errore: 'Articolo non trovato' };
+    if (/^\s*(Articolo non trovato|Identificativo non valido|Errore della banca dati)/.test(t)) return { errore: t.trim().split('\n')[0].slice(0, 200) };
+    const m = t.match(/^TITOLO:\s*(.+)$/m);
+    return { titolo: (m ? m[1] : t.split('\n').find(x => x.trim()) || 'Articolo').trim().slice(0, 200), testo: t };
+  }
+
+  return { MATERIALI, titoloTaccuino, testoFonte, chiave, argomenti, esito, idArticolo, letturaArticolo };
 })();
 if (typeof globalThis !== 'undefined') globalThis.NBM = NBM;
 if (typeof module !== 'undefined') module.exports = NBM;
