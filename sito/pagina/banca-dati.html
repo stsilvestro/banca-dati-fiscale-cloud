@@ -852,7 +852,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <p class="note crav">Strumento di studio: le risposte dell'AI non sostituiscono il parere del professionista sul caso concreto.</p>
   </section>
   <section class="view" id="v-strumenti" aria-labelledby="stT">
-    <h2 class="sec" id="stT">Strumenti</h2>
+    <div class="pghead"><p class="aeye">Calcoli e controlli</p><h2 class="sec" id="stT">Strumenti</h2><div class="achips"><span class="achip">si aprono in una finestra</span></div></div>
     <p class="note">Gli strumenti dello studio: ciascuno si apre in una finestra.</p>
     <div class="sttiles" id="stTiles"></div>
   </section>
@@ -874,7 +874,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-bandi" aria-labelledby="bnT">
-    <h2 class="sec" id="bnT">Bandi e incentivi</h2>
+    <div class="pghead"><p class="aeye">Agevolazioni alle imprese</p><h2 class="sec" id="bnT">Bandi e incentivi</h2><div class="achips" id="bnChips"><span class="achip">Dati aperti del Ministero delle Imprese</span></div></div>
     <p class="lead">Bandi e agevolazioni pubblicati sul portale nazionale degli incentivi, con i dati aperti del Ministero delle Imprese e del made in Italy. Prima di proporre un bando a un cliente controlla sempre requisiti e scadenze sul sito ufficiale.</p>
     <div class="bntabs" role="tablist" aria-label="Viste dei bandi">
       <button type="button" role="tab" id="bnTabA" aria-selected="true" data-bntab="a">Archivio</button>
@@ -1143,7 +1143,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-utility" aria-labelledby="utT">
-    <h2 class="sec" id="utT">Utility</h2>
+    <div class="pghead"><p class="aeye">Prompt pronti all'uso</p><h2 class="sec" id="utT">Utility</h2><div class="achips" id="utChips"></div></div>
     <p class="lead">Prompt dello studio pronti all'uso: scegli quello che ti serve, compila i campi e copia il testo oppure aprilo direttamente nella Chat AI. Non inserire nomi, codici fiscali o altri dati che identificano i clienti.</p>
     <div class="utcat" role="group" aria-label="Categorie dei prompt" id="utCat"></div>
     <div class="utgrid" id="utList"></div>
@@ -1712,6 +1712,7 @@ function bnRender(){if(!BN.dati)return;const o=bnOggi(),q=norm($('#bnQ').value.t
     if(q.length){const t=norm((b.t||'')+' '+(b.e||'')+' '+(b.d||''));if(!q.every(w=>t.includes(w)))return false}
     return true});
   if(st==='chiusi')L=L.slice().reverse();
+  {const C=$('#bnChips');if(C)C.innerHTML=`<span class="achip"><strong>${L.length.toLocaleString('it-IT')}</strong> bandi${st==='aperti'?' aperti':''}</span><span class="achip">Dati aperti del Ministero delle Imprese</span>`}
   $('#bnStat').textContent=`${L.length.toLocaleString('it-IT')} bandi`+(st==='aperti'?' aperti oggi':'')+(L.length>BN.n?`: ne vedi ${BN.n}`:'');
   $('#bnList').innerHTML=L.slice(0,BN.n).map(b=>bnCard(b,o)).join('')||'<p class="note">Nessun bando con questi filtri.</p>';
   $('#bnPiu').hidden=L.length<=BN.n}
@@ -4300,6 +4301,7 @@ let cat='Tutti';
 function testo(i,f){const p=UT_PROMPT[i];return p.testo.replace(/\{(\w+)\}/g,(m,k)=>{const v=f&&f.elements[k]?f.elements[k].value.trim():'';return v||'[da indicare]'})}
 function disegna(){
   const cats=['Tutti',...new Set(UT_PROMPT.map(p=>p.cat))];
+  {const C=q('#utChips');if(C)C.innerHTML=`<span class="achip"><strong>${UT_PROMPT.length}</strong> prompt</span><span class="achip"><strong>${cats.length-1}</strong> categorie</span>`}
   q('#utCat').innerHTML=cats.map(c=>`<button type="button" data-utcat="${es(c)}" aria-pressed="${c===cat}">${es(c)}${c==='Tutti'?'':' ('+UT_PROMPT.filter(p=>p.cat===c).length+')'}</button>`).join('');
   q('#utList').innerHTML=UT_PROMPT.map((p,i)=>cat!=='Tutti'&&p.cat!==cat?'':`<article class="utc"><span class="utk">${es(p.cat)}</span><h3>${es(p.titolo)}</h3><p class="utd">${es(p.desc)}</p>
 <details><summary>Compila e usa</summary><form data-ut="${i}">${p.campi.map(([k,l,ph,a])=>`<label>${es(l)}${a?`<textarea name="${k}" placeholder="${es(ph)}"></textarea>`:`<input name="${k}" placeholder="${es(ph)}">`}</label>`).join('')}
