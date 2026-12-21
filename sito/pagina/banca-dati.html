@@ -985,6 +985,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
           <button type="button" class="chtool" data-tool="interessi"><span aria-hidden="true">‰</span> Interessi legali</button>
           <button type="button" class="chtool" data-tool="ravvedimento"><span aria-hidden="true">↺</span> Ravvedimento operoso</button>
           <button type="button" class="chtool" data-tool="imu"><span aria-hidden="true">🏠</span> IMU</button>
+          <button type="button" class="chtool" data-tool="irpef"><span aria-hidden="true">Σ</span> IRPEF e addizionali</button>
           <button type="button" class="chtool" data-tool="iva"><span aria-hidden="true">±</span> IVA e scorporo</button>
           <button type="button" class="chtool" data-tool="ritenuta"><span aria-hidden="true">−</span> Ritenuta d'acconto</button>
           <button type="button" class="chtool" data-tool="simforf"><span aria-hidden="true">◔</span> Simulatore forfetario</button>
@@ -1195,7 +1196,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
 
-<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_imu.js"></script><script src="calcoli_forfetario.js"></script><script src="calcoli_verifiche.js"></script>
+<script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_imu.js"></script><script src="calcoli_irpef.js"></script><script src="calcoli_forfetario.js"></script><script src="calcoli_verifiche.js"></script>
 <script>
 {
 /* indirizzo con nome e password dentro (es. un preferito): il browser vieta i fetch relativi, quindi si ricarica senza */
@@ -3670,7 +3671,86 @@ $('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-imu
 $('#chDlgBody').addEventListener('click',e=>{if(stVista!=='imu')return;
   if(e.target.closest('[data-imuadd]')){CD.imu.imm.push(cdImuNuovo());stRender();return}
   const d=e.target.closest('[data-imudel]');if(d){CD.imu.imm.splice(+d.dataset.imudel,1);stRender()}});
-const CD_VISTE={istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],imu:[()=>cdImuHtml(),()=>cdImuProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()],pivacf:[()=>cdPcHtml(),null],iban:[()=>cdIbanHtml(),null],fatturael:[()=>'',null]};
+/* --- IRPEF (calcoli in calcoli_irpef.js) --- */
+const CD_NORME_IRPEF=[
+  {testo:'D.P.R. 22 dicembre 1986, n. 917 (TUIR), artt. 11, 12, 13, 15 e 16-ter (scaglioni, detrazioni per familiari e lavoro, oneri al 19%, limite oltre 75.000 euro)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917'},
+  {testo:'L. 30 dicembre 2024, n. 207, art. 1, commi 4-11 (somma non imponibile, ulteriore detrazione, art. 16-ter)',url:'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207'},
+  {testo:'Agenzia delle Entrate, circolare n. 6/E del 29/5/2025 (riordino delle detrazioni, art. 16-ter)'},
+  {testo:'D.Lgs. 28 settembre 1998, n. 360, art. 1 (addizionale comunale) e D.Lgs. 15 dicembre 1997, n. 446, art. 50 (addizionale regionale)'}];
+const cdIrpNuovo=()=>({anno:'2025',reddito:'',abPrinc:'',ded:'',lavTipo:'dipendente',giorni:'365',td:false,redditoLav:'',
+  coniuge:false,coniugeMesi:'12',figli:[],asc:[],nFigli:'0',figlioDis:false,
+  san:'',mutuo:'',mutuoDopo:false,altri:'',altre:'',
+  reg:[{fino:'',aliq:''},{fino:'',aliq:''},{fino:'',aliq:''}],com:[{fino:'',aliq:''},{fino:'',aliq:''},{fino:'',aliq:''}],soglia:''});
+CD.irpef=cdIrpNuovo();
+function cdIrpScagl(rr){return rr.filter(x=>!cdVuoto(x.aliq)).map(x=>({fino:cdVuoto(x.fino)?null:cdNum(x.fino),aliquota:cdNum(x.aliq)}))}
+function cdIrpDati(){const I=CD.irpef,v=s=>cdVuoto(s)?0:cdNum(s);
+  const com=cdIrpScagl(I.com);
+  return {anno:Number(I.anno),reddito:cdVuoto(I.reddito)?NaN:cdNum(I.reddito),abPrincipale:v(I.abPrinc),oneriDeducibili:v(I.ded),
+    lavoro:{tipo:I.lavTipo,giorni:cdVuoto(I.giorni)?365:cdNum(I.giorni),tempoDeterminato:!!I.td,redditoLavoroDip:v(I.redditoLav)},
+    coniuge:I.coniuge?{mesi:cdVuoto(I.coniugeMesi)?12:cdNum(I.coniugeMesi)}:null,
+    figli:I.figli.map(f=>({mesi:cdVuoto(f.mesi)?12:cdNum(f.mesi),perc:Number(f.perc)})),
+    ascendenti:I.asc.map(a=>({mesi:cdVuoto(a.mesi)?12:cdNum(a.mesi),quota:cdVuoto(a.quota)?100:cdNum(a.quota)})),
+    nFigliCarico:Number(I.nFigli)||0,figlioDisabile:!!I.figlioDis,
+    oneri:{sanitarie:v(I.san),mutuoAbPrinc:v(I.mutuo),mutuoDopo2024:!!I.mutuoDopo,altri19:v(I.altri)},altreDetrazioni:v(I.altre),
+    regionale:cdIrpScagl(I.reg),comunale:{scaglioni:com,soglia:v(I.soglia)}}}
+function cdIrpCalc(){return CIRPEF.calcola(cdIrpDati())}
+function cdIrpHtml(){if(cdVuoto(CD.irpef.reddito))return'<p class="note">Inserisci il reddito complessivo per vedere il calcolo.</p>';
+  const r=cdIrpCalc();if(!r.ok)return`<p class="note">${esc(r.errore)}</p>`;
+  const D=r.detrazioni,voci=[['Lavoro (art. 13)',D.lavoro],['Ulteriore detrazione (L. 207/2024)',D.ulteriore],['Coniuge a carico',D.coniuge],['Figli a carico',D.figli],['Ascendenti conviventi',D.ascendenti],['Oneri al 19% e spese sanitarie',D.oneri],['Altre detrazioni indicate',D.altre]].filter(x=>x[1]>0);
+  return `${r.avvisi.map(a=>`<p class="warn">${esc(a)}</p>`).join('')}
+    <table class="fgres"><tr><th>Imponibile (reddito − oneri deducibili)</th><td>€ ${eur(r.imponibile)}</td></tr>
+    <tr><th>Imposta lorda</th><td>€ ${eur(r.imposta.lorda)}</td></tr>
+    ${voci.map(x=>`<tr><th>− ${esc(x[0])}</th><td>€ ${eur(x[1])}</td></tr>`).join('')}
+    ${r.detrazioniTotali>r.detrazioniUsate?`<tr><th>Detrazioni non usate (superano l'imposta lorda)</th><td>€ ${eur(r.detrazioniTotali-r.detrazioniUsate)}</td></tr>`:''}
+    <tr><th>IRPEF netta</th><td><b>€ ${eur(r.imposta.netta)}</b></td></tr>
+    <tr><th>Addizionale regionale</th><td>€ ${eur(r.addizionali.regionale)}</td></tr>
+    <tr><th>Addizionale comunale</th><td>€ ${eur(r.addizionali.comunale)}</td></tr>
+    <tr><th>Totale dovuto</th><td><b>€ ${eur(r.totale)}</b></td></tr></table>
+    ${r.somma>0?`<p class="note">Somma non imponibile di € ${eur(r.somma)} (L. 207/2024): non entra nel calcolo dell'imposta.</p>`:''}
+    <div class="row"><button type="button" data-cdpdf="irpef">Prospetto PDF</button></div>`}
+function cdIrpProspetto(){const r=cdIrpCalc(),I=CD.irpef,D=r.detrazioni,lt={dipendente:'lavoro dipendente',pensione:'pensione',autonomo:'lavoro autonomo o impresa',nessuno:'nessuna detrazione da lavoro'}[I.lavTipo];
+  const dati=[['Anno d\'imposta',String(r.anno)],['Reddito complessivo',`€ ${eur(cdNum(I.reddito))}`],['Oneri deducibili',`€ ${eur(cdVuoto(I.ded)?0:cdNum(I.ded))}`],['Reddito da lavoro',lt]];
+  if(I.coniuge)dati.push(['Coniuge a carico',`${I.coniugeMesi||12} mesi`]);
+  I.figli.forEach((f,k)=>dati.push([`Figlio ${k+1}`,`${f.perc}% per ${f.mesi||12} mesi`]));
+  I.asc.forEach((a,k)=>dati.push([`Ascendente ${k+1}`,`quota ${a.quota||100}% per ${a.mesi||12} mesi`]));
+  const passaggi=[`Imposta lorda sull'imponibile € ${eur(r.imponibile)}: € ${eur(r.imposta.lorda)}`,
+    `Detrazioni: lavoro € ${eur(D.lavoro)}, ulteriore € ${eur(D.ulteriore)}, coniuge € ${eur(D.coniuge)}, figli € ${eur(D.figli)}, ascendenti € ${eur(D.ascendenti)}, oneri € ${eur(D.oneri)}, altre € ${eur(D.altre)} (totale € ${eur(r.detrazioniTotali)}, usate € ${eur(r.detrazioniUsate)})`,
+    `IRPEF netta: € ${eur(r.imposta.netta)}`,`Addizionale regionale € ${eur(r.addizionali.regionale)}; comunale € ${eur(r.addizionali.comunale)} (sull'imponibile, solo se l'IRPEF netta è dovuta)`];
+  return {titolo:`IRPEF e addizionali ${r.anno}`,esito:{risultato:`IRPEF netta: € ${eur(r.imposta.netta)}\nAddizionali: € ${eur(r.addizionali.regionale+r.addizionali.comunale)}\nTotale dovuto: € ${eur(r.totale)}`,
+      cosaFare:['Confrontare il risultato con il prospetto di liquidazione della dichiarazione','Verificare aliquote e soglia delle addizionali sulle delibere dell\'ente'],
+      spiegazione:`L'imposta lorda si calcola sugli scaglioni dell'anno ${r.anno}; da essa si sottraggono le detrazioni spettanti, fino a concorrenza. Le addizionali si calcolano sul reddito al netto degli oneri deducibili e sono dovute solo se l'IRPEF netta è dovuta.`},
+    avvisi:r.avvisi,tecnico:{dati,tabelle:[],passaggi,norme:CD_NORME_IRPEF}}}
+function cdIrpScaglHtml(chiave,titolo,righe){return `<h5>${titolo}</h5>${righe.map((x,k)=>`<div class="stform fggrid"><label>${k<2?'Fino a (€)':'Oltre (€) / unica'}<input type="text" inputmode="decimal" data-irp="${chiave}.${k}.fino" value="${esc(x.fino)}" ${k===2?'disabled placeholder="oltre"':'placeholder="vuoto se unica"'}></label><label>Aliquota (%)<input type="text" inputmode="decimal" data-irp="${chiave}.${k}.aliq" value="${esc(x.aliq)}" placeholder="es. 0,8"></label></div>`).join('')}`}
+function vistaIrpef(b,t){t.textContent='IRPEF e addizionali';const I=CD.irpef,f=(c,l,ph='')=>`<label>${l}<input type="text" inputmode="decimal" data-irp="${c}" value="${esc(I[c])}" ${ph?`placeholder="${ph}"`:''}></label>`,
+  chk=(c,l)=>`<label class="chk"><input type="checkbox" data-irp="${c}"${I[c]?' checked':''}> ${l}</label>`;
+  b.innerHTML=`${cdTesta()}<div class="stcard"><h4>Reddito</h4><div class="stform fggrid">
+    <label>Anno d'imposta<select data-irp="anno"><option value="2025"${I.anno==='2025'?' selected':''}>2025 (dichiarazione 2026)</option><option value="2026"${I.anno==='2026'?' selected':''}>2026 (aliquota del 33%)</option></select></label>
+    ${f('reddito','Reddito complessivo (€)','es. 30.000')}${f('abPrinc','di cui reddito dell\'abitazione principale e pertinenze (€)','vuoto se nessuno')}${f('ded','Oneri deducibili (€)','vuoto se nessuno')}</div></div>
+    <div class="stcard"><h4>Detrazione per il tipo di reddito (art. 13)</h4><div class="stform fggrid">
+    <label>Tipo<select data-irp="lavTipo">${[['dipendente','Lavoro dipendente'],['pensione','Pensione'],['autonomo','Lavoro autonomo, impresa o altri redditi (c. 5)'],['nessuno','Nessuna (solo redditi fondiari o altri)']].map(([v,n])=>`<option value="${v}"${I.lavTipo===v?' selected':''}>${n}</option>`).join('')}</select></label>
+    ${['dipendente','pensione'].includes(I.lavTipo)?f('giorni','Giorni di lavoro o pensione nell\'anno','365'):''}
+    ${I.lavTipo==='dipendente'?`${chk('td','Rapporto a tempo determinato')}${f('redditoLav','Reddito di lavoro dipendente (€), per la somma di legge fino a 20.000','vuoto se non serve')}`:''}</div>
+    <p class="note">Il reddito da lavoro autonomo o d'impresa, quando c'è anche lavoro dipendente, segue le regole di non cumulabilità dell'art. 13: scegli il tipo prevalente.</p></div>
+    <div class="stcard"><h4>Familiari a carico (art. 12)</h4><div class="stform fggrid">${chk('coniuge','Coniuge a carico')}${I.coniuge?f('coniugeMesi','Mesi a carico','12'):''}</div>
+    ${I.figli.map((x,k)=>`<div class="stform fggrid"><label>Figlio ${k+1}: ripartizione<select data-irp="figli.${k}.perc"><option value="100"${x.perc==='100'?' selected':''}>100%</option><option value="50"${x.perc==='50'?' selected':''}>50% (con l'altro genitore)</option></select></label><label>Mesi a carico<input type="text" inputmode="numeric" data-irp="figli.${k}.mesi" value="${esc(x.mesi)}"></label><button type="button" class="ghost sm" data-irpdel="figli.${k}">Togli</button></div>`).join('')}
+    ${I.asc.map((x,k)=>`<div class="stform fggrid"><label>Ascendente ${k+1}: quota (%)<input type="text" inputmode="decimal" data-irp="asc.${k}.quota" value="${esc(x.quota)}"></label><label>Mesi a carico<input type="text" inputmode="numeric" data-irp="asc.${k}.mesi" value="${esc(x.mesi)}"></label><button type="button" class="ghost sm" data-irpdel="asc.${k}">Togli</button></div>`).join('')}
+    <div class="row"><button type="button" class="ghost" data-irpadd="figli">+ Figlio di 21-29 anni (o con disabilità)</button><button type="button" class="ghost" data-irpadd="asc">+ Ascendente convivente</button></div>
+    <div class="stform fggrid">${f('nFigli','Figli a carico (anche under 21), per il limite oltre 75.000 €','0')}${chk('figlioDis','Almeno un figlio con disabilità (L. 104)')}</div>
+    <p class="note">I figli sotto i 21 anni non danno detrazione (assegno unico). Non è controllato il limite di reddito del familiare (2.840,51 €; 4.000 € fino a 24 anni).</p></div>
+    <div class="stcard"><h4>Oneri detraibili al 19%</h4><div class="stform fggrid">
+    ${f('san','Spese sanitarie (€), la franchigia di 129,11 € si toglie da sola')}${f('mutuo','Interessi del mutuo per l\'abitazione principale (€, massimo 4.000)')}${chk('mutuoDopo','Mutuo contratto dopo il 31/12/2024')}
+    ${f('altri','Altri oneri al 19% (€)','istruzione, funebri, assicurazioni ecc.')}${f('altre','Altre detrazioni d\'imposta, già calcolate (€)')}</div></div>
+    <div class="stcard"><h4>Addizionali (aliquote del tuo ente)</h4>
+    <p class="note">Le aliquote le decidono Regione e Comune: leggile sulla delibera (nella banca dati le trovi nelle schede dei comuni) e scrivile qui. Lascia vuoto ciò che non ti serve.</p>
+    ${cdIrpScaglHtml('reg','Regionale',I.reg)}${cdIrpScaglHtml('com','Comunale',I.com)}<div class="stform fggrid">${f('soglia','Soglia di esenzione comunale (€)','vuoto se non c\'è')}</div></div>
+    <div class="stcard"><h4>Risultato</h4><div id="cdOut" aria-live="polite"></div></div>`;cdOut()}
+$('#chDlgBody').addEventListener('input',e=>{const x=e.target.closest('[data-irp]');if(!x||stVista!=='irpef')return;
+  const p=x.dataset.irp.split('.'),v=x.type==='checkbox'?x.checked:x.value,I=CD.irpef;
+  if(p.length===1){I[p[0]]=v;if(['lavTipo','coniuge'].includes(p[0])){stRender();return}}else I[p[0]][+p[1]][p[2]]=v;cdOut()});
+$('#chDlgBody').addEventListener('click',e=>{if(stVista!=='irpef')return;const I=CD.irpef;
+  const a=e.target.closest('[data-irpadd]');if(a){const k=a.dataset.irpadd;I[k].push(k==='figli'?{perc:'100',mesi:'12'}:{quota:'100',mesi:'12'});stRender();return}
+  const d=e.target.closest('[data-irpdel]');if(d){const[k,i]=d.dataset.irpdel.split('.');I[k].splice(+i,1);stRender()}});
+const CD_VISTE={irpef:[()=>cdIrpHtml(),()=>cdIrpProspetto()],istat:[()=>cdIstatHtml(),()=>cdIstatProspetto()],registro:[()=>cdRegHtml(),()=>cdRegProspetto()],interessi:[()=>cdIntHtml(),()=>cdIntProspetto()],ravvedimento:[()=>cdRavHtml(),()=>cdRavProspetto()],iva:[()=>cdIvaHtml(),()=>cdIvaProspetto()],imu:[()=>cdImuHtml(),()=>cdImuProspetto()],scorporo:[null,()=>cdScProspetto()],ritenuta:[()=>cdRitHtml(),()=>cdRitProspetto()],simforf:[()=>cdSimHtml(),()=>cdSimProspetto()],forford:[()=>cdCfHtml(),()=>cdCfProspetto()],pivacf:[()=>cdPcHtml(),null],iban:[()=>cdIbanHtml(),null],fatturael:[()=>'',null]};
 function cdOut(){const o=$('#cdOut');if(!o||!CD_VISTE[stVista])return;o.innerHTML=CD_VISTE[stVista][0]()}
 function cdStampa(tipo){const p=CD_VISTE[tipo][1](),oggi=new Date();
   const s=$('#cdStampa');s.innerHTML=CDP.prospettoHTML({...p,studio:cdStudio(),cliente:CD.cliente,data:`${oggi.getFullYear()}-${String(oggi.getMonth()+1).padStart(2,'0')}-${String(oggi.getDate()).padStart(2,'0')}`});
@@ -3686,7 +3766,7 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdp
   if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){b.dataset.cdxls==='forford'?cdCfXls():cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,imu:vistaImu,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,imu:vistaImu,irpef:vistaIrpef,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
   const n=e.target.closest('[data-cfn]');if(n){CF[n.dataset.cfn].nome=n.value}
