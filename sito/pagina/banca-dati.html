@@ -630,6 +630,12 @@ nav.tabs a[href="#cruscotto"]{order:1}nav.tabs a[href="#chat"],nav.tabs a.schat{
 nav.tabs .snl.g2{order:10}nav.tabs a[href="#archivio"]{order:11}nav.tabs .sgo[data-sgo=rec]{order:12}nav.tabs a[href="#materie"]{order:13}nav.tabs a[href="#schede"]{order:14}nav.tabs a[href="#fonti"]{order:15}
 nav.tabs .snl.g3{order:20}nav.tabs a[href="#strumenti"]{order:21}nav.tabs a[href="#utility"]{order:22}nav.tabs a[href="#bandi"]{order:23}
 nav.tabs .snl.g4{order:30}nav.tabs a[href="#novita"],nav.tabs a[href="#notiziario"]{order:31}nav.tabs a[href="#notizie"]{order:32}nav.tabs a{order:40}nav.tabs a.sesci{order:50;margin-top:.5rem}
+.pghead{display:grid;gap:.65rem;margin:.3rem 0 .9rem}.pghead h2.sec{margin:0!important}.pghead .aeye:empty,.pghead .achips:empty{display:none}.pghead .atxt{max-width:46rem;margin:0;color:var(--a-mute);font-size:.92rem;line-height:1.8}
+.crstats{grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))!important;margin:0 0 1.1rem}.crstats .amet{padding-bottom:.95rem}.crstats .amet .mf{text-transform:none;letter-spacing:0;font-size:.72rem}
+.crcard h3+.apnote{margin:-.35rem 0 .6rem}
+body:not(.home) .topbar{justify-content:space-between}body:not(.home) .topbar .atopr .searchrow{flex:0 1 17rem}body:not(.home) .topbar .searchrow input{min-height:2.4rem;font-size:.82rem;padding:6px 12px 6px 36px;border-radius:.6rem;box-shadow:none;width:100%}body:not(.home) .topbar .searchrow svg{left:12px;width:16px;height:16px}
+body:not(.home) .topbar{display:flex!important;align-items:center;flex-wrap:nowrap}body:not(.home) .topbar .atopr{flex-wrap:nowrap}.topbar :is(.aibtn,.acta) svg{width:1.05rem;height:1.05rem;flex:none}.topbar .acta{white-space:nowrap}#exAgg{display:none}
+@media(max-width:700px){body:not(.home) .topbar .acrumbs{display:none}body:not(.home) .topbar .atopr{flex:1;margin-left:0}body:not(.home) .topbar .atopr .searchrow{flex:1}.topbar .acta span{display:none}}
 .crsez{margin-top:22px}.crsez>h3{margin:0 0 10px;font-family:var(--sans);font-size:.9rem;font-weight:600;color:var(--a-ink)}.crav{margin-top:18px}
 body:not(.home) .app>header.side .sidecard{margin-top:auto;display:block;border:1px solid var(--s-bd);border-radius:.65rem;background:light-dark(rgba(255,255,255,.62),rgba(143,180,255,.06));padding:.5rem .65rem;color:var(--s-mute);font-size:.7rem;white-space:nowrap;overflow:hidden}
 body:not(.home) .app>header.side .sidecard b{color:var(--s-ink);font-size:.95rem}
@@ -833,14 +839,14 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   <div class="sidecard"><p class="sk">Atti in archivio</p><b id="sideN">…</b><span class="stat" id="stat">Caricamento archivio…</span></div>
 </header>
 <div class="wrap">
-<div class="topbar"><button type="button" class="sburg" id="sBurg" aria-label="Apri il menu" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca per parole, estremi (es. risposta 274 2025), articolo, codice tributo…" aria-label="Cerca nell'archivio"></div></div>
+<div class="topbar"><button type="button" class="sburg" id="sBurg" aria-label="Apri il menu" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="acrumbs" id="pgCrumb" aria-label="Percorso"><span>Ogni giorno</span><span aria-hidden="true">›</span><b>Cruscotto</b></nav><div class="atopr"><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca atti, articoli…" title="Parole, estremi (es. risposta 274 2025), articolo, codice tributo" aria-label="Cerca nell'archivio"></div><a class="aibtn" href="#scadenze" aria-label="Scadenze fiscali" title="Scadenze fiscali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a><a class="aibtn" href="#chat" aria-label="Chat AI" title="Chat AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/></svg></a><button type="button" class="acta" id="pgNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nuova ricerca</span></button></div></div>
 <main id="contenuto" tabindex="-1">
   <section class="view" id="v-cruscotto" aria-labelledby="crT">
-    <h2 class="sec" id="crT">Cruscotto</h2><p class="note" id="crData"></p>
-    <div class="kpi" id="crKpi"></div>
+    <div class="pghead"><p class="aeye" id="crData"></p><h2 class="sec" id="crT">Cruscotto</h2><div class="achips" id="crChips"></div><p class="atxt">Il punto della giornata: le scadenze vicine, le notizie dalle fonti ufficiali e l'accesso a tutte le sezioni.</p></div>
+    <div class="astats crstats" id="crKpi"></div>
     <div class="crgrid">
-      <section class="crcard" aria-labelledby="crScT"><h3 id="crScT">Prossime scadenze</h3><ol class="crl" id="crScad"></ol><a href="#scadenze">Tutte le scadenze →</a></section>
-      <section class="crcard" aria-labelledby="crNwT"><h3 id="crNwT">Notizie di oggi</h3><ul class="crl" id="crNews"><li>Caricamento delle notizie…</li></ul><a href="#notiziario">Apri il notiziario →</a></section>
+      <section class="crcard" aria-labelledby="crScT"><h3 id="crScT">Prossime scadenze</h3><p class="apnote">Dal calendario dello studio</p><ol class="crl" id="crScad"></ol><a href="#scadenze">Tutte le scadenze →</a></section>
+      <section class="crcard" aria-labelledby="crNwT"><h3 id="crNwT">Notizie di oggi</h3><p class="apnote">Dalle fonti ufficiali seguite</p><ul class="crl" id="crNews"><li>Caricamento delle notizie…</li></ul><a href="#notiziario">Apri il notiziario →</a></section>
     </div>
     <section class="crsez" aria-labelledby="crLkT"><h3 id="crLkT">Sezioni</h3><div class="hmgrid"><a href="#chat"><b>Chat AI</b><span>Domande in linguaggio naturale, risposte con i rimandi agli atti e il controllo delle fonti.</span></a><a href="#indice"><b>Indice</b><span>Argomenti ad albero, con la normativa di riferimento e gli articoli collegati.</span></a><a href="#scadenze"><b>Scadenze</b><span>I prossimi dodici mesi, con lo slittamento al primo giorno lavorativo.</span></a><a href="#archivio"><b>Archivio</b><span>Ricerca per parole ed estremi in tutte le collezioni.</span></a><a href="#schede"><b>Schede operative</b><span>Adempimenti e casi pratici in forma di scheda.</span></a><a href="#strumenti"><b>Strumenti</b><span>Pratiche, temi seguiti, fogli di calcolo e calcoli dello studio.</span></a><a href="#bandi"><b>Bandi</b><span>Incentivi e agevolazioni dagli open data del MIMIT, con i profili dei clienti.</span></a><a href="#notiziario"><b>Notiziario</b><span>Le notizie del giorno, della settimana e del mese, divise per materia.</span></a><a href="#fonti"><b>Fonti</b><span>Da dove viene ogni documento e quando è stato aggiornato.</span></a></div></section>
     <p class="note crav">Strumento di studio: le risposte dell'AI non sostituiscono il parere del professionista sul caso concreto.</p>
@@ -852,7 +858,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-scadenze" aria-labelledby="sdT">
-    <h2 class="sec" id="sdT">Scadenze</h2>
+    <div class="pghead"><p class="aeye">Calendario fiscale</p><h2 class="sec" id="sdT">Scadenze</h2><div class="achips"><span class="achip">Agenzia delle Entrate</span><span class="achip">INPS · INAIL · Camera di commercio · IMU</span><span class="achip mint">festivi: primo giorno lavorativo</span></div></div>
     <p class="lead">Scadenzario fiscale dell'Agenzia delle Entrate per i mesi pubblicati, più le scadenze INPS, INAIL, Camera di commercio e IMU del calendario dello studio. Per i mesi non ancora pubblicati, le scadenze principali dello studio, provvisorie.</p>
     <div class="sdflt">
       <label>Tipo di cliente<select id="sdCli"><option value="">Tutti i tipi di cliente</option><option value="A">Dipendenti e pensionati</option><option value="B">Imprenditori, artigiani, commercianti</option><option value="C">Professionisti e lavoratori autonomi</option><option value="D">Società di persone</option><option value="E">Società di capitali ed enti commerciali</option><option value="F">Banche e intermediari</option><option value="G">Enti non commerciali</option><option value="H">Amministrazioni dello Stato</option><option value="I">Altri soggetti</option></select></label>
@@ -989,7 +995,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     </div>
   </section>
   <section class="view" id="v-indice">
-    <h2 class="sec">Indice</h2>
+    <div class="pghead"><p class="aeye">Area fiscale e lavoro</p><h2 class="sec">Indice</h2><div class="achips" id="exChips"></div></div>
     <p class="lead">Cartelle, sottocartelle e argomenti per orientarsi tra i temi, per l'area fiscale e per l'area lavoro. Da ogni voce puoi cercare nell'archivio gli atti collegati: norme e prassi delle fonti ufficiali. <span id="exAgg"></span></p>
     <div class="seg exseg" role="group" aria-label="Area dell'indice"><button type="button" class="on" data-exarea="fisco" aria-pressed="true">Fiscale</button><button type="button" data-exarea="lavoro" aria-pressed="false">Lavoro</button></div>
     <div class="arch exarch">
@@ -1404,6 +1410,7 @@ function exSetArea(k){
   document.querySelectorAll('[data-exarea]').forEach(b=>{const on=b.dataset.exarea===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const nf=EXN.filter(n=>n.kids).length;
   $('#exAgg').textContent=`Area ${EX_AREE[k].toLowerCase()}${exAgg?`, struttura aggiornata al ${exAgg}`:''}: ${EX.length} cartelle principali, ${nf.toLocaleString('it-IT')} cartelle, ${(EXN.length-nf).toLocaleString('it-IT')} argomenti.`;
+  {const C=$('#exChips');if(C)C.innerHTML=`<span class="achip"><strong>${EX.length}</strong> cartelle principali</span><span class="achip"><strong>${nf.toLocaleString('it-IT')}</strong> cartelle</span><span class="achip"><strong>${(EXN.length-nf).toLocaleString('it-IT')}</strong> argomenti</span>${exAgg?`<span class="achip mint">aggiornato al ${esc(exAgg)}</span>`:''}`}
 }
 function exHl(t){let h=esc(t);for(const x of exT)h=h.replace(new RegExp('('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');return h}
 function exRow(n,vis){
@@ -1575,7 +1582,8 @@ function renderCruscotto(){if(!$('#crKpi'))return;
     nOggi=NEWS.filter(x=>x.data===oggi).length,nSett=NEWS.filter(x=>x.data>=w.da&&x.data<=w.a).length,dt=NZ_D.format(new Date());
     $('#crData').textContent=dt.charAt(0).toUpperCase()+dt.slice(1);
     const K=[[N?N.toLocaleString('it-IT'):'…','Atti in archivio',AGG?'aggiornato al '+AGG:''],[nOggi,'Notizie di oggi',NEWS_AGG?'aggiornate al '+NEWS_AGG:''],[nSett,'Notizie della settimana','da '+NV_WD.format(w.lun)],[p?sdFra(p.n):'—','Prossima scadenza',p?p.titolo:''],[TM_N,'Novità sui temi seguiti',TM_N?'apri Strumenti › Temi seguiti':'nessuna novità']];
-    $('#crKpi').innerHTML=K.map(([b,l,s])=>`<div><b>${esc(String(b))}</b><span>${esc(l)}</span>${s?`<p class="note">${esc(s)}</p>`:''}</div>`).join('');
+    const KC=['','amb','sag','sla',''];$('#crKpi').innerHTML=K.map(([b,l,s],i)=>`<div class="amet ${KC[i]}"><span class="mh">${esc(l)}</span><strong>${esc(String(b))}</strong>${s?`<span class="mf">${esc(s)}</span>`:''}</div>`).join('');
+    $('#crChips').innerHTML=`<span class="achip"><strong>${N?N.toLocaleString('it-IT'):'…'}</strong> atti</span><span class="achip"><strong>${nOggi}</strong> notizie oggi</span>${AGG?`<span class="achip mint">aggiornato al ${esc(AGG)}</span>`:''}`;
     $('#crScad').innerHTML=sc.slice(0,6).map(s=>`<li><span class="d">${s.g.getDate()} ${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</span><span class="t">${esc(s.titolo)}</span><span class="q">${esc(sdFra(s.n))}</span></li>`).join('')||'<li>Nessuna scadenza nei prossimi mesi.</li>';
     if(NEWS.length){const d0=NEWS.reduce((a,n)=>n.data>a?n.data:a,''),L=NEWS.filter(n=>n.data===d0).slice(0,6);
       $('#crNwT').textContent=d0===oggi?'Notizie di oggi':'Ultime notizie · '+NV_DAY.format(isoToDate(d0));
@@ -1787,6 +1795,9 @@ document.addEventListener('submit',e=>{if(e.target.id!=='bnCF')return;e.preventD
   BN.sel=id;bnCSalva(c);bnCLista();bnConfronta();$('#bnCF').reset();$('#bnCid').value='';toast('Cliente salvato')});
 document.addEventListener('input',e=>{if(e.target.closest('.bnf')){BN.n=50;clearTimeout(bnRender.t);bnRender.t=setTimeout(bnRender,200)}});
 document.addEventListener('change',e=>{if(e.target.closest('.bnf')){BN.n=50;bnRender()}});
+const PG_GRUPPO={cruscotto:'Ogni giorno',chat:'Ogni giorno',scadenze:'Ogni giorno',indice:'Ogni giorno',archivio:'Consultazione',materie:'Consultazione',schede:'Consultazione',fonti:'Consultazione',strumenti:'Strumenti',utility:'Strumenti',bandi:'Strumenti',notiziario:'Aggiornamenti',novita:'Aggiornamenti',notizie:'Aggiornamenti'};
+function pgCrumb(v){const c=$('#pgCrumb');if(!c)return;const h=document.querySelector('#v-'+v+' h2.sec'),n=(document.querySelector('nav.tabs [aria-current]')?.textContent||h?.textContent||'').trim();c.children[0].textContent=PG_GRUPPO[v]||'Studio';c.children[2].textContent=n}
+document.addEventListener('click',e=>{if(!e.target.closest('#pgNew'))return;location.hash='archivio';setTimeout(()=>{$('#csTabS')?.click();$('.csbox')?.scrollIntoView({behavior:'smooth',block:'start'});$('#aq')?.focus({preventScroll:true})},80)});
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
   const SITO=typeof claude==='undefined',h=(location.hash||(SITO?'#cruscotto':ent?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','bandi','notizie','schede','archivio','materie','fonti','utility'].includes(h)?h:'indice';
@@ -1796,6 +1807,7 @@ function route(){
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);if(v==='bandi')bnApri();if(v==='scadenze')sdApri();
   document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='novita'?'notizie':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  pgCrumb(v);
   const nav=$('nav.tabs'),cur=nav.querySelector('[aria-current]');if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-16;
 }
 /* Sito fuori da claude.ai: niente Chat AI integrata, si chiede su claude.ai con la domanda già scritta */
