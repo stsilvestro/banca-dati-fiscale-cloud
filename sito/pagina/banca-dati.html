@@ -1472,7 +1472,7 @@ const artStato=a=>a.v?`Bozza · ${a.v} ${a.v===1?'dato':'dati'} da verificare`:'
 async function exStudio(n){
   const A=await artLoad(),box=$('#exStudio');if(!box||exCur!==n)return;
   const k=exArea+':'+n.path,a=A[k],href=f=>'articoli/'+encodeURIComponent(f);
-  if(a){box.innerHTML=`<p class="exsub">Articolo dello studio</p><h4 class="arttit">${esc(a.t)}</h4>${a.s?`<p class="artsom">${esc(a.s)}</p>`:''}<p class="note">${esc(artStato(a))}${a.d?' · '+esc(fmtD(a.d)):''}</p><div class="artbtn"><a class="hmb p" href="${href(a.f)}.html" target="_blank" rel="noopener">Leggi l'articolo</a><a class="hmb s" href="${href(a.f)}.pdf" download>Scarica il PDF</a></div>`;box.hidden=false;return}
+  if(a){box.innerHTML=`<p class="exsub">Articolo dello studio</p><h4 class="arttit">${esc(a.t)}</h4>${a.s?`<p class="artsom">${esc(a.s)}</p>`:''}<p class="note">${esc(artStato(a))}${a.d?' · '+esc(fmtD(a.d)):''}</p><div class="artbtn"><a class="hmb p" href="${href(a.f)}.html" target="_blank" rel="noopener">Leggi l'articolo</a><a class="hmb s" href="${href(a.f)}.pdf" download>Scarica il PDF</a><button type="button" class="hmb s" data-nbart="studio:${esc(a.f)}">Materiali NotebookLM</button></div>`;box.hidden=false;return}
   if(n.kids){const L=Object.entries(A).filter(([v])=>v.startsWith(k+'/'));if(!L.length)return;
     box.innerHTML=`<p class="exsub">Articoli dello studio in questa cartella (${L.length})</p><ul class="artlist">${L.map(([,x])=>`<li><a href="${href(x.f)}.html" target="_blank" rel="noopener">${esc(x.t)}</a><span class="note">${esc(artStato(x))}</span></li>`).join('')}</ul>`;box.hidden=false}
 }
@@ -1823,7 +1823,7 @@ function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
   const SITO=typeof claude==='undefined',h=(location.hash||(ent||SITO?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','bandi','notizie','schede','archivio','materie','fonti','utility'].includes(h)?h:'indice';
   if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
-  if(SITO&&v==='chat'){const q=new URLSearchParams(location.hash.split('?')[1]||'').get('q');location.replace('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(q?'?q='+encodeURIComponent(q):''));return} /* e la Chat AI è quella della pagina su claude.ai */
+  if(SITO&&v==='chat'){const P=new URLSearchParams(location.hash.split('?')[1]||''),q=P.get('q'),art=P.get('art');location.replace('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(art?'?art='+encodeURIComponent(art):q?'?q='+encodeURIComponent(q):''));return} /* e la Chat AI è quella della pagina su claude.ai */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);if(v==='bandi')bnApri();if(v==='scadenze')sdApri();
@@ -2084,7 +2084,7 @@ async function rvCaricaIndice(){if(RV.indice||RV.car)return;RV.car=true;
 async function rvCaricaUscita(d){if(RV.uscite[d])return RV.uscite[d];
   try{const r=await fetch('rivista/'+encodeURIComponent(d)+'.json',{cache:'no-cache'});RV.uscite[d]=r.ok?await r.json():{errore:true}}catch(e){RV.uscite[d]={errore:true}}
   return RV.uscite[d]}
-function rvArticolo(a,i){
+function rvArticolo(a,i,d){
   const fonti=(a.fonti||[]).map(f=>{const u=rvUrl(f.url);return`<li>${u?`<a href="${rvEsc(u)}" target="_blank" rel="noopener noreferrer">${rvEsc(f.titolo||u)} <span aria-hidden="true">↗</span></a>`:rvEsc(f.titolo)}${f.atto?` · <button type="button" class="linkbtn" data-rvatto="${rvEsc(f.atto)}" data-rvtit="${rvEsc((f.titolo||'').slice(0,80))}">Apri nell'archivio</button>`:''}</li>`}).join('');
   const nz=(a.notizie||[]).map(n=>{const u=rvUrl(n.url);return u?`<li><a href="${rvEsc(u)}" target="_blank" rel="noopener noreferrer">${rvEsc(n.titolo)}</a>${n.testata?` <span class="rvt">${rvEsc(n.testata)}</span>`:''}</li>`:''}).join('');
   return`<article class="rva${a.rubrica==='In primo piano'?' rvp':''}" id="rv-a${i}">
@@ -2092,7 +2092,7 @@ function rvArticolo(a,i){
     <div class="rvb">${rvTesto(a.testo)}</div>
     ${fonti?`<div class="rvf"><p class="rvfh">Fonti ufficiali</p><ul>${fonti}</ul></div>`:''}
     ${nz?`<div class="rvf rvn"><p class="rvfh">Ne parlano</p><ul>${nz}</ul></div>`:''}
-    <div class="rvact"><button type="button" class="ghost" data-rvask="${i}">Chiedi all'AI</button></div></article>`}
+    <div class="rvact"><button type="button" class="ghost" data-rvask="${i}">Chiedi all'AI</button>${d?`<button type="button" class="ghost" data-nbart="rivista:${rvEsc(d)}:${i+1}">Materiali NotebookLM</button>`:''}</div></article>`}
 async function renderRivista(){
   const lead=document.querySelector('#v-notiziario .lead');if(lead)lead.textContent=RV_LEAD;
   const idx=$('#nzIdx'),list=$('#nzList');
@@ -2118,7 +2118,7 @@ async function renderRivista(){
       <h3>${rvEsc(u.copertina?.titolo)}</h3>${u.copertina?.sottotitolo?`<p class="rvsub">${rvEsc(u.copertina.sottotitolo)}</p>`:''}
       ${(u.copertina?.temi||[]).length?`<ul class="rvtemi">${u.copertina.temi.map(t=>`<li>${rvEsc(t)}</li>`).join('')}</ul>`:''}</header>
     <nav class="rvsom" aria-label="Sommario"><p class="rvfh">Sommario</p><ol>${A.map((a,i)=>`<li><a href="#rv-a${i}" data-rvgo="rv-a${i}"><span class="rvr">${rvEsc(a.rubrica)}</span>${rvEsc(a.titolo)}</a></li>`).join('')}</ol></nav>
-    ${rub.map(g=>`<section class="rvrub" aria-label="${rvEsc(g.n)}">${g.n!=='In primo piano'?`<h3 class="rvrh">${rvEsc(g.n)}</h3>`:''}${g.a.map(([a,i])=>rvArticolo(a,i)).join('')}</section>`).join('')}
+    ${rub.map(g=>`<section class="rvrub" aria-label="${rvEsc(g.n)}">${g.n!=='In primo piano'?`<h3 class="rvrh">${rvEsc(g.n)}</h3>`:''}${g.a.map(([a,i])=>rvArticolo(a,i,u.data)).join('')}</section>`).join('')}
     <p class="rvnota">Articoli redatti con l'AI dalle fonti ufficiali della banca dati${u.redatto?' il '+rvEsc(rvGiorno(String(u.redatto).slice(0,10)))+' alle '+rvEsc(String(u.redatto).slice(11,16)):''}: da verificare sull'atto ufficiale prima di applicarli al caso concreto. Le notizie delle testate citate sono solo segnalazioni: l'articolo completo si legge sul sito della testata.</p></div>`}
 const rvNews=renderNotiziarioNews;
 function renderNotiziario(){if(NZ_T==='g')return renderRivista();
@@ -2129,7 +2129,12 @@ function rvChiedi(i){const a=(RV.cur?.articoli||[])[i];if(!a)return;
   q=q.slice(0,1800);
   if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash='#chat?q='+encodeURIComponent(q);
   else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat?q='+encodeURIComponent(q),'_blank','noopener')}
+/* Materiali NotebookLM: apre la Chat AI su claude.ai con l'articolo (studio:<file> o rivista:<data>:<n>) */
+function nbArticolo(id){const h='#chat?art='+encodeURIComponent(id);
+  if(typeof claude!=='undefined'&&!document.body.classList.contains('sito'))location.hash=h;
+  else window.open('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w'+h,'_blank','noopener')}
 document.addEventListener('click',e=>{
+  const nb=e.target.closest('[data-nbart]');if(nb){nbArticolo(nb.dataset.nbart);return}
   const k=e.target.closest('[data-rvask]');if(k){rvChiedi(+k.dataset.rvask);return}
   const u=e.target.closest('a[data-rvusc]');if(u){e.preventDefault();NZ_OFF=+u.dataset.rvusc;renderNotiziario();$('#v-notiziario').scrollIntoView({block:'start'});return}
   const g=e.target.closest('a[data-rvgo]');if(g){e.preventDefault();const s=document.getElementById(g.dataset.rvgo);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return}
