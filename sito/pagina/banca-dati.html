@@ -1009,7 +1009,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-novita">
-    <h2 class="sec">Notizie</h2><nav class="nzsw" aria-label="Notizie"><a href="#notizie">Notizie del giorno</a><a href="#novita" aria-current="page">Novità della settimana</a></nav>
+    <div class="pghead"><p class="aeye">Dalle testate seguite</p><h2 class="sec">Notizie</h2><div class="achips" id="nvChips"></div></div><nav class="nzsw" aria-label="Notizie"><a href="#notizie">Notizie del giorno</a><a href="#novita" aria-current="page">Novità della settimana</a></nav>
     <p class="lead">Le notizie della settimana in corso, da lunedì a oggi, raccolte per materia. Ogni notizia porta al sito della testata; le etichette delle materie aprono l'archivio sugli atti ufficiali da cui partire.</p>
     <div class="nvbar">
       <button type="button" class="ghost nvstep" id="nvPrev" aria-label="Settimana precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -1023,7 +1023,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-notiziario" aria-labelledby="nzT">
-    <h2 class="sec" id="nzT">Notiziario</h2>
+    <div class="pghead"><p class="aeye">Rassegna per materia</p><h2 class="sec" id="nzT">Notiziario</h2><div class="achips" id="nzChips"></div></div>
     <p class="lead">Le notizie del giorno, della settimana o del mese, raccolte per materia. Di ogni notizia ci sono titolo, testata, data, sintesi pubblicata dalla testata e link: l'articolo completo si legge sul sito della testata. Le notizie aiutano a individuare le novità: per applicarle conta l'atto ufficiale, da cercare nell'archivio.</p>
     <div class="nzhead">
       <div class="seg" role="group" aria-label="Tipo di notiziario"><button type="button" class="on" data-nz="g" aria-pressed="true">Giornaliero</button><button type="button" data-nz="s" aria-pressed="false">Settimanale</button><button type="button" data-nz="m" aria-pressed="false">Mensile</button></div>
@@ -1042,7 +1042,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-notizie">
-    <h2 class="sec">Notizie</h2><nav class="nzsw" aria-label="Notizie"><a href="#notizie" aria-current="page">Notizie del giorno</a><a href="#novita">Novità della settimana</a></nav>
+    <div class="pghead"><p class="aeye">Dalle testate seguite</p><h2 class="sec">Notizie</h2><div class="achips" id="nsChips"></div></div><nav class="nzsw" aria-label="Notizie"><a href="#notizie" aria-current="page">Notizie del giorno</a><a href="#novita">Novità della settimana</a></nav>
     <p class="lead">Novità su fisco, scadenze, normativa e giurisprudenza dai quotidiani e portali seguiti dallo studio. Per ogni notizia ci sono il titolo, la sintesi pubblicata dalla testata e il link: l'articolo completo si legge sul sito della testata (alcuni sono in abbonamento). Le notizie aiutano a individuare le novità: per applicarle conta l'atto ufficiale, da cercare nell'archivio.</p>
     <div class="filters nf">
       <select id="nGiorni" aria-label="Periodo"><option value="1">Oggi</option><option value="3">Ultimi 3 giorni</option><option value="7" selected>Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="0">Tutto il periodo</option></select>
@@ -1963,6 +1963,7 @@ function renderNewsFilters(){
 function renderNews(){
   if(!NEWS.length)return;
   const L=newsFiltered(),by=new Map();for(const n of L){if(!by.has(n.data))by.set(n.data,[]);by.get(n.data).push(n)}
+  {const C=$('#nsChips');if(C)C.innerHTML=`<span class="achip"><strong>${L.length.toLocaleString('it-IT')}</strong> notizie</span>`+(NEWS_AGG?`<span class="achip mint">aggiornate al ${esc(NEWS_AGG)}</span>`:'')}
   $('#nStat').textContent=`${L.length.toLocaleString('it-IT')} notizie su ${NEWS.length.toLocaleString('it-IT')} degli ultimi ${NEWS_GG} giorni${NEWS_AGG?' · aggiornate al '+NEWS_AGG:''}`;
   $('#nList').innerHTML=L.length?[...by.entries()].map(([d,arr])=>`<h3 class="nday">${esc(d?dayLabel(d):'Senza data')} <span class="n">${arr.length}</span></h3><ul class="nlist">${arr.map(n=>{const u=safeUrl(n.url);
     return`<li><div class="src"><b>${esc(n.testata)}</b>${n.sezione?' · '+esc(n.sezione):''}</div><h4>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.titolo)} <span aria-hidden="true">↗</span></a>`:esc(n.titolo)}</h4>${n.sintesi?`<p>${esc(n.sintesi)}</p>`:''}${n.materie.length?`<div class="mt">${n.materie.map(m=>{const x=matById(m);return x?`<button data-goto="${esc(m)}" title="Apri l'archivio su questa voce">${esc(x.nome)}</button>`:''}).join('')}</div>`:''}</li>`}).join('')}</ul>`).join('')
@@ -2005,6 +2006,7 @@ function renderNovita(){
   const w=nvWeek(NV_OFF),min=NEWS.reduce((a,n)=>n.data&&n.data<a?n.data:a,'9999'),cur=NV_OFF===0;
   const L=NEWS.filter(n=>n.data>=w.da&&n.data<=w.a).sort((x,y)=>y.data.localeCompare(x.data));
   $('#nvTit').textContent=cur?`Questa settimana · da ${NV_WD.format(w.lun)}`:NV_OFF===1?`Settimana scorsa · ${NV_DM.format(w.lun)} – ${NV_DM.format(w.dom)}`:`Settimana ${nvDal(w.lun,'dal')} ${nvDal(w.dom,'al')}`;
+  {const C=$('#nvChips');if(C)C.innerHTML=`<span class="achip"><strong>${L.length.toLocaleString('it-IT')}</strong> ${L.length===1?'notizia':'notizie'}</span>`+(NEWS_AGG?`<span class="achip mint">aggiornate al ${esc(NEWS_AGG)}</span>`:'')}
   $('#nvStat').textContent=`${L.length.toLocaleString('it-IT')} ${L.length===1?'notizia':'notizie'}${NEWS_AGG?' · aggiornate al '+NEWS_AGG:''}`;
   $('#nvNext').disabled=cur;$('#nvPrev').disabled=nvWeek(NV_OFF+1).a<min;
   const B=nvBlocchi(L,'nv-',w.oggi);
@@ -2033,6 +2035,7 @@ function renderNotiziarioNews(){
   const L=NEWS.filter(n=>n.data>=p.dS&&n.data<=p.aS).sort((x,y)=>y.data.localeCompare(x.data));
   $('#nzTit').textContent=nzTitolo(NZ_T,p);
   const B=nvBlocchi(L,'nz-',p.oggi),nm=(B.idx.match(/data-nv=/g)||[]).length;
+  {const C=$('#nzChips');if(C)C.innerHTML=`<span class="achip"><strong>${L.length.toLocaleString('it-IT')}</strong> ${L.length===1?'notizia':'notizie'}</span>`+(NEWS_AGG?`<span class="achip mint">aggiornate al ${esc(NEWS_AGG)}</span>`:'')}
   $('#nzStat').textContent=`${L.length.toLocaleString('it-IT')} ${L.length===1?'notizia':'notizie'}${L.length?` in ${nm} ${nm===1?'materia':'materie'}`:''}${NEWS_AGG?' · aggiornate al '+NEWS_AGG:''}`;
   $('#nzNext').disabled=NZ_OFF===0;$('#nzPrev').disabled=nzPer(NZ_T,NZ_OFF+1).aS<min;
   const idx=$('#nzIdx');idx.hidden=!L.length;idx.innerHTML=B.idx;
