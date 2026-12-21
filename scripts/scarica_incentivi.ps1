@@ -30,6 +30,9 @@ for ($i = 1; $i -le 8; $i++) {
 }
 if (-not $ok) { Scrivi 'download non riuscito'; exit 1 }
 
+# se il MIMIT ha messo il sito in manutenzione risponde con una pagina HTML: non è un guasto nostro
+if ((Get-Content $parz -TotalCount 40 -Encoding utf8 | Out-String) -match 'manutenzione') { Scrivi 'sito MIMIT in manutenzione, riprovo alla prossima esecuzione'; Remove-Item $parz -ErrorAction SilentlyContinue; exit 1 }
+
 # controllo: deve essere un elenco JSON di almeno 1000 incentivi
 try {
   $n = (Get-Content $parz -Raw -Encoding utf8 | ConvertFrom-Json).Count
