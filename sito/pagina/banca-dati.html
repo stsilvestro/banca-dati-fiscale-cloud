@@ -1055,7 +1055,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-schede">
-    <h2 class="sec">Schede operative</h2>
+    <div class="pghead"><p class="aeye">Istruzioni pratiche</p><h2 class="sec">Schede operative</h2><div class="achips" id="sChips"></div></div>
     <p class="lead">Istruzioni pratiche su adempimenti, dichiarazioni, pagamenti, istanze e pratiche. Ci sono le schede informative dell'Agenzia delle Entrate, con il testo di tutte le sottopagine e la data di ultimo aggiornamento, e i documenti operativi del CNDCEC: check list, modelli, schemi di relazione e verbali, linee guida. Dei documenti CNDCEC ci sono titolo e PDF sul sito del Consiglio. Completano la sezione le schede SARI del Registro Imprese. Le schede spiegano come si fa: per applicarle conta la norma, da cercare nell'archivio.</p>
     <div class="filters">
       <select id="sFonte" aria-label="Fonte"></select>
@@ -1137,7 +1137,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   </section>
 
   <section class="view" id="v-materie">
-    <h2 class="sec">Indice delle materie</h2>
+    <div class="pghead"><p class="aeye">Classificazione per materia</p><h2 class="sec">Indice delle materie</h2><div class="achips" id="matChips"></div></div>
     <p class="lead">Cinque macro-aree (tributaria, previdenza e lavoro, CAF e assistenza fiscale, contabile, societaria), articolate in aree e voci. Ogni atto può stare in più voci. La classificazione è automatica, per parole chiave sul titolo e sull'oggetto: usala per orientarti, non come elenco esaustivo. Selezionando una voce si apre l'archivio filtrato.</p>
     <div class="cols3" id="matcols"></div>
   </section>
@@ -1150,7 +1150,7 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
     <p class="note utnota">Le risposte dell'AI vanno sempre verificate dal professionista sul caso concreto, controllando le fonti citate.</p>
   </section>
   <section class="view" id="v-fonti">
-    <h2 class="sec">Fonti</h2>
+    <div class="pghead"><p class="aeye">Provenienza degli atti</p><h2 class="sec">Fonti</h2><div class="achips" id="fontiChips"></div></div>
     <p class="lead">Le fonti ufficiali da cui provengono gli atti e fin dove sono state caricate. L'archivio si aggiorna rigenerando la pagina dalla banca dati locale dello studio. Le notizie di stampa (IPSOA Quotidiano, FiscoOggi, Eutekne.info, FiscoeTasse, Il Sole 24 Ore Norme e Tributi, Commercialista Telematico, Informazione Fiscale) sono nel <a href="#notiziario">Notiziario</a> (pulsanti Settimanale e Mensile) e si aggiornano ogni giorno. Le schede informative dell'Agenzia, i documenti operativi del CNDCEC e le schede SARI sono raccolti nella sezione <a href="#schede">Schede operative</a>.</p>
     <div class="kpi" id="kpi"></div>
     <div class="scroll"><table class="stack" id="fontiTab"><thead><tr><th>Fonte</th><th>Categoria</th><th>Copertura</th><th>Atti</th><th>Sito</th></tr></thead><tbody></tbody></table></div>
@@ -1336,6 +1336,7 @@ function renderList(){archDash();syncSQ();
     +(list.length>200?`<li class="note">Mostrati i primi 200 atti su ${list.length.toLocaleString('it-IT')}: affina la ricerca o i filtri.</li>`:'');
 }
 function renderMatCols(){
+  {const C=$('#matChips');if(C)C.innerHTML=`<span class="achip"><strong>${Object.keys(MACRO).length}</strong> macro-aree</span><span class="achip"><strong>${MAT.length.toLocaleString('it-IT')}</strong> voci</span>`}
   $('#matcols').innerHTML=Object.entries(MACRO).map(([k,label])=>`<section><h2>${esc(label)}</h2>${MAT.filter(m=>m.macro===k&&!m.parent).sort((a,b)=>a.ord-b.ord).map(a=>`<h3><button data-goto="${esc(a.id)}">${esc(a.nome)}</button> <span class="n">${CNT.get(a.id)||0}</span></h3><ul>${childrenOf(a.id).map(c=>`<li><button data-goto="${esc(c.id)}">${esc(c.nome)}</button> <span class="n">${CNT.get(c.id)||0}</span></li>`).join('')}</ul>`).join('')}</section>`).join('');
 }
 function renderFonti(){
@@ -1343,6 +1344,7 @@ function renderFonti(){
   const D=DOCS.filter(d=>!d._alt),nAlt=DOCS.length-D.length;
   const F=new Map();for(const d of D)F.set(d.fonte,(F.get(d.fonte)||0)+1);
   const nT=D.filter(d=>d.t).length,nP=D.filter(d=>d.cat==='Prassi').length,nN=D.filter(d=>d.cat==='Normativa').length;
+  {const C=$('#fontiChips');if(C)C.innerHTML=`<span class="achip"><strong>${D.length.toLocaleString('it-IT')}</strong> atti</span>`+(AGG?`<span class="achip mint">aggiornato al ${esc(AGG)}</span>`:'')}
   $('#kpi').innerHTML=[[D.length,'atti in archivio'+(nAlt?` (più ${nAlt.toLocaleString('it-IT')} fuori materia)`:'')],[nP,'documenti di prassi'],[nN,'atti normativi'],[nT,'con testo integrale']].map(([n,l])=>`<div><b>${n.toLocaleString('it-IT')}</b><span class="note">${esc(l)}</span></div>`).join('')+(AGG?`<div><b>${esc(AGG)}</b><span class="note">ultimo aggiornamento</span></div>`:'');
   $('#fontiTab tbody').innerHTML=FONTI.map(f=>{const u=safeUrl(f.url);return `<tr><td data-l="Fonte"><strong>${esc(f.nome)}</strong></td><td data-l="Categoria">${esc(f.cat)}</td><td data-l="Copertura">${esc(f.copertura||'—')}</td><td class="num" data-l="Atti"><button class="chip" data-fonte="${esc(f.id)}">${(F.get(f.id)||0).toLocaleString('it-IT')}</button></td><td data-l="Sito">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Apri <span aria-hidden="true">↗</span></a>`:''}</td></tr>`}).join('');
   const tipi=[...new Set(DOCS.filter(d=>d.cat==='Prassi').map(d=>d.tipo))].sort(),anni=[...new Set(DOCS.filter(d=>d.cat==='Prassi').map(d=>String(d.data).slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
@@ -2152,6 +2154,7 @@ function renderSchede(){
   const all=SCH();if(!DOCS.length)return;
   if(!all.length){$('#sStat').textContent='Nessuna scheda operativa nell\'archivio: rigenera la pagina dopo aver scaricato le schede.';$('#sList').innerHTML='';return}
   const L=schedeFiltrate(),filtro=$('#sFonte').value||$('#sGruppo').value||$('#sArea').value||$('#sQ').value.trim(),MAX=400;
+  {const C=$('#sChips');if(C)C.innerHTML=`<span class="achip"><strong>${all.length.toLocaleString('it-IT')}</strong> schede</span>`+(filtro?`<span class="achip mint">${L.length.toLocaleString('it-IT')} con i filtri</span>`:'')}
   $('#sStat').textContent=`${L.length.toLocaleString('it-IT')} schede su ${all.length.toLocaleString('it-IT')}`+(L.length>MAX?`: mostrate le prime ${MAX}, usa i filtri`:'');
   if(!L.length){$('#sList').innerHTML='<p class="note">Nessuna scheda con questi filtri: togli un filtro o usa un termine più generale.</p>';return}
   const by=new Map();for(const d of L.slice(0,MAX)){const k=(FONTE_BREVE[d.fonte]||d.fonte)+' · '+sGrp(d);if(!by.has(k))by.set(k,[]);by.get(k).push(d)}
