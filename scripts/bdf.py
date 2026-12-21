@@ -995,8 +995,15 @@ def cmd_leggi_base(args):
     db = apri_db(base)
     rete = Rete()
     ok = 0
+    di_fila = 0  # errori consecutivi: se Normattiva non risponde è inutile provare tutte le leggi
     for nome, urn in LEGGI_BASE:
-        ok += scarica_legge(rete, db, base, nome, urn, args.aggiorna)
+        riuscita = scarica_legge(rete, db, base, nome, urn, args.aggiorna)
+        ok += riuscita
+        di_fila = 0 if riuscita else di_fila + 1
+        if di_fila >= 3:
+            print("  ! Normattiva non risponde per 3 leggi di fila: salto le restanti, "
+                  "i testi già in banca dati restano invariati")
+            break
     print(f"\n{ok}/{len(LEGGI_BASE)} norme disponibili. Banca dati: {base}")
 
 
