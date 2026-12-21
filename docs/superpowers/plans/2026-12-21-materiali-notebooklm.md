@@ -136,7 +136,14 @@ Le risposte dei tool non sono documentate, e la pagina non deve indovinarle.
 - [ ] **Step 4:** scrivere le forme osservate nella sezione «Forme osservate» di questo piano, sotto. Aggiornare il manifest (tool di stato e lettura della fonte) e `esito` se serve, con test. Commit.
 - [ ] **Step 5:** chiedere all'utente se eliminare il taccuino di prova. Lo elimina lui, oppure io dopo il suo sì.
 
-**Forme osservate:** _(da compilare nel Task 3)_
+**Forme osservate (21/12/2026, account indice 1):**
+- `extension_status` → `{connected:true, state:"connected", extension_connection:"mcp_connection_…", enabled_capabilities:[…]}`.
+- `list_notebook_users` → `{connections:[{extension_connection, emails_shared:false, users:[{auth_user_id:"0"|"1"|"2", is_selected}]}]}`. Nessuna email: la scelta dell'account va chiesta all'utente per indice.
+- `create_notebook` → `{item:{notebook_id, title}}` (task durevole, termina in pochi secondi).
+- `add_text_source` → `{notebook_id, source_id, source_status:"unknown", status:"added", title}`. `source_status` è «unknown» ma la generazione con quel `source_id` parte lo stesso: non attendere «ready».
+- `generate_report` → `{artifact_id, status:"generating"}`: ritorna subito, il report si completa dopo.
+- `get_gemini_notebook_usage` → `{status:"metered", generate_later_available, actions:[{action, estimated_cost_percent, has_sufficient_quota, generate_later_slots_left}], windows:[{kind:"five_hour"|"weekly", remaining_percent, resets_at_unix_ms}]}`. Costo stimato per run: slide 46,6%, video 41,4%, audio 38,9%, infografica 8,1%, report 5,6%, tabella 5,0%, quiz 2,7%, flashcard 2,2%, mappa 0,5% (finestra 5 ore). Tutti e nove insieme superano il 100%: la pagina deve avvisare e gestire «limite».
+- Tool di stato da dichiarare nel manifest: `extension_status`, `list_notebook_users`, `create_notebook`, `add_text_source`, `get_gemini_notebook_usage`, più i nove `generate_*`.
 
 ### Task 4: pagina claude.ai — pulsante, finestra e chiamate
 
