@@ -17,6 +17,7 @@ import html
 import time
 import json
 import re
+import sqlite3
 import urllib.parse
 import urllib.request
 import zipfile
@@ -47,7 +48,7 @@ def _ora() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
-def _post(rete: Rete, percorso: str, corpo: dict) -> dict:
+def _post(rete: Rete, percorso: str, corpo: dict, tentativi: int = 5, timeout: int = 60) -> dict:
     import time
     attesa = bdf.PAUSA - (time.time() - rete.ultima)
     if attesa > 0:
@@ -57,12 +58,12 @@ def _post(rete: Rete, percorso: str, corpo: dict) -> dict:
                                  headers={"User-Agent": bdf.UA, "Content-Type": "application/json"})
     # 5 tentativi con pause brevi (10, 20, 40, 60 s): se Normattiva non risponde si rinuncia in pochi minuti,
     # invece di tenere occupato per ore il tempo dei download (notti del 21 e 22/12/2026)
-    for n in range(5):
+    for n in range(tentativi):
         try:
-            with rete.opener.open(req, timeout=60) as r:
+            with rete.opener.open(req, timeout=timeout) as r:
                 return json.loads(r.read())
         except Exception as e:  # noqa: BLE001
-            if n == 4:
+            if n == tentativi - 1:
                 raise
             pausa = min(60, 10 * 2 ** n)
             print(f"  ! errore API ({e}), riprovo tra {pausa} s...", flush=True)
@@ -421,6 +422,29 @@ def passo_singoli(rete, db, base, abrogati, coperti, aggiorna, massimo, tipi=Non
         print(f"    " + ", ".join(f"{v} {k}" for k, v in conta.items() if v), flush=True)
 
 
+def conta_novita(rete, dal: str, tentativi: int = 2, timeout: int = 30) -> int:
+    """Quanti atti Normattiva segnala come nuovi o aggiornati dalla data indicata (solo l'elenco: non scarica nulla).
+    Solleva un errore se Normattiva non risponde: «nessuna novità» e «non raggiungibile» non vanno confusi."""
+    inizio, fine, n = datetime.fromisoformat(dal[:10]), datetime.now(), 0
+    while inizio < fine:
+        tratto = min(inizio + timedelta(days=7), fine)
+        d = _post(rete, "/ricerca/aggiornati", {"dataInizioAggiornamento": inizio.strftime("%Y-%m-%dT00:00:00.000Z"),
+                                                 "dataFineAggiornamento": tratto.strftime("%Y-%m-%dT23:59:59.000Z")},
+                  tentativi=tentativi, timeout=timeout)
+        n += sum(1 for a in d.get("listaAtti") or [] if a.get("codiceRedazionale") and a.get("dataGU"))
+        inizio = tratto
+    return n
+
+
+def data_ultimo_aggiornamento(db) -> str:
+    """Data (AAAA-MM-GG) dell'ultimo aggiornamento incrementale riuscito; in mancanza, 8 giorni fa."""
+    try:
+        riga = db.execute("SELECT valore FROM normattiva_meta WHERE chiave='ultimo'").fetchone()
+    except sqlite3.OperationalError:
+        riga = None
+    return (riga[0] if riga and riga[0] else (datetime.now() - timedelta(days=8)).isoformat(timespec="seconds"))[:10]
+
+
 def passo_incrementale(rete, db, base, dal: str):
     """Riscarica gli atti segnalati come aggiornati da Normattiva dalla data indicata."""
     print(f"\n=== Atti aggiornati su Normattiva dal {dal} ===")
@@ -472,6 +496,12 @@ def cmd_normattiva(args):
     db.executescript(SCHEMA)
     rete = Rete()
     inizio = _ora()
+    if args.verifica_novita:
+        dal = data_ultimo_aggiornamento(db)
+        n = conta_novita(rete, dal)
+        print(f"Normattiva: {n} atti nuovi o aggiornati dal {dal}" if n else
+              f"Nessuna normativa e/o atto nuovo su Normattiva dal {dal}")
+        return
     if args.incrementale:
         dal = (db.execute("SELECT valore FROM normattiva_meta WHERE chiave='ultimo'").fetchone() or [None])[0]
         dal = dal or (datetime.now() - timedelta(days=8)).isoformat(timespec="seconds")
@@ -495,6 +525,8 @@ def cmd_normattiva(args):
 def registra(sp):
     s = sp.add_parser("normattiva", help="normativa italiana vigente completa da Normattiva (CC BY 4.0)")
     s.add_argument("--incrementale", action="store_true", help="solo gli atti aggiornati dall'ultima esecuzione")
+    s.add_argument("--verifica-novita", action="store_true",
+                   help="dice solo se ci sono atti nuovi o aggiornati dall'ultima esecuzione (non scarica nulla)")
     s.add_argument("--solo-collezioni", action="store_true", help="solo le collezioni preconfezionate (passi 1-2)")
     s.add_argument("--solo-singoli", action="store_true", help="solo gli atti fuori dalle collezioni (passo 3)")
     s.add_argument("--tipi", help="codici tipo atto per il passo 3, es. PLE,PDM (default: tutti)")

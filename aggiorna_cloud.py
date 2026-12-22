@@ -106,6 +106,26 @@ def normattiva_pronto(forza=False):
     return _SONDA["esito"]
 
 
+def novita_normattiva():
+    """Quanti atti Normattiva segnala come nuovi o aggiornati dall'ultima esecuzione, senza scaricarli.
+    None se Normattiva non risponde (diverso da 0 = «nessuna novità»)."""
+    if not normattiva_pronto():
+        return None
+    try:
+        sys.path.insert(0, str(QUI / "scripts"))
+        import bdf
+        import normattiva
+        db = sqlite3.connect(BASE / "indice.sqlite")
+        try:
+            dal = normattiva.data_ultimo_aggiornamento(db)
+        finally:
+            db.close()
+        return normattiva.conta_novita(bdf.Rete(), dal)
+    except Exception as e:  # noqa: BLE001 (timeout, risposta non valida)
+        print(f"! controllo novità Normattiva non riuscito: {type(e).__name__}: {e}", flush=True)
+        return None
+
+
 def passi_completi(anno, mensile, turno):
     """Passi dell'aggiornamento completo, nell'ordine in cui girano: (nome, argomenti, opzioni di esegui()).
     `normattiva=True` segna i passi che dipendono da api.normattiva.it: se Normattiva non risponde vengono
@@ -119,7 +139,8 @@ def passi_completi(anno, mensile, turno):
     passo("news", ["bdf.py", "news"])
     passo("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"])
     passo("inps", ["bdf.py", "inps", "--anni", str(anno), "--tutte-le-gestioni"])
-    passo("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], normattiva=True, timeout=30 * 60)
+    passo("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], normattiva=True, novita=True,
+          timeout=30 * 60)
     passo("prassi enti (INAIL, Lavoro, ADM, istruzioni modelli)", ["bdf.py", "prassi-enti"])
     passo("mef", ["bdf.py", "mef", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"])
     passo("dottrina EC News (titolo, sintesi e link)", ["bdf.py", "dottrina"])
@@ -185,6 +206,17 @@ def main():
         saltati = []
         for nome, argomenti, opz in (p for p in passi if not p[2].get("finale")):
             serve = opz.pop("normattiva", False)
+            if opz.pop("novita", False) and serve and normattiva_pronto():
+                # controllo leggero prima del download: se non c'è niente di nuovo il passo si ferma qui
+                n = novita_normattiva()
+                if n == 0:
+                    print("\nNormattiva: nessuna normativa e/o atto nuovo dall'ultimo aggiornamento", flush=True)
+                    esiti.append((nome, 0, 0, [], "Nessuna normativa e/o atto nuovo"))
+                    continue
+                if n:
+                    print(f"\nNormattiva: {n} atti nuovi o aggiornati da scaricare", flush=True)
+                else:
+                    _SONDA["esito"] = False   # il controllo non è riuscito: stesso trattamento di «non raggiungibile»
             if serve and not normattiva_pronto():
                 print(f"\n! {nome}: saltato, Normattiva non raggiungibile da GitHub", flush=True)
                 esiti.append((nome, -3, 0, ["! Normattiva non raggiungibile da GitHub: passo saltato"],

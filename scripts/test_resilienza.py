@@ -139,6 +139,39 @@ class ScaricoAPezzi(unittest.TestCase):
         self.assertFalse(dest.exists(), "un file incompleto non deve passare per buono")
 
 
+class ControlloNovita(unittest.TestCase):
+    """normattiva.conta_novita: «nessuna novità» (0) e «Normattiva non risponde» (errore) restano distinti."""
+
+    def setUp(self):
+        self.salvata = normattiva._post
+        self.addCleanup(lambda: setattr(normattiva, "_post", self.salvata))
+
+    def test_zero_atti_e_zero(self):
+        normattiva._post = lambda *a, **k: {"listaAtti": []}
+        self.assertEqual(normattiva.conta_novita(None, "2099-01-01"), 0)
+
+    def test_conta_gli_atti_validi_di_ogni_tratto(self):
+        from datetime import datetime, timedelta
+        dal = (datetime.now() - timedelta(days=15)).date().isoformat()   # 3 tratti da 7 giorni
+        normattiva._post = lambda *a, **k: {"listaAtti": [{"codiceRedazionale": "X", "dataGU": "2026-12-01T00:00"},
+                                                          {"codiceRedazionale": "", "dataGU": "2026-12-01"}]}
+        self.assertEqual(normattiva.conta_novita(None, dal), 3)
+
+    def test_rete_giu_solleva_errore(self):
+        def giu(*a, **k):
+            raise TimeoutError("timed out")
+        normattiva._post = giu
+        with self.assertRaises(TimeoutError):
+            normattiva.conta_novita(None, "2020-01-01")
+
+    def test_data_di_partenza(self):
+        db = sqlite3.connect(":memory:")
+        self.assertEqual(normattiva.data_ultimo_aggiornamento(db)[:2], "20")      # tabella assente: 8 giorni fa
+        db.executescript(normattiva.SCHEMA)
+        db.execute("INSERT INTO normattiva_meta VALUES ('ultimo', '2026-12-19T00:30:00')")
+        self.assertEqual(normattiva.data_ultimo_aggiornamento(db), "2026-12-19")
+
+
 class SondaNormattiva(unittest.TestCase):
     def test_risponde(self):
         srv = Server()
@@ -250,9 +283,13 @@ class NotteConNormattivaGiu(unittest.TestCase):
         aggiorna_cloud.SONDA_PAUSA, aggiorna_cloud.SONDA_TENTATIVI = 0, 1
         aggiorna_cloud._SONDA.update(quando=0.0, esito=None)
         sys.argv = ["aggiorna_cloud.py", "--mensile", "si"]
+        self.novita = 3                          # quanti atti nuovi «vede» il controllo leggero (None = non risponde)
+        self.novita_vera = aggiorna_cloud.novita_normattiva
+        aggiorna_cloud.novita_normattiva = lambda: self.novita
         self.addCleanup(self.ripristina)
 
     def ripristina(self):
+        aggiorna_cloud.novita_normattiva = self.novita_vera
         (aggiorna_cloud.S, aggiorna_cloud.BASE, aggiorna_cloud.LOG, aggiorna_cloud.SONDA_URL,
          aggiorna_cloud.SONDA_PAUSA, aggiorna_cloud.SONDA_TENTATIVI, sys.argv) = self.salvati
 
@@ -292,6 +329,41 @@ class NotteConNormattivaGiu(unittest.TestCase):
         self.assertNotIn("non raggiungibile) |", riep)
         # i passi finali (OCR, vettori) girano dopo il recupero
         self.assertEqual(fatti[-1], "vettori")
+
+
+    def test_nessuna_novita_non_scarica_gli_aggiornati(self):
+        srv = Server()
+        self.addCleanup(srv.chiudi)
+        aggiorna_cloud.SONDA_URL = srv.url + "/ok"
+        self.novita = 0
+        aggiorna_cloud.main()
+        # «normattiva» è chiamato solo dalle collezioni mensili, non dal passo degli aggiornati
+        self.assertEqual(self.chiamate().count("normattiva"), 1)
+        riep = (self.base / "riepilogo.md").read_text(encoding="utf-8")
+        self.assertIn("| normattiva aggiornati | ok | 0 | Nessuna normativa e/o atto nuovo |", riep)
+        self.assertIn("| corte costituzionale | ok |", riep)
+
+    def test_con_novita_scarica_gli_aggiornati(self):
+        srv = Server()
+        self.addCleanup(srv.chiudi)
+        aggiorna_cloud.SONDA_URL = srv.url + "/ok"
+        self.novita = 4
+        aggiorna_cloud.main()
+        self.assertEqual(self.chiamate().count("normattiva"), 2)
+
+    def test_controllo_non_riuscito_si_riprova_a_fine_notte(self):
+        srv = Server()
+        self.addCleanup(srv.chiudi)
+        aggiorna_cloud.SONDA_URL = srv.url + "/ok"
+        self.novita = None
+        aggiorna_cloud.main()
+        riep = (self.base / "riepilogo.md").read_text(encoding="utf-8")
+        # trattato come «non raggiungibile»: la Corte costituzionale gira subito, i passi di Normattiva si
+        # recuperano a fine notte (qui la sonda risponde) una volta sola
+        self.assertEqual(riep.count("| normattiva aggiornati |"), 1)
+        self.assertIn("| normattiva aggiornati | ok |", riep)
+        self.assertEqual(self.chiamate().count("normattiva"), 2)
+        self.assertLess(self.chiamate().index("corte-costituzionale"), self.chiamate().index("normattiva"))
 
 
 class OrdineDeiPassi(unittest.TestCase):
