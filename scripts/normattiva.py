@@ -55,14 +55,16 @@ def _post(rete: Rete, percorso: str, corpo: dict) -> dict:
     rete.ultima = time.time()
     req = urllib.request.Request(OPENDATA_API + percorso, data=json.dumps(corpo).encode(),
                                  headers={"User-Agent": bdf.UA, "Content-Type": "application/json"})
-    for n in range(8):
+    # 5 tentativi con pause brevi (10, 20, 40, 60 s): se Normattiva non risponde si rinuncia in pochi minuti,
+    # invece di tenere occupato per ore il tempo dei download (notti del 21 e 22/12/2026)
+    for n in range(5):
         try:
-            with rete.opener.open(req, timeout=120) as r:
+            with rete.opener.open(req, timeout=60) as r:
                 return json.loads(r.read())
         except Exception as e:  # noqa: BLE001
-            if n == 7:
+            if n == 4:
                 raise
-            pausa = min(300, 15 * 2 ** n)
+            pausa = min(60, 10 * 2 ** n)
             print(f"  ! errore API ({e}), riprovo tra {pausa} s...", flush=True)
             time.sleep(pausa)
     return {}
@@ -79,6 +81,70 @@ def _codice(nome_zip: str) -> tuple[str, str] | None:
     return p[0], p[1]
 
 
+def scarica_a_pezzi(rete: Rete, url: str, destinazione, tentativi: int = 8, pausa: float = 5, timeout: int = 60):
+    """Scarica `url` in `destinazione` a blocchi. Se la connessione cade a metà (Normattiva lo fa con i file
+    grandi: IncompleteRead) riprende da dove era arrivato con un'intestazione Range, invece di ricominciare.
+    Un file incompleto non viene mai lasciato al posto di quello buono: si scrive in `.part` e si rinomina alla fine.
+    `tentativi` conta solo i tentativi di fila SENZA avanzare: finché il file cresce si continua."""
+    import http.client
+    import urllib.error
+    from pathlib import Path
+    dest = Path(destinazione)
+    parte = dest.with_name(dest.name + ".part")
+    parte.unlink(missing_ok=True)
+    finale = None          # indirizzo definitivo dopo il reindirizzamento (è lì che vale Range)
+    totale = None
+    ultimo = None
+    senza_progresso = 0
+    while True:
+        scritti = parte.stat().st_size if parte.exists() else 0
+        attesa = bdf.PAUSA - (time.time() - rete.ultima)
+        if attesa > 0:
+            time.sleep(attesa)
+        rete.ultima = time.time()
+        intest = {"User-Agent": bdf.UA}
+        indirizzo = url
+        if scritti and finale:
+            indirizzo = finale
+            intest["Range"] = f"bytes={scritti}-"
+        try:
+            with rete.opener.open(urllib.request.Request(indirizzo, headers=intest), timeout=timeout) as r:
+                if r.status == 206 and scritti:
+                    modo = "ab"
+                else:
+                    modo, scritti = "wb", 0          # il server ha mandato tutto da capo
+                finale = r.geturl()
+                lung = r.headers.get("Content-Length")
+                if lung is not None:
+                    totale = scritti + int(lung)
+                with open(parte, modo) as f:
+                    while True:
+                        blocco = r.read(1 << 20)
+                        if not blocco:
+                            break
+                        f.write(blocco)
+            dim = parte.stat().st_size
+            if totale is not None and dim != totale:
+                raise http.client.IncompleteRead(b"", totale - dim)
+            parte.replace(dest)
+            return dest
+        except urllib.error.HTTPError as e:
+            ultimo = e
+            if e.code == 416:                         # ripresa oltre la fine: ricomincia da capo
+                parte.unlink(missing_ok=True)
+        except Exception as e:  # noqa: BLE001 (IncompleteRead, timeout, connessione chiusa)
+            ultimo = e
+        ora = parte.stat().st_size if parte.exists() else 0
+        senza_progresso = 0 if ora > scritti else senza_progresso + 1
+        if senza_progresso >= tentativi:
+            parte.unlink(missing_ok=True)
+            raise RuntimeError(f"download non riuscito dopo {tentativi} tentativi senza avanzare: {ultimo}")
+        durata = min(60, pausa * (senza_progresso + 1))
+        print(f"  ! download interrotto ({type(ultimo).__name__}), "
+              f"ripresa da {ora / 1e6:.1f} MB tra {durata:.0f} s...", flush=True)
+        time.sleep(durata)
+
+
 def _scarica_zip(rete: Rete, base, nome: str, formato: str, rinnova: bool):
     cart = base / "norme" / "collezioni"
     cart.mkdir(parents=True, exist_ok=True)
@@ -87,11 +153,16 @@ def _scarica_zip(rete: Rete, base, nome: str, formato: str, rinnova: bool):
         return f
     q = urllib.parse.urlencode({"nome": nome, "formato": "AKN", "formatoRichiesta": formato})
     print(f"  scarico la collezione '{nome}'...", flush=True)
-    dati = rete.get(f"{OPENDATA_API}/collections/download/collection-preconfezionata?{q}", tentativi=3)
-    if not dati.startswith(b"PK"):
-        raise RuntimeError(f"risposta non valida per la collezione {nome}")
-    f.write_bytes(dati)
-    print(f"  ZIP {len(dati) / 1e6:.1f} MB")
+    tmp = f.with_name(f.name + ".nuovo")
+    try:
+        scarica_a_pezzi(rete, f"{OPENDATA_API}/collections/download/collection-preconfezionata?{q}", tmp)
+        with open(tmp, "rb") as g:
+            if g.read(2) != b"PK":
+                raise RuntimeError(f"risposta non valida per la collezione {nome}")
+        tmp.replace(f)
+    finally:
+        tmp.unlink(missing_ok=True)
+    print(f"  ZIP {f.stat().st_size / 1e6:.1f} MB")
     return f
 
 

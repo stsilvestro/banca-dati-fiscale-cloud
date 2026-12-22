@@ -16,6 +16,8 @@ import hashlib
 import json
 import re
 import time
+import sys
+import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -41,9 +43,19 @@ def _data(s):
     return f"{s[:4]}-{s[4:6]}-{s[6:8]}" if re.fullmatch(r"\d{8}", s) else None
 
 
+PAUSA_TENTATIVI = 10   # secondi: raddoppia a ogni tentativo, al massimo 60
+
+
+class ReteGiu(Exception):
+    """Normattiva non risponde. Non è un verdetto sull'articolo: non va salvato niente."""
+
+
 def _chiedi(urn_art: str):
+    """(inizio, fine) della vigenza dell'articolo; None se Normattiva non lo conosce; ReteGiu se non risponde.
+    4 tentativi con pause brevi (prima 5 con pause fino a 160 s: ogni articolo senza risposta costava ~10 minuti)."""
     corpo = json.dumps({"urn": urn_art}).encode()
-    for n in range(5):
+    ultimo = None
+    for n in range(4):
         try:
             req = urllib.request.Request(OPENDATA_API + "/atto/dettaglio-atto-urn", data=corpo,
                                          headers={"Content-Type": "application/json", "Accept": "application/json"})
@@ -55,10 +67,12 @@ def _chiedi(urn_art: str):
         except urllib.error.HTTPError as e:  # articolo non trovato o non gestito: si salta
             if e.code in (400, 404, 422):
                 return None
-            time.sleep(10 * 2 ** n)
-        except Exception:  # noqa: BLE001
-            time.sleep(10 * 2 ** n)
-    return None
+            ultimo = e
+        except Exception as e:  # noqa: BLE001
+            ultimo = e
+        if n < 3:
+            time.sleep(min(60, PAUSA_TENTATIVI * 2 ** n))
+    raise ReteGiu(f"{type(ultimo).__name__}: {ultimo}")
 
 
 def cmd_vigenza(args):
@@ -70,6 +84,7 @@ def cmd_vigenza(args):
     if args.atto:
         file = [f for f in file if args.atto.lower() in f.stem.lower()]
     fatte = 0
+    guasti = 0
     oggi = date.today().isoformat()
     for f in file:
         xml = f.read_text(encoding="utf-8", errors="replace")
@@ -88,18 +103,34 @@ def cmd_vigenza(args):
             continue
         print(f"{nome}: {len(arts)} articoli", flush=True)
         voce = {"nome": nome, "xml": impronta, "art": {}}
+        incompleto = False
         for num, commi in arts:
-            d = _chiedi(f"{urn}~art{num.replace('-', '')}!vig={oggi}")
+            try:
+                d = _chiedi(f"{urn}~art{num.replace('-', '')}!vig={oggi}")
+            except ReteGiu as e:
+                # senza risposta non si sa niente dell'articolo: l'atto non si salva a metà (con la sua impronta
+                # risulterebbe «già fatto» alla prossima esecuzione e gli articoli mancanti non verrebbero più chiesti)
+                incompleto = True
+                guasti += 1
+                print(f"  ! Normattiva non risponde per l'art. {num} ({e})", flush=True)
+                if guasti >= 3:
+                    break
+                continue
+            guasti = 0
             if d:
                 voce["art"][num] = [d[0], d[1], commi]
             fatte += 1
             time.sleep(0.5)
             if args.max and fatte >= args.max:
                 break
-        if voce["art"]:
+        if voce["art"] and not incompleto:
             atti[urn] = voce
         prec = {"aggiornato": date.today().isoformat(), "fonte": "Normattiva Open Data (CC BY 4.0)", "atti": atti}
         out.write_text(json.dumps(prec, ensure_ascii=False), encoding="utf-8")
+        if guasti >= 3:
+            print("! vigenza articoli interrotta: Normattiva non risponde (3 articoli di fila). "
+                  "Gli atti già completi sono salvati; il resto si rifà alla prossima esecuzione.", flush=True)
+            sys.exit(2)
         if args.max and fatte >= args.max:
             break
     print(f"Fatto: {sum(len(v['art']) for v in atti.values())} articoli di {len(atti)} atti in {out}")

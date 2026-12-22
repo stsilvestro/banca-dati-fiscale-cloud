@@ -19,6 +19,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -69,6 +71,81 @@ def esegui(nome, argomenti, esiti, timeout=3 * 3600, finale=False):
     return codice
 
 
+SONDA_URL = "https://api.normattiva.it/t/normattiva.api/bff-opendata/v1/api/v1/collections/collection-predefinite"
+UA = "Mozilla/5.0 (compatible; BancaDatiFiscale/1.0; uso professionale)"
+SONDA_TENTATIVI, SONDA_TIMEOUT, SONDA_PAUSA = 2, 20, 10
+_SONDA = {"quando": 0.0, "esito": None}
+
+
+def normattiva_risponde(url=SONDA_URL, tentativi=2, timeout=20, pausa=10):
+    """True se Normattiva risponde da questa macchina. Le notti del 21 e 22/12/2026 non rispondeva ai server di
+    GitHub: ogni passo aspettava per ore e il tempo dei download finiva prima di arrivare alla Corte costituzionale.
+    Una risposta qualsiasi sotto il 500 vale come «raggiungibile»: qui si controlla la rete, non i contenuti."""
+    for n in range(tentativi):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                r.read(1)
+                return True
+        except urllib.error.HTTPError as e:
+            if e.code < 500:
+                return True
+        except Exception:  # noqa: BLE001 (timeout, connessione rifiutata, DNS)
+            pass
+        if n < tentativi - 1:
+            time.sleep(pausa)
+    return False
+
+
+def normattiva_pronto(forza=False):
+    """Come normattiva_risponde, ma ricorda l'esito per 10 minuti (non si interroga a ogni passo)."""
+    if forza or _SONDA["esito"] is None or time.time() - _SONDA["quando"] > 10 * 60:
+        _SONDA["esito"] = normattiva_risponde(SONDA_URL, SONDA_TENTATIVI, SONDA_TIMEOUT, SONDA_PAUSA)
+        _SONDA["quando"] = time.time()
+        print(f"Controllo Normattiva: {'raggiungibile' if _SONDA['esito'] else 'NON raggiungibile da GitHub'}", flush=True)
+    return _SONDA["esito"]
+
+
+def passi_completi(anno, mensile, turno):
+    """Passi dell'aggiornamento completo, nell'ordine in cui girano: (nome, argomenti, opzioni di esegui()).
+    `normattiva=True` segna i passi che dipendono da api.normattiva.it: se Normattiva non risponde vengono
+    saltati tutti subito, così non tolgono tempo alle altre fonti. La Corte costituzionale (altro sito) e le fonti
+    che non usano Normattiva stanno PRIMA dei passi lunghi di Normattiva; la fonte lenta di turno chiude l'elenco."""
+    P = []
+
+    def passo(nome, argomenti, **opz):
+        P.append((nome, argomenti, opz))
+
+    passo("news", ["bdf.py", "news"])
+    passo("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"])
+    passo("inps", ["bdf.py", "inps", "--anni", str(anno), "--tutte-le-gestioni"])
+    passo("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], normattiva=True, timeout=30 * 60)
+    passo("prassi enti (INAIL, Lavoro, ADM, istruzioni modelli)", ["bdf.py", "prassi-enti"])
+    passo("mef", ["bdf.py", "mef", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"])
+    passo("dottrina EC News (titolo, sintesi e link)", ["bdf.py", "dottrina"])
+    # sentenze e ordinanze della Corte costituzionale (open data, CC BY-SA 3.0): solo le nuove
+    passo("corte costituzionale", ["bdf.py", "corte-costituzionale"], timeout=2 * 3600)
+    if mensile:
+        passo("sari", ["bdf.py", "sari", "--camera", "na", "--aggiorna"])
+        passo("ateco", ["bdf.py", "ateco"])
+        passo("leggi-base", ["bdf.py", "leggi-base", "--aggiorna"], normattiva=True, timeout=30 * 60)
+        passo("normattiva collezioni", ["bdf.py", "normattiva", "--solo-collezioni", "--rinnova"],
+              normattiva=True, timeout=5 * 3600)
+        # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
+        passo("vigenza articoli", ["bdf.py", "vigenza-articoli"], normattiva=True, timeout=60 * 60)
+        # le due fonti lente (1 e oltre 2 ore) insieme pesano troppo: una per notte, a turno
+        # (le delibere comunali girano a parte, il sabato mattina: --solo-delibere)
+        if turno == 0:
+            passo("vigenza", ["bdf.py", "vigenza"], normattiva=True, timeout=2 * 3600)
+        else:
+            passo("schede", ["bdf.py", "schede"], timeout=4 * 3600)
+    # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
+    passo("ocr pdf scansionati", ["ocr_senza_testo.py"], timeout=15 * 60, finale=True)
+    passo("vettori", ["bdf.py", "vettori"], timeout=30 * 60, finale=True)
+    # la copia dei testi su Google Drive non si fa più (19/12/2026): sito e chat leggono i dati dal sito
+    return P
+
+
 def conta(db):
     return dict(db.execute("SELECT tipo, COUNT(*) FROM documenti GROUP BY tipo").fetchall())
 
@@ -101,35 +178,31 @@ def main():
         esegui("vettori", ["bdf.py", "vettori"], esiti, timeout=30 * 60, finale=True)
     else:
         # anche l'aggiornamento completo (ogni notte) prende notizie e Gazzetta Ufficiale
-        esegui("news", ["bdf.py", "news"], esiti)
-        esegui("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
-        esegui("inps", ["bdf.py", "inps", "--anni", str(anno), "--tutte-le-gestioni"], esiti)
-        esegui("normattiva aggiornati", ["bdf.py", "normattiva", "--incrementale"], esiti)
-        esegui("prassi enti (INAIL, Lavoro, ADM, istruzioni modelli)", ["bdf.py", "prassi-enti"], esiti)
-        esegui("mef", ["bdf.py", "mef", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"], esiti)
-        esegui("dottrina EC News (titolo, sintesi e link)", ["bdf.py", "dottrina"], esiti)
+        turno = oggi.toordinal() % 2
         if mensile:
-            esegui("leggi-base", ["bdf.py", "leggi-base", "--aggiorna"], esiti)
-            esegui("normattiva collezioni", ["bdf.py", "normattiva", "--solo-collezioni", "--rinnova"], esiti,
-                   timeout=5 * 3600)
-            esegui("sari", ["bdf.py", "sari", "--camera", "na", "--aggiorna"], esiti)
-            esegui("ateco", ["bdf.py", "ateco"], esiti)
-            # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
-            esegui("vigenza articoli", ["bdf.py", "vigenza-articoli"], esiti, timeout=3 * 3600)
-            # le due fonti lente (1 e oltre 2 ore) insieme pesano troppo: una per notte, a turno
-            # (le delibere comunali girano a parte, il sabato mattina: --solo-delibere)
-            turno = oggi.toordinal() % 2
             print(f"Fonte lenta di stanotte: {['vigenza', 'schede e AdER'][turno]}", flush=True)
-            if turno == 0:
-                esegui("vigenza", ["bdf.py", "vigenza"], esiti)
-            else:
-                esegui("schede", ["bdf.py", "schede"], esiti, timeout=4 * 3600)
-        # sentenze e ordinanze della Corte costituzionale (open data, CC BY-SA 3.0): solo le nuove, ogni settimana
-        esegui("corte costituzionale", ["bdf.py", "corte-costituzionale"], esiti, timeout=2 * 3600)
-        # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
-        esegui("ocr pdf scansionati", ["ocr_senza_testo.py"], esiti, timeout=15 * 60, finale=True)
-        esegui("vettori", ["bdf.py", "vettori"], esiti, timeout=30 * 60, finale=True)
-        # la copia dei testi su Google Drive non si fa più (19/12/2026): sito e chat leggono i dati dal sito
+        passi = passi_completi(anno, mensile, turno)
+        saltati = []
+        for nome, argomenti, opz in (p for p in passi if not p[2].get("finale")):
+            serve = opz.pop("normattiva", False)
+            if serve and not normattiva_pronto():
+                print(f"\n! {nome}: saltato, Normattiva non raggiungibile da GitHub", flush=True)
+                esiti.append((nome, -3, 0, ["! Normattiva non raggiungibile da GitHub: passo saltato"],
+                              "saltato: Normattiva non raggiungibile"))
+                saltati.append((nome, argomenti, opz))
+                continue
+            esegui(nome, argomenti, esiti, **opz)
+        # seconda possibilità: se Normattiva è tornata e c'è ancora tempo, si recuperano i passi saltati
+        for nome, argomenti, opz in saltati:
+            if FINE and FINE - RISERVA - time.time() < 10 * 60:
+                break
+            if not normattiva_pronto(forza=True):
+                break
+            print(f"\nSeconda possibilità: Normattiva risponde di nuovo, rifaccio «{nome}»", flush=True)
+            esiti[:] = [e for e in esiti if e[0] != nome]
+            esegui(nome, argomenti, esiti, **opz)
+        for nome, argomenti, opz in (p for p in passi if p[2].get("finale")):
+            esegui(nome, argomenti, esiti, **opz)
 
     db = sqlite3.connect(BASE / "indice.sqlite")
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -145,7 +218,7 @@ def main():
          ("Completo (con le fonti mensili)" if mensile else "Completo senza le fonti mensili"), "",
          "| Passo | Esito | Minuti | Ultima riga |", "|---|---|---|---|"]
     for nome, codice, minuti, errori, ultima in esiti:
-        r.append(f"| {nome} | {'ok' if codice == 0 else 'saltato (tempo)' if codice == -2 else f'ERRORE ({codice})'} | {minuti} | {ultima[:120].replace('|', '/')} |")
+        r.append(f"| {nome} | {'ok' if codice == 0 else 'saltato (tempo)' if codice == -2 else 'saltato (Normattiva non raggiungibile)' if codice == -3 else f'ERRORE ({codice})'} | {minuti} | {ultima[:120].replace('|', '/')} |")
     errori = [(n, e) for n, _, _, ee, _ in esiti for e in ee]
     if errori:
         r += ["", "## Avvisi e errori"] + [f"- {n}: {e.strip()[:200]}" for n, e in errori]

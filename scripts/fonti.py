@@ -14,6 +14,7 @@ import re
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -1260,12 +1261,21 @@ def _v_confluito(titolo: str, stato: str, da: str) -> tuple[str, str]:
     return stato, ""
 
 
+class ReteGiu(Exception):
+    """Normattiva non risponde (timeout, connessione rifiutata, errore del server). Non è un verdetto sull'atto."""
+
+
 def _v_online(rete: Rete, pagina_url: str, futuro: str) -> dict | None:
-    """Stato di un atto su Normattiva: oggi e alla data futura (abrogazioni già programmate)."""
+    """Stato di un atto su Normattiva: oggi e alla data futura (abrogazioni già programmate).
+    None = la pagina c'è ma non contiene l'atto (o dà 400/404/410); ReteGiu = non si è potuto chiedere."""
     try:
         p = rete.get(pagina_url).decode("utf-8", "replace")
-    except Exception:  # noqa: BLE001
-        return None
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404, 410):
+            return None
+        raise ReteGiu(f"HTTP {e.code}") from e
+    except Exception as e:  # noqa: BLE001
+        raise ReteGiu(f"{type(e).__name__}: {e}") from e
     m = re.search(r'(/do/atto/caricaAKN\?[^"\'\s<>]+)', p)
     if not m or "<title>" not in p:
         return None
@@ -1409,9 +1419,22 @@ def cmd_vigenza(args):
         if args.max:
             online = online[:args.max]
         esclusi = {d for (d,) in db.execute("SELECT doc_id FROM vigenza WHERE stato IN ('abrogato','confluito','decaduto')")}
+        interrotta = False
         print(f"=== Vigenza su Normattiva: {len(online)} atti (oggi e al {futuro}) ===")
+        guasti = 0
         for i, (did, tit, url) in enumerate(online, 1):
-            o = _v_online(rete, url, futuro)
+            try:
+                o = _v_online(rete, url, futuro)
+            except ReteGiu as e:
+                # un errore di rete non è un verdetto: non si scrive nulla per quest'atto (resta com'era).
+                # Dopo 3 atti di fila senza risposta si smette: continuare per ore toglie tempo alle altre fonti.
+                guasti += 1
+                print(f"  ! Normattiva non risponde per «{(tit or '')[:60]}»: {e}", flush=True)
+                if guasti >= 3:
+                    interrotta = True
+                    break
+                continue
+            guasti = 0
             if not o:
                 dm = None
                 info = db.execute("SELECT tipo, data FROM documenti WHERE id=?", (did,)).fetchone()
@@ -1438,6 +1461,10 @@ def cmd_vigenza(args):
                 db.commit()
                 print(f"  ... {i}/{len(online)}")
         db.commit()
+        if interrotta:
+            print("! vigenza interrotta: Normattiva non risponde (3 atti di fila). Gli atti già verificati sono salvati; "
+                  "il resto si rifà alla prossima esecuzione.", flush=True)
+            sys.exit(2)
     if args.solo_nuovi:
         db.commit()
         print("Risultato: " + ", ".join(f"{k} {v}" for k, v in sorted(conta.items(), key=lambda x: -x[1])))
