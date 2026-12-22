@@ -1,0 +1,3 @@
+Inter (variabile, pesi 100-900, sottoinsieme latino) di Rasmus Andersson e collaboratori.
+Licenza: SIL Open Font License 1.1, https://openfontlicense.org
+Progetto: https://github.com/rsms/inter
