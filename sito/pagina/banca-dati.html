@@ -809,6 +809,145 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
 .hmfig li a{color:var(--ink);background:var(--panel)}.hmfig li a:hover{background:var(--tealbg)}
 .hmfig .d{color:#059669}
 @media(max-width:960px){header.side{border-right:0;border-bottom:1px solid var(--rule)}.sidecard b::after{color:var(--mute)}}
+/* STILE FISCO AI (23/12/2026, gruppo 1): area riservata con fondo grigio chiaro, schede bianche con bordo sottile,
+   blu #2563eb per comandi e voce attiva, Inter ovunque (niente caratteri con grazie nei titoli), menu bianco sempre aperto,
+   barra in alto bianca con la ricerca e la data dell'archivio. Vale per tutte le schede e per ogni aggiunta futura. */
+body:not(.home),body:not(.home) #v-archivio,body:not(.home) header.side{
+  --bg:light-dark(#f8fafc,#0b1220);--card:light-dark(#ffffff,#111a2e);--ink:light-dark(#111827,#e8edf7);--mute:light-dark(#6b7280,#9aa6bd);--rule:light-dark(#e5e7eb,#263552);--teal:light-dark(#2563eb,#8fb4ff);--tealbg:light-dark(#eff6ff,#172a4a);--panel:light-dark(#f9fafb,#0f1828);--acc:#2563eb;--grad:#2563eb;--r:12px;--shadow:0 1px 2px light-dark(rgba(16,24,40,.05),rgba(0,0,0,.3));--serif:"Inter",ui-sans-serif,system-ui,sans-serif;--sans:"Inter",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --a-ink:light-dark(#111827,#e8edf7);--a-mute:light-dark(#4b5563,#a7b2c8);--a-soft:light-dark(#6b7280,#8b97ae);--a-acc:light-dark(#2563eb,#8fb4ff);--a-acc2:light-dark(#1d4ed8,#c9dbff);--a-bd:light-dark(#e5e7eb,#263552);--a-glass:light-dark(#ffffff,#111a2e);--a-hov:light-dark(#f9fafb,#16233c);--a-tint:light-dark(#eff6ff,rgba(143,180,255,.14));--a-mint:light-dark(#dbeafe,#1d3557);--a-sh:0 1px 2px light-dark(rgba(16,24,40,.05),rgba(0,0,0,.3));--a-serif:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --s-ink:light-dark(#111827,#e8edf7);--s-mute:light-dark(#374151,#b3bdd0);--s-soft:light-dark(#9ca3af,#8b97ae);--s-acc:light-dark(#2563eb,#8fb4ff);--s-bd:light-dark(#e5e7eb,#263552);--s-bg:light-dark(#ffffff,#0f1828);--s-tint:light-dark(#f3f4f6,rgba(143,180,255,.1));--s-cur:light-dark(#eff6ff,rgba(143,180,255,.16));
+  --fx-blu:light-dark(#2563eb,#8fb4ff);--fx-blu2:light-dark(#1d4ed8,#c9dbff)}
+html:has(body:not(.home)){background:light-dark(#f8fafc,#0b1220)!important}
+body:not(.home){background:light-dark(#f8fafc,#0b1220)!important;color:var(--ink);font-family:var(--sans)}
+@media(prefers-color-scheme:light){body:not(.home){background:#f8fafc!important;color:#111827}}
+body:not(.home) :is(h1,h2,h3,h4){font-family:var(--sans)}
+/* menu laterale */
+body:not(.home) .app>header.side{background:var(--s-bg);border:0;border-right:1px solid var(--s-bd);border-radius:0;box-shadow:none;backdrop-filter:none;gap:.9rem;padding:0 .75rem 1rem}
+body:not(.home) .app>header.side .brand{min-height:4rem;margin:0 -.75rem;padding:0 1.1rem;border-bottom:1px solid var(--s-bd);gap:.65rem}
+body:not(.home) .app>header.side .logo{width:2.1rem;height:2.1rem;border:0;border-radius:.55rem;background:#2563eb;color:#fff;font:700 1.05rem/1 var(--sans)}
+body:not(.home) .app>header.side .brand h1{color:var(--s-ink);font-size:.9rem;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:normal;overflow:visible}
+body:not(.home) .app>header.side nav.tabs{gap:.2rem}
+body:not(.home) .app>header.side nav.tabs a,body:not(.home) .app>header.side .sgo{position:relative;min-height:2.6rem;gap:.75rem;padding:.5rem .8rem;border-radius:.55rem;color:var(--s-mute);font:500 .93rem/1.2 var(--sans)}
+body:not(.home) .app>header.side nav.tabs a svg,body:not(.home) .app>header.side .sgo svg{width:1.15rem;height:1.15rem;color:light-dark(#4b5563,#9aa6bd)}
+body:not(.home) .app>header.side nav.tabs a:hover,body:not(.home) .app>header.side .sgo:hover{background:var(--s-tint);color:var(--s-ink)}
+body:not(.home) .app>header.side nav.tabs a[aria-current=page],body:not(.home) .app>header.side .sgo[aria-current=page]{background:var(--s-cur);box-shadow:none;color:var(--fx-blu2);font-weight:600}
+body:not(.home) .app>header.side nav.tabs a[aria-current=page] svg,body:not(.home) .app>header.side .sgo[aria-current=page] svg{color:var(--fx-blu)}
+body:not(.home) .app>header.side nav.tabs a[aria-current=page]::before,body:not(.home) .app>header.side .sgo[aria-current=page]::before{content:"";position:absolute;left:-.75rem;top:.2rem;bottom:.2rem;width:3px;border-radius:0 3px 3px 0;background:var(--fx-blu)}
+body:not(.home) .app>header.side :is(.snl,#sMat,.sidecard){display:none!important}
+body:not(.home) .app>header.side .snc{display:none}
+nav.tabs a[href="#cruscotto"]{order:1}nav.tabs a.schat,nav.tabs a[href="#chat"]{order:2}nav.tabs .sgo[data-sgo=cs]{order:3}nav.tabs a[href="#scadenze"]{order:4}nav.tabs a[href="#indice"]{order:5}nav.tabs a[href="#archivio"]{order:6}nav.tabs .sgo[data-sgo=rec]{order:7}nav.tabs a[href="#materie"]{order:8}nav.tabs a[href="#schede"]{order:9}nav.tabs a[href="#fonti"]{order:10}nav.tabs a[href="#strumenti"]{order:11}nav.tabs a[href="#utility"]{order:12}nav.tabs a[href="#bandi"]{order:13}nav.tabs a[href="#novita"],nav.tabs a[href="#notiziario"]{order:14}nav.tabs a[href="#notizie"]{order:15}
+body:not(.home) .app>header.side nav.tabs a.sesci{order:50;margin-top:.75rem;border-top:1px solid var(--s-bd);border-radius:0;padding-top:.9rem}
+@media(min-width:1024px){
+  body:not(.home) .app{grid-template-columns:15.5rem minmax(0,1fr)}
+  body:not(.home) .app>header.side,body:not(.home) .app>header.side:hover,body:not(.home) .app>header.side:focus-within{position:sticky;top:0;margin:0;width:auto;height:100vh;padding:0 .75rem 1rem;box-shadow:none;transition:none}
+  body:not(.home) .app>header.side :is(nav.tabs a,.sgo),body:not(.home) .app>header.side:not(:hover):not(:focus-within) :is(nav.tabs a,.sgo){font-size:.93rem!important;gap:.75rem!important;padding-inline:.8rem!important}
+  body:not(.home) .app>header.side .brand h1{opacity:1}
+  body:not(.home) .app>header.side .brand{padding-left:1.1rem}
+}
+@media(max-width:1023px){body:not(.home) .app>header.side{top:0;bottom:0;left:0;border-radius:0 .9rem .9rem 0;box-shadow:0 20px 48px rgba(17,24,39,.18)}}
+/* barra in alto */
+body:not(.home) .topbar,body:has(#v-archivio.on) .topbar{display:flex!important;position:sticky;top:0;z-index:40;align-items:center;gap:1rem;min-height:4rem;max-width:none!important;margin:0;padding:.6rem 1.75rem!important;background:light-dark(rgba(255,255,255,.96),rgba(15,24,40,.96));border-bottom:1px solid var(--rule);backdrop-filter:blur(8px)}
+body:not(.home) .topbar .acrumbs{display:none}
+body:not(.home) .topbar .atopr{flex:1;display:flex;align-items:center;gap:.6rem;margin:0}
+body:not(.home) .topbar .atopr .searchrow{flex:0 1 30rem;margin:0 auto}
+body:not(.home) .topbar .searchrow input{min-height:2.5rem;border:1px solid var(--rule);border-radius:.6rem;background:light-dark(#fff,#0b1220);font-size:.9rem;padding:6px 12px 6px 38px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body:not(.home) .topbar .searchrow input:focus{border-color:var(--fx-blu);outline:3px solid light-dark(rgba(37,99,235,.15),rgba(143,180,255,.25))}
+body:not(.home) .topbar .aibtn{min-height:2.5rem;min-width:2.5rem;border:1px solid var(--rule);border-radius:.6rem;background:var(--card);color:light-dark(#4b5563,#b3bdd0)}
+body:not(.home) .topbar .aibtn:hover{border-color:var(--fx-blu);color:var(--fx-blu);background:var(--card)}
+body:not(.home) .topbar .acta{min-height:2.5rem;border:0;border-radius:.6rem;background:#2563eb;color:#fff;padding:0 .95rem;font-weight:600;font-size:.86rem;box-shadow:none}
+body:not(.home) .topbar .acta:hover{background:#1d4ed8;filter:none}
+.fxagg{display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.45rem .8rem;border:1px solid light-dark(#bfdbfe,#2b4370);border-radius:.6rem;background:light-dark(#eff6ff,#172a4a);color:light-dark(#1e3a8a,#c9dbff);font-size:.8rem;font-weight:500;white-space:nowrap}
+.fxagg svg{width:1rem;height:1rem;flex:none}.fxagg[hidden]{display:none}
+body:has(#v-archivio.on) .adash .atop{display:none}
+@media(max-width:1023px){body:not(.home) .topbar,body:has(#v-archivio.on) .topbar{padding:.55rem .9rem!important;gap:.5rem}.fxagg{display:none}}
+@media(max-width:700px){body:not(.home) .topbar .acta span{display:none}body:not(.home) .topbar .acta{padding:0 .7rem}}
+/* pagina */
+@media(min-width:1024px){body:not(.home) main,body:has(#v-archivio.on) main{max-width:none;padding:1.75rem 2rem 3rem}}
+@media(max-width:1023px){body:not(.home) main,body:has(#v-archivio.on) main{padding:1.1rem .9rem 3rem}}
+body:not(.home) main h2.sec{font-family:var(--sans);font-weight:700;font-size:clamp(1.45rem,2.4vw,1.75rem);letter-spacing:-.02em;line-height:1.2;color:var(--a-ink);margin:0 0 .35rem}
+.pghead{gap:.45rem;margin:0 0 1.25rem}.pghead .aeye{margin:0;color:var(--a-soft);font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none}
+.pghead .atxt,body:not(.home) main .view>.lead,body:not(.home) main .view>p.note{color:var(--a-mute);font-size:.95rem;line-height:1.55}
+body:not(.home) .achip{border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--a-mute);font-size:.78rem;font-weight:500;padding:.3rem .75rem;box-shadow:none}
+body:not(.home) .achip.mint{border-color:light-dark(#bfdbfe,#2b4370);background:light-dark(#eff6ff,#172a4a);color:light-dark(#1e40af,#c9dbff)}
+body:not(.home) .achip strong{color:var(--a-ink);font-weight:600}
+body:not(.home) main :is(.crcard,.sttile,.hmgrid a,.sdflt,.sddet,.as,.filters,aside.tree,.cols3>section,.scroll,#ixList,.kpi>div,.nlist,.csbox,.cbox,.excard,.chbox,.chpan,.nvbar,.nvidx,.nvempty,.hmb.s,.hmfig,.apanel,.fxpanel){border:1px solid var(--a-bd);border-radius:12px;background:var(--a-glass);box-shadow:var(--a-sh)}
+body:not(.home) main :is(.sttile,.hmgrid a,.excard):hover{border-color:light-dark(#bfdbfe,#2b4370);transform:none;box-shadow:0 4px 14px -6px rgba(37,99,235,.25)}
+body:not(.home) main :is(.crcard,.sttile,.excard,.kpi>div,.cbox,.csbox,.fxpanel) h3{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--a-ink)}
+body:not(.home) .apnote{color:var(--a-soft);font-size:.82rem}
+body:not(.home) main button:not(.ghost):not(.linkbtn):not(.alink):not(.amet):not(.sgo):not([role=tab]):not(.chip):not(.pill){border-radius:.55rem}
+body:not(.home) main button.ghost{border:1px solid var(--rule);border-radius:.55rem;background:var(--card);color:var(--a-ink);font-weight:500}
+body:not(.home) main button.ghost:hover{border-color:var(--fx-blu);color:var(--fx-blu)}
+body:not(.home) main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:1px solid var(--rule);border-radius:.55rem;background:light-dark(#fff,#0b1220);color:var(--a-ink)}
+body:not(.home) main :is(input,select,textarea):focus{border-color:var(--fx-blu);outline:3px solid light-dark(rgba(37,99,235,.15),rgba(143,180,255,.25))}
+body:not(.home) main a{color:var(--fx-blu)}
+body:not(.home) main th{color:var(--a-soft);font-size:.75rem;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:1px solid var(--rule);background:light-dark(#f9fafb,#0f1828)}
+body:not(.home) main td{border-bottom:1px solid var(--rule)}
+/* riquadri dei numeri */
+body:not(.home) .amet{border:1px solid var(--a-bd);border-radius:10px;background:var(--a-glass);box-shadow:none;padding:1rem 1.1rem;gap:.5rem}
+body:not(.home) .amet::before{display:none}
+body:not(.home) .amet:hover{transform:none;border-color:light-dark(#bfdbfe,#2b4370)}
+body:not(.home) .amet .mh{color:var(--a-ink);font-size:.88rem;font-weight:500;letter-spacing:0;text-transform:none;gap:.5rem}
+body:not(.home) .amet .mh svg{width:1.1rem;height:1.1rem;color:light-dark(#4b5563,#9aa6bd)}
+body:not(.home) .amet strong{font-family:var(--sans);font-size:1.75rem;font-weight:600;letter-spacing:-.02em;color:var(--a-ink)}
+body:not(.home) .amet .mf{color:var(--a-soft);font-size:.8rem;letter-spacing:0;text-transform:none}
+body:not(.home) .amet .sp{display:none}
+/* CRUSCOTTO */
+.fxpanel{padding:1.1rem 1.25rem 1.25rem;margin:0 0 1.25rem}
+.fxpanel>h3{margin:0 0 .9rem}
+.crstats{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))!important;gap:.9rem;margin:0!important}
+.crstats .amet .tag{align-self:flex-start;border-radius:.35rem;background:light-dark(#fee2e2,#4a1d1d);color:light-dark(#b91c1c,#fecaca);padding:.1rem .45rem;font-size:.72rem;font-weight:600}
+.crgrid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr))}
+body:not(.home) main .crcard{padding:1.15rem 1.25rem;display:flex;flex-direction:column}
+.crcard h3+.apnote{margin:.1rem 0 .7rem}
+.crcard .crl{list-style:none;margin:0 0 .9rem;padding:0;flex:1}
+.crcard .crl li{display:flex;align-items:flex-start;gap:.75rem;padding:.7rem 0;border-bottom:1px solid var(--rule);font-size:.9rem}
+.crcard .crl li:last-child{border-bottom:0}
+.crcard .crl .d{flex:none;min-width:3.6rem;color:var(--a-ink);font-weight:600}
+.crcard .crl .t{flex:1;min-width:0;color:var(--a-ink)}.crcard .crl .t small{display:block;color:var(--a-soft);font-size:.75rem;margin-bottom:.1rem}
+.crcard .crl .t a{color:var(--a-ink);text-decoration:none;font-weight:500}.crcard .crl .t a:hover{color:var(--fx-blu);text-decoration:underline}
+.crcard .crl .q{flex:none;border-radius:.35rem;background:light-dark(#f3f4f6,#1b2740);color:var(--a-mute);padding:.1rem .45rem;font-size:.74rem;font-weight:600}
+.crcard .crl .q.vic{background:light-dark(#fee2e2,#4a1d1d);color:light-dark(#b91c1c,#fecaca)}
+.crcard>a{margin-top:auto;font-size:.88rem;font-weight:600;text-decoration:none}.crcard>a:hover{text-decoration:underline}
+.crsezl{list-style:none;margin:0 0 .9rem;padding:0;flex:1}
+.crsezl a{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem 0;border-bottom:1px solid var(--rule);color:var(--a-ink)!important;text-decoration:none;font-size:.9rem;font-weight:500}
+.crsezl li:last-child a{border-bottom:0}
+.crsezl a span{color:var(--a-soft);font-size:.8rem;font-weight:400;text-align:right}
+.crsezl a:hover{color:var(--fx-blu)!important}
+.crgrid>.crsez{margin-top:0}
+.crav{margin-top:1.25rem;color:var(--a-soft)!important;font-size:.82rem!important}
+/* RICERCA nell'archivio */
+#v-archivio .csbox{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-glass);box-shadow:var(--a-sh);padding:1.1rem 1.25rem 1.2rem;margin:1.25rem 0 0}
+#v-archivio .csbox label{color:var(--a-mute);font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none}
+#v-archivio .sqkick{display:none}
+#v-archivio .sqin input#aq{min-height:2.9rem;font-size:.95rem;border-radius:.6rem}
+#v-archivio .csbox input:not([type=checkbox]),#v-archivio .csbox select{min-height:2.6rem;border-color:var(--rule);border-radius:.55rem;background:light-dark(#fff,#0b1220);font-size:.88rem}
+#v-archivio .csbox button[type=submit]:not(.csgo),#v-archivio .csgo{background:#2563eb;border-radius:.55rem;box-shadow:none}
+#v-archivio .csbox button[type=submit]:hover,#v-archivio .csgo:hover{background:#1d4ed8}
+#v-archivio .sqact .sqreset,#v-archivio .csbox .ghost{border:1px solid var(--rule);border-radius:.55rem;background:var(--card);color:var(--a-ink)}
+#v-archivio .cstabs button{border-color:var(--rule);background:var(--card);color:var(--a-mute);font-size:.82rem;font-weight:500;padding:.35rem .9rem}
+#v-archivio .cstabs button[aria-selected=true]{background:#2563eb;border-color:#2563eb;color:#fff}
+#v-archivio .csadv details{border-color:var(--rule)}
+#v-archivio .cbox{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-glass);box-shadow:var(--a-sh)}
+#v-archivio .pills button,#v-archivio .pills a{border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--a-ink);font-size:.82rem;font-weight:500}
+#v-archivio .pills button:hover,#v-archivio .pills a:hover{border-color:var(--fx-blu);color:var(--fx-blu)}
+#v-archivio .active .chip,#v-archivio .active button{border-radius:.45rem;background:light-dark(#f3f4f6,#1b2740);border:1px solid var(--rule);color:var(--a-ink);font-size:.8rem}
+#v-archivio .res{grid-template-columns:minmax(0,1fr)!important;gap:.75rem}
+#v-archivio .res>li{border:1px solid var(--a-bd);border-radius:10px;background:var(--a-glass);padding:1rem 1.15rem;box-shadow:none;transition:border-color .2s,box-shadow .2s}
+#v-archivio .res>li:hover{border-color:light-dark(#93c5fd,#3b5c94);box-shadow:0 0 0 1px light-dark(#93c5fd,#3b5c94)}
+#v-archivio .res .est{color:var(--a-soft);font-size:.75rem;font-weight:500;letter-spacing:0;text-transform:none}
+#v-archivio .res .est .cat{border-radius:.35rem;background:light-dark(#eff6ff,#172a4a);color:light-dark(#1d4ed8,#c9dbff);padding:.12rem .5rem;font-size:.72rem;font-weight:600;letter-spacing:0}
+#v-archivio .res h2{margin:.45rem 0 .25rem}
+#v-archivio .res h2 button{font-family:var(--sans);font-size:1rem;font-weight:600;letter-spacing:-.005em;line-height:1.35;color:var(--a-ink)}
+#v-archivio .res h2 button:hover{color:var(--fx-blu)}
+#v-archivio .res .row .chip{border:1px solid var(--rule);border-radius:.35rem;background:light-dark(#f9fafb,#0f1828);color:var(--a-mute);font-size:.74rem}
+#v-archivio .res .row a.note{border:1px solid var(--rule);border-radius:.5rem;background:var(--card);color:var(--a-ink)}
+#v-archivio .res .row a.note:hover{border-color:var(--fx-blu);color:var(--fx-blu)}
+body:not(.home) .restit h2{font-family:var(--sans);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.6rem)}
+#v-archivio .csbox,#aRec,#resBox,#v-archivio .cbox{scroll-margin-top:5rem}
+body:not(.home) .amet .mh svg{margin-right:.15rem}
+body:not(.home) .topbar :is(.acta,.aibtn,.sburg){flex:none}
+body:not(.home) .topbar .atopr .searchrow{min-width:0}
+@media(max-width:640px){.crstats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.6rem}.fxpanel{padding:.9rem .9rem 1rem}body:not(.home) .amet{padding:.8rem .85rem}body:not(.home) .amet strong{font-size:1.35rem}body:not(.home) .amet .mh{font-size:.8rem}body:not(.home) .topbar .acta{min-width:2.5rem;justify-content:center}}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
@@ -839,16 +978,17 @@ nav.tabs a:focus-visible{outline-color:var(--teal)}
   <div class="sidecard"><p class="sk">Atti in archivio</p><b id="sideN">…</b><span class="stat" id="stat">Caricamento archivio…</span></div>
 </header>
 <div class="wrap">
-<div class="topbar"><button type="button" class="sburg" id="sBurg" aria-label="Apri il menu" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="acrumbs" id="pgCrumb" aria-label="Percorso"><span>Ogni giorno</span><span aria-hidden="true">›</span><b>Cruscotto</b></nav><div class="atopr"><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca atti, articoli…" title="Parole, estremi (es. risposta 274 2025), articolo, codice tributo" aria-label="Cerca nell'archivio"></div><a class="aibtn" href="#scadenze" aria-label="Scadenze fiscali" title="Scadenze fiscali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a><a class="aibtn" href="#chat" aria-label="Chat AI" title="Chat AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/></svg></a><button type="button" class="acta" id="pgNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nuova ricerca</span></button></div></div>
+<div class="topbar"><button type="button" class="sburg" id="sBurg" aria-label="Apri il menu" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="acrumbs" id="pgCrumb" aria-label="Percorso"><span>Ogni giorno</span><span aria-hidden="true">›</span><b>Cruscotto</b></nav><div class="atopr"><div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Cerca atti, articoli…" title="Parole, estremi (es. risposta 274 2025), articolo, codice tributo" aria-label="Cerca nell'archivio"></div><a class="aibtn" href="#scadenze" aria-label="Scadenze fiscali" title="Scadenze fiscali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a><a class="aibtn" href="#chat" aria-label="Chat AI" title="Chat AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/></svg></a><button type="button" class="acta" id="pgNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nuova ricerca</span></button><p class="fxagg" id="fxAgg" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span></p></div></div>
 <main id="contenuto" tabindex="-1">
   <section class="view" id="v-cruscotto" aria-labelledby="crT">
     <div class="pghead"><p class="aeye" id="crData"></p><h2 class="sec" id="crT">Cruscotto</h2><div class="achips" id="crChips"></div><p class="atxt">Il punto della giornata: le scadenze vicine, le notizie dalle fonti ufficiali e l'accesso a tutte le sezioni.</p></div>
-    <div class="astats crstats" id="crKpi"></div>
+    <section class="fxpanel" aria-labelledby="crSiT"><h3 id="crSiT">Sintesi dell'archivio</h3><div class="astats crstats" id="crKpi"></div></section>
     <div class="crgrid">
       <section class="crcard" aria-labelledby="crScT"><h3 id="crScT">Prossime scadenze</h3><p class="apnote">Dal calendario dello studio</p><ol class="crl" id="crScad"></ol><a href="#scadenze">Tutte le scadenze →</a></section>
       <section class="crcard" aria-labelledby="crNwT"><h3 id="crNwT">Notizie di oggi</h3><p class="apnote">Dalle fonti ufficiali seguite</p><ul class="crl" id="crNews"><li>Caricamento delle notizie…</li></ul><a href="#notiziario">Apri il notiziario →</a></section>
+      <section class="crcard crsez" aria-labelledby="crLkT"><h3 id="crLkT">Sezioni</h3><p class="apnote">Le parti della banca dati</p><ul class="crsezl"><li><a href="#chat">Chat AI<span>domande con le fonti →</span></a></li><li><a href="#indice">Indice<span>argomenti e norme →</span></a></li><li><a href="#scadenze">Scadenze<span>i prossimi mesi →</span></a></li><li><a href="#archivio">Archivio<span>tutte le collezioni →</span></a></li><li><a href="#schede">Schede operative<span>adempimenti e casi →</span></a></li><li><a href="#strumenti">Strumenti<span>calcoli dello studio →</span></a></li><li><a href="#bandi">Bandi<span>incentivi aperti →</span></a></li><li><a href="#notiziario">Notiziario<span>notizie del giorno →</span></a></li><li><a href="#fonti">Fonti<span>da dove vengono gli atti →</span></a></li></ul></section>
     </div>
-    <section class="crsez" aria-labelledby="crLkT"><h3 id="crLkT">Sezioni</h3><div class="hmgrid"><a href="#chat"><b>Chat AI</b><span>Domande in linguaggio naturale, risposte con i rimandi agli atti e il controllo delle fonti.</span></a><a href="#indice"><b>Indice</b><span>Argomenti ad albero, con la normativa di riferimento e gli articoli collegati.</span></a><a href="#scadenze"><b>Scadenze</b><span>I prossimi dodici mesi, con lo slittamento al primo giorno lavorativo.</span></a><a href="#archivio"><b>Archivio</b><span>Ricerca per parole ed estremi in tutte le collezioni.</span></a><a href="#schede"><b>Schede operative</b><span>Adempimenti e casi pratici in forma di scheda.</span></a><a href="#strumenti"><b>Strumenti</b><span>Pratiche, temi seguiti, fogli di calcolo e calcoli dello studio.</span></a><a href="#bandi"><b>Bandi</b><span>Incentivi e agevolazioni dagli open data del MIMIT, con i profili dei clienti.</span></a><a href="#notiziario"><b>Notiziario</b><span>Le notizie del giorno, della settimana e del mese, divise per materia.</span></a><a href="#fonti"><b>Fonti</b><span>Da dove viene ogni documento e quando è stato aggiornato.</span></a></div></section>
+    
     <p class="note crav">Strumento di studio: le risposte dell'AI non sostituiscono il parere del professionista sul caso concreto.</p>
   </section>
   <section class="view" id="v-strumenti" aria-labelledby="stT">
@@ -1579,14 +1719,24 @@ window.addEventListener('hashchange',exSync);
 
 /* Cruscotto: riepilogo del giorno con dati già caricati (archivio, scadenze, notizie, temi seguiti) */
 var TM_N=0;
+/* Saluto del giorno: festività, domenica, altrimenti ora */
+function crSaluto(d){d=d||new Date();const m=d.getMonth()+1,g=d.getDate(),h=d.getHours(),y=d.getFullYear();
+  const a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),gg=Math.floor((b-f+1)/3),hh=(19*a+b-dd-gg+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-hh-k)%7,mm=Math.floor((a+11*hh+22*l)/451),pm=Math.floor((hh+l-7*mm+114)/31),pg=((hh+l-7*mm+114)%31)+1;
+  const P=new Date(y,pm-1,pg),P1=new Date(y,pm-1,pg+1),mesmo=(x)=>x.getMonth()===d.getMonth()&&x.getDate()===g;
+  if(mesmo(P))return 'Buona Pasqua';if(mesmo(P1))return 'Buona Pasquetta';
+  const F={'1-1':'Buon anno','6-1':'Buona Epifania','25-4':'Buona Festa della Liberazione','1-5':'Buon primo maggio','2-6':'Buona Festa della Repubblica','15-8':'Buon Ferragosto','1-11':'Buon Ognissanti','8-12':'Buona Immacolata','24-12':'Buona vigilia di Natale','25-12':'Buon Natale','26-12':'Buon Santo Stefano','31-12':'Buon San Silvestro'}[g+'-'+m];
+  if(F)return F;if(d.getDay()===0)return 'Buona domenica';
+  return h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera'}
 function renderCruscotto(){if(!$('#crKpi'))return;
   try{const oggi=isoDay(Date.now()),N=typeof DOCS!=='undefined'?DOCS.filter(d=>!d._alt).length:0,sc=sdProssime(),p=sc[0],w=nvWeek(0),
     nOggi=NEWS.filter(x=>x.data===oggi).length,nSett=NEWS.filter(x=>x.data>=w.da&&x.data<=w.a).length,dt=NZ_D.format(new Date());
-    $('#crData').textContent=dt.charAt(0).toUpperCase()+dt.slice(1);
-    const K=[[N?N.toLocaleString('it-IT'):'…','Atti in archivio',AGG?'aggiornato al '+AGG:''],[nOggi,'Notizie di oggi',NEWS_AGG?'aggiornate al '+NEWS_AGG:''],[nSett,'Notizie della settimana','da '+NV_WD.format(w.lun)],[p?sdFra(p.n):'—','Prossima scadenza',p?p.titolo:''],[TM_N,'Novità sui temi seguiti',TM_N?'apri Strumenti › Temi seguiti':'nessuna novità']];
-    const KC=['','amb','sag','sla',''];$('#crKpi').innerHTML=K.map(([b,l,s],i)=>`<div class="amet ${KC[i]}"><span class="mh">${esc(l)}</span><strong>${esc(String(b))}</strong>${s?`<span class="mf">${esc(s)}</span>`:''}</div>`).join('');
+    $('#crData').textContent=dt.charAt(0).toUpperCase()+dt.slice(1);$('#crT').textContent=crSaluto();
+    const CRI={doc:'<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5V7.5h4M9 12h6M9 15.5h6"/>',news:'<path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v12.5a1.5 1.5 0 0 0 3 0V9h-3"/><path d="M5 4.5A1.5 1.5 0 0 0 3.5 6v12.5A1.5 1.5 0 0 0 5 20h14.5"/><path d="M7 8.5h7M7 12h7M7 15.5h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',clock:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>'},cri=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CRI[k]}</svg>`;
+    const m30=sc.filter(s=>s.n<=30).length,m7=sc.filter(s=>s.n<=7).length;
+    const K=[[N?N.toLocaleString('it-IT'):'…','Atti in archivio',AGG?'aggiornato al '+AGG:'','doc',''],[nOggi,'Notizie di oggi',nSett+' nella settimana · da '+NV_WD.format(w.lun),'news',''],[m30,'Scadenze nei prossimi 30 giorni','dal calendario dello studio','cal',m7?m7+' entro 7 giorni':''],[p?sdFra(p.n):'—','Prossima scadenza',p?p.titolo:'','clock','']];
+    $('#crKpi').innerHTML=K.map(([b,l,s,ic,tg])=>`<div class="amet"><span class="mh">${cri(ic)}${esc(l)}</span><strong>${esc(String(b))}</strong>${tg?`<span class="tag">${esc(tg)}</span>`:''}${s?`<span class="mf">${esc(s)}</span>`:''}</div>`).join('');
     $('#crChips').innerHTML=`<span class="achip"><strong>${N?N.toLocaleString('it-IT'):'…'}</strong> atti</span><span class="achip"><strong>${nOggi}</strong> notizie oggi</span>${AGG?`<span class="achip mint">aggiornato al ${esc(AGG)}</span>`:''}`;
-    $('#crScad').innerHTML=sc.slice(0,6).map(s=>`<li><span class="d">${s.g.getDate()} ${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</span><span class="t">${esc(s.titolo)}</span><span class="q">${esc(sdFra(s.n))}</span></li>`).join('')||'<li>Nessuna scadenza nei prossimi mesi.</li>';
+    $('#crScad').innerHTML=sc.slice(0,6).map(s=>`<li><span class="d">${s.g.getDate()} ${esc(s.g.toLocaleDateString('it-IT',{month:'short'}))}</span><span class="t">${esc(s.titolo)}</span><span class="q${s.n<=7?' vic':''}">${esc(sdFra(s.n))}</span></li>`).join('')||'<li>Nessuna scadenza nei prossimi mesi.</li>';
     if(NEWS.length){const d0=NEWS.reduce((a,n)=>n.data>a?n.data:a,''),L=NEWS.filter(n=>n.data===d0).slice(0,6);
       $('#crNwT').textContent=d0===oggi?'Notizie di oggi':'Ultime notizie · '+NV_DAY.format(isoToDate(d0));
       $('#crNews').innerHTML=L.map(n=>{const u=safeUrl(n.url);return`<li><span class="t"><small>${esc(n.testata)}</small>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.titolo)} <span aria-hidden="true">↗</span></a>`:esc(n.titolo)}</span></li>`}).join('')}
@@ -1598,6 +1748,7 @@ function renderCruscotto(){if(!$('#crKpi'))return;
 function renderAll(){
   $('#sideN').textContent=DOCS.filter(d=>!d._alt).length.toLocaleString('it-IT');
   $('#stat').textContent=`${DOCS.filter(d=>!d._alt&&d.t).length.toLocaleString('it-IT')} con testo integrale${AGG?' · aggiornato al '+AGG:''}`;
+  {const fa=$('#fxAgg');if(fa&&AGG){fa.querySelector('span').textContent='Archivio aggiornato al '+AGG;fa.hidden=false}}
   computeCounts();computeIdx();renderIdx();renderTree();renderFilters();renderList();renderMatCols();renderFonti();renderSchedeFilters();renderSchede();renderHome();renderCruscotto();
 }
 /* SCADENZE: calendario del mese. Dati dell'Agenzia in archivio/scadenzario.json.gz.txt (scripts/scadenzario.py, ogni notte),
