@@ -1093,6 +1093,124 @@ nav.tabs a[href="#ultimi"]{order:7}
 .atsel label>span,.mzord>span{white-space:nowrap}
 .atsel select,.mzord select{width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important;background-color:transparent!important;padding:.35rem 1.6rem .35rem .3rem!important}
 .attabs{overflow-y:hidden}
+
+/* STILE FISCO AI, gruppo 3 (23/12/2026): Strumenti e Utility a schede, Fonti a schede per fonte, Schede operative con barra filtri */
+#v-strumenti>.pghead,#v-utility>.pghead,#v-fonti>.pghead,#v-schede>.pghead{margin-bottom:1rem}
+/* pannello con schede di categoria + barra di ricerca (Strumenti, Utility) */
+.fxtabpan{padding:0!important;overflow:hidden}
+.fxtabpan .attabs,.fxtabpan .utcat{display:flex;flex-wrap:wrap;gap:.25rem;overflow-x:auto;overflow-y:hidden;margin:0;padding:.4rem 1rem 0;border-bottom:1px solid var(--rule);scrollbar-width:thin}
+.fxtabpan .utcat button{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:0;padding:.75rem .7rem .7rem!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;font:500 .9rem/1 var(--sans)!important;cursor:pointer;margin-bottom:-1px}
+.fxtabpan .utcat button span{padding:.15rem .5rem;border-radius:99px;background:light-dark(#f3f4f6,#1b2740);color:var(--mute);font:600 .72rem/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.fxtabpan .utcat button:hover{color:var(--ink)!important}
+.fxtabpan .utcat button[aria-pressed=true]{color:#2563eb!important;border-bottom-color:#2563eb!important}
+.fxtabpan .utcat button[aria-pressed=true] span{background:light-dark(#dbeafe,#1d3557);color:light-dark(#1d4ed8,#c9dbff)}
+.fxbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:1rem}
+.fxbar .atq{max-width:30rem}
+.fxcnt{padding:.4rem .75rem;border:1px solid var(--rule);border-radius:.5rem;background:light-dark(#f9fafb,#0f1828);color:var(--mute);font:500 .8rem/1.3 var(--sans)}
+.fxcnt b{color:var(--ink);font-weight:600}
+/* griglia di schede */
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem;align-items:stretch}
+.fxcard{display:flex;flex-direction:column;gap:.7rem;padding:1.1rem 1.15rem;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.fxcard:hover{border-color:light-dark(#bfdbfe,#2b4370);box-shadow:0 4px 14px -6px rgba(37,99,235,.25)}
+.fxch{display:flex;align-items:flex-start;gap:.8rem}
+.fxico{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border:1px solid light-dark(#dbeafe,#24406b);border-radius:.6rem;background:light-dark(#eff6ff,#132544);color:#2563eb;font:600 1.05rem/1 var(--sans)}
+.fxico svg{width:1.3rem;height:1.3rem}
+.fxch>div{min-width:0;flex:1}
+body:not(.home) main .fxcard h3{margin:0;font:600 1.02rem/1.3 var(--sans);color:var(--ink)}
+.fxk{margin:.2rem 0 0;color:var(--mute);font:400 .8rem/1.35 var(--sans)}
+.fxk b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.fxd{margin:0;color:var(--ink);font-size:.88rem;line-height:1.55;flex:1}
+.fxf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.75rem;border-top:1px solid var(--rule)}
+.fxf small{color:var(--mute);font-size:.78rem}
+body:not(.home) main .fxgo{display:inline-flex;align-items:center;gap:.4rem;min-height:2.35rem;padding:0 .95rem!important;border:0!important;border-radius:.5rem!important;background:#2563eb!important;color:#fff!important;font:600 .84rem/1 var(--sans)!important;cursor:pointer;box-shadow:none!important;text-decoration:none}
+body:not(.home) main .fxgo:hover{background:#1d4ed8!important}
+body:not(.home) main .fxgo:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+body:not(.home) main .fxlink{all:unset;cursor:pointer;color:#2563eb;font:500 .84rem/1.3 var(--sans);text-decoration:none}
+body:not(.home) main .fxlink:hover{text-decoration:underline}
+body:not(.home) main .fxlink:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:.2rem}
+.fxtag{flex:none;align-self:flex-start;padding:.2rem .5rem;border-radius:.35rem;font:600 .72rem/1.2 var(--sans);background:light-dark(#f3f4f6,#1b2740);color:var(--mute)}
+.fxtag.c1{background:light-dark(#dbeafe,#1d3557);color:light-dark(#1d4ed8,#c9dbff)}
+.fxtag.c2{background:light-dark(#dcfce7,#163a26);color:light-dark(#15803d,#bbf7d0)}
+.fxtag.c3{background:light-dark(#fef3c7,#3d2f12);color:light-dark(#b45309,#fde68a)}
+.fxtag.c4{background:light-dark(#ede9fe,#2c2350);color:light-dark(#6d28d9,#ddd6fe)}
+.fxtag.c5{background:light-dark(#ffe4e6,#45202a);color:light-dark(#be123c,#fecdd3)}
+.fxvuoto{grid-column:1/-1;margin:0;padding:1.5rem;text-align:center;color:var(--mute);border:1px dashed var(--rule);border-radius:12px}
+/* riquadro di aiuto in fondo */
+.fxhelp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.25rem;padding:1rem 1.25rem;border:1px solid light-dark(#bfdbfe,#2b4370);border-radius:12px;background:light-dark(#eff6ff,#132544)}
+.fxhelp p{margin:0;color:var(--ink);font-size:.9rem;font-weight:500}
+.fxhelp p span{display:block;color:var(--mute);font-weight:400;font-size:.84rem;margin-top:.15rem}
+body:not(.home) main .fxhelp a{display:inline-flex;align-items:center;gap:.4rem;min-height:2.35rem;padding:0 .95rem;border:1px solid #2563eb;border-radius:.5rem;background:var(--card);color:#2563eb;font:600 .84rem/1 var(--sans);text-decoration:none}
+body:not(.home) main .fxhelp a:hover{background:#2563eb;color:#fff}
+/* STRUMENTI */
+#v-strumenti .sttiles{display:grid}
+/* UTILITY: le schede dei prompt */
+#v-utility .utgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}
+body:not(.home) main #v-utility .utc{display:flex;flex-direction:column;gap:.55rem;padding:1.1rem 1.15rem;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+body:not(.home) main #v-utility .utc:hover{border-color:light-dark(#bfdbfe,#2b4370);transform:none}
+#v-utility .utc .uth{display:flex;align-items:center;gap:.7rem}
+#v-utility .utc .utk{font:500 .78rem/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--mute)}
+body:not(.home) main #v-utility .utc h3{margin:0;font:600 1.02rem/1.3 var(--sans);color:var(--ink)}
+#v-utility .utc p.utd{color:var(--ink);font-size:.88rem;line-height:1.55}
+#v-utility .utc details{margin-top:.2rem;padding-top:.75rem;border-top:1px solid var(--rule)}
+#v-utility .utc summary{display:inline-flex;align-items:center;gap:.4rem;min-height:2.35rem;padding:0 .95rem;border-radius:.5rem;background:#2563eb;color:#fff;font:600 .84rem/1 var(--sans);list-style:none}
+#v-utility .utc summary::-webkit-details-marker{display:none}
+#v-utility .utc summary::after{content:"→"}
+#v-utility .utc details[open] summary{background:light-dark(#eff6ff,#132544);color:#2563eb;border:1px solid light-dark(#bfdbfe,#2b4370)}
+#v-utility .utc details[open] summary::after{content:"×"}
+#v-utility .utc summary:hover{background:#1d4ed8;color:#fff}
+#v-utility .utc label{font:500 .8rem/1.3 var(--sans);color:var(--mute)}
+body:not(.home) main #v-utility .utc .utb .utgo{background:#2563eb;border-radius:.5rem;box-shadow:none}
+body:not(.home) main #v-utility .utc .utb .utgo:hover{background:#1d4ed8}
+#v-utility .utc .utb button{border-radius:.5rem}
+#v-utility .utc pre{white-space:pre-wrap;margin:.4rem 0 0;padding:.7rem;border:1px solid var(--rule);border-radius:.5rem;background:light-dark(#f9fafb,#0f1828);font:400 .8rem/1.5 ui-monospace,monospace;max-height:18rem;overflow:auto}
+#v-utility .utnota{margin-top:1rem;font-size:.82rem}
+/* FONTI */
+#v-fonti .fxpanel>h3{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+#v-fonti .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.9rem;margin:0}
+#v-fonti .kpi>.amet{background:var(--card)!important;color:var(--ink)}
+#v-fonti .kpi>.amet .mf{color:var(--mute)}
+.fncop{margin:0;color:var(--ink);font-size:.86rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fncard.tutto .fncop{display:block;-webkit-line-clamp:unset}
+body:not(.home) main .fnmore{all:unset;cursor:pointer;align-self:flex-start;color:var(--mute);font:500 .78rem/1.2 var(--sans)}
+body:not(.home) main .fnmore:hover{color:#2563eb;text-decoration:underline}
+body:not(.home) main .fnmore:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:.2rem}
+#v-fonti .fngrid{margin-bottom:1.25rem}
+#v-fonti .altrefonti{margin:0!important;padding-left:1.1rem!important}
+#v-fonti .annopan .scroll{margin:0;border:1px solid var(--rule);border-radius:.6rem;overflow:auto}
+#v-fonti #annoTab{width:100%;border-collapse:collapse;font:400 .84rem/1.35 var(--sans)}
+#v-fonti #annoTab th{position:sticky;top:0;padding:.6rem .7rem;background:light-dark(#f9fafb,#0f1828);color:var(--mute);font:600 .76rem/1.2 var(--sans);border-bottom:1px solid var(--rule);white-space:nowrap}
+#v-fonti #annoTab td{padding:.5rem .7rem;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+#v-fonti #annoTab tbody tr:hover{background:light-dark(#f9fafb,#16233c)}
+/* SCHEDE OPERATIVE */
+.scpan{padding:0!important}
+.scpan .atbar{padding:1rem 1rem .6rem}
+.scpan .atsel{padding:0 1rem 1rem}
+#v-schede #sStat{margin:0 0 .75rem;font-size:.86rem}
+#v-schede h3.nday{display:flex;align-items:center;gap:.5rem;margin:1.25rem 0 .6rem;font:600 .95rem/1.3 var(--sans);color:var(--ink)}
+#v-schede h3.nday .n{padding:.1rem .5rem;border-radius:99px;background:light-dark(#dbeafe,#1d3557);color:light-dark(#1d4ed8,#c9dbff);font:600 .72rem/1.3 var(--sans)}
+body:not(.home) main #v-schede .slist{display:grid;gap:.6rem;padding:0;background:none;box-shadow:none;border:0}
+body:not(.home) main #v-schede .slist>li{padding:.9rem 1.1rem;border:1px solid var(--rule)!important;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+body:not(.home) main #v-schede .slist>li:hover{border-color:light-dark(#bfdbfe,#2b4370)!important}
+#v-schede .slist .src{font-size:.8rem}
+#v-schede .slist .src b{color:#2563eb}
+#v-schede .slist h4{margin:.35rem 0 .2rem}
+#v-schede .slist h4 button{font:600 1rem/1.35 var(--sans)!important;color:var(--ink)}
+#v-schede .slist h4 button:hover{color:#2563eb;text-decoration:underline}
+#v-schede .slist h4 button[aria-expanded=true]{color:#2563eb}
+#v-schede .slist .mt button{border-radius:.4rem;font:500 .76rem/1.6 var(--sans);color:var(--ink)}
+#v-schede .slist .mt button:hover{border-color:#2563eb;color:#2563eb}
+#v-schede .slist .open{margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--rule)}
+#v-schede .slist .open .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+body:not(.home) main #v-schede .slist .open .row button{min-height:2.3rem!important;padding:0 .9rem!important;font:600 .84rem/1 var(--sans)!important;border-radius:.5rem!important}
+body:not(.home) main #v-schede .slist .open a{font-size:.86rem;color:#2563eb;text-decoration:none}
+body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
+@media(max-width:640px){
+  .fxtabpan .attabs,.fxtabpan .utcat{flex-wrap:nowrap;scrollbar-width:none}
+  .fxbar{padding:.8rem}
+  .fxcard,body:not(.home) main #v-utility .utc{padding:.95rem}
+  .fxhelp{padding:.9rem}
+  #v-fonti .kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
@@ -1138,9 +1256,13 @@ nav.tabs a[href="#ultimi"]{order:7}
     <p class="note crav">Strumento di studio: le risposte dell'AI non sostituiscono il parere del professionista sul caso concreto.</p>
   </section>
   <section class="view" id="v-strumenti" aria-labelledby="stT">
-    <div class="pghead"><p class="aeye">Calcoli e controlli</p><h2 class="sec" id="stT">Strumenti</h2><div class="achips"><span class="achip">si aprono in una finestra</span></div></div>
-    <p class="note">Gli strumenti dello studio: ciascuno si apre in una finestra.</p>
-    <div class="sttiles" id="stTiles"></div>
+    <div class="pghead"><p class="aeye">Calcoli e controlli</p><h2 class="sec" id="stT">Strumenti fiscali e calcolatori</h2><p class="atxt">Calcolatori, simulatori e verifiche dello studio. Ogni strumento si apre in una finestra e indica le norme su cui si basa: il risultato va controllato sul caso concreto.</p></div>
+    <section class="fxpanel fxtabpan" aria-label="Filtra gli strumenti">
+      <div class="attabs" role="tablist" aria-label="Categoria degli strumenti" id="stCat"></div>
+      <div class="fxbar"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="stQ" type="search" autocomplete="off" placeholder="Cerca tra gli strumenti…" aria-label="Cerca tra gli strumenti"></label><span class="fxcnt" id="stCnt" role="status"></span></div>
+    </section>
+    <div class="fxgrid sttiles" id="stTiles"></div>
+    <div class="fxhelp"><p>Non sai quale strumento usare?<span>Descrivi il caso nella Chat AI: ti indica le norme e il calcolo da fare.</span></p><a href="#chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/></svg>Apri la Chat AI <span aria-hidden="true">→</span></a></div>
   </section>
 
   <section class="view" id="v-scadenze" aria-labelledby="sdT">
@@ -1340,15 +1462,12 @@ nav.tabs a[href="#ultimi"]{order:7}
     <div id="nList"></div>
   </section>
 
-  <section class="view" id="v-schede">
-    <div class="pghead"><p class="aeye">Istruzioni pratiche</p><h2 class="sec">Schede operative</h2><div class="achips" id="sChips"></div></div>
-    <p class="lead">Istruzioni pratiche su adempimenti, dichiarazioni, pagamenti, istanze e pratiche. Ci sono le schede informative dell'Agenzia delle Entrate, con il testo di tutte le sottopagine e la data di ultimo aggiornamento, e i documenti operativi del CNDCEC: check list, modelli, schemi di relazione e verbali, linee guida. Dei documenti CNDCEC ci sono titolo e PDF sul sito del Consiglio. Completano la sezione le schede SARI del Registro Imprese. Le schede spiegano come si fa: per applicarle conta la norma, da cercare nell'archivio.</p>
-    <div class="filters">
-      <select id="sFonte" aria-label="Fonte"></select>
-      <select id="sGruppo" aria-label="Area della fonte"></select>
-      <select id="sArea" aria-label="Materia"></select>
-      <input id="sQ" name="schede" type="search" autocomplete="off" placeholder="Cerca nelle schede…" aria-label="Cerca nelle schede">
-    </div>
+  <section class="view" id="v-schede" aria-labelledby="scT">
+    <div class="pghead"><p class="aeye">Istruzioni pratiche</p><h2 class="sec" id="scT">Schede operative</h2><p class="atxt">Istruzioni pratiche su adempimenti, dichiarazioni, pagamenti, istanze e pratiche: le schede informative dell'Agenzia delle Entrate (testo di tutte le sottopagine e data di ultimo aggiornamento), i documenti operativi del CNDCEC (check list, modelli, schemi di relazione e verbali, linee guida: titolo e PDF sul sito del Consiglio), le schede SARI del Registro Imprese, AdER e SUAP. Le schede spiegano come si fa: per applicarle conta la norma, da cercare nell'archivio.</p><div class="achips" id="sChips"></div></div>
+    <section class="fxpanel scpan" aria-label="Filtra le schede">
+      <div class="atbar"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="sQ" name="schede" type="search" autocomplete="off" placeholder="Cerca nelle schede per parola o adempimento…" aria-label="Cerca nelle schede"></label></div>
+      <div class="atsel"><label><span>Fonte</span><select id="sFonte"></select></label><label><span>Area</span><select id="sGruppo"></select></label><label><span>Materia</span><select id="sArea"></select></label></div>
+    </section>
     <p class="note" id="sStat" role="status">Caricamento schede…</p>
     <div id="sList"></div>
   </section>
@@ -1420,23 +1539,25 @@ nav.tabs a[href="#ultimi"]{order:7}
   </section>
 
   <section class="view" id="v-utility" aria-labelledby="utT">
-    <div class="pghead"><p class="aeye">Prompt pronti all'uso</p><h2 class="sec" id="utT">Utility</h2><div class="achips" id="utChips"></div></div>
-    <p class="lead">Prompt dello studio pronti all'uso: scegli quello che ti serve, compila i campi e copia il testo oppure aprilo direttamente nella Chat AI. Non inserire nomi, codici fiscali o altri dati che identificano i clienti.</p>
-    <div class="utcat" role="group" aria-label="Categorie dei prompt" id="utCat"></div>
+    <div class="pghead"><p class="aeye">Prompt pronti all'uso</p><h2 class="sec" id="utT">Utility</h2><p class="atxt">Prompt dello studio pronti all'uso: scegli quello che ti serve, compila i campi e copia il testo oppure aprilo direttamente nella Chat AI. Non inserire nomi, codici fiscali o altri dati che identificano i clienti.</p><div class="achips" id="utChips"></div></div>
+    <section class="fxpanel fxtabpan" aria-label="Filtra i prompt">
+      <div class="utcat" role="group" aria-label="Categorie dei prompt" id="utCat"></div>
+      <div class="fxbar"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="utQ" type="search" autocomplete="off" placeholder="Cerca tra i prompt…" aria-label="Cerca tra i prompt"></label><span class="fxcnt" id="utCnt" role="status"></span></div>
+    </section>
     <div class="utgrid" id="utList"></div>
+    <div class="fxhelp"><p>Non trovi il prompt che ti serve?<span>Scrivi la domanda direttamente nella Chat AI.</span></p><a href="#chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/></svg>Apri la Chat AI <span aria-hidden="true">→</span></a></div>
     <p class="note utnota">Le risposte dell'AI vanno sempre verificate dal professionista sul caso concreto, controllando le fonti citate.</p>
   </section>
-  <section class="view" id="v-fonti">
-    <div class="pghead"><p class="aeye">Provenienza degli atti</p><h2 class="sec">Fonti</h2><div class="achips" id="fontiChips"></div></div>
-    <p class="lead">Le fonti ufficiali da cui provengono gli atti e fin dove sono state caricate. L'archivio si aggiorna rigenerando la pagina dalla banca dati locale dello studio. Le notizie di stampa (IPSOA Quotidiano, FiscoOggi, Eutekne.info, FiscoeTasse, Il Sole 24 Ore Norme e Tributi, Commercialista Telematico, Informazione Fiscale) sono nel <a href="#notiziario">Notiziario</a> (pulsanti Settimanale e Mensile) e si aggiornano ogni giorno. Le schede informative dell'Agenzia, i documenti operativi del CNDCEC e le schede SARI sono raccolti nella sezione <a href="#schede">Schede operative</a>.</p>
-    <div class="kpi" id="kpi"></div>
-    <div class="scroll"><table class="stack" id="fontiTab"><thead><tr><th>Fonte</th><th>Categoria</th><th>Copertura</th><th>Atti</th><th>Sito</th></tr></thead><tbody></tbody></table></div>
-    <h3 class="sub">Altre fonti da consultare</h3>
+  <section class="view" id="v-fonti" aria-labelledby="fnT">
+    <div class="pghead"><p class="aeye">Provenienza degli atti</p><h2 class="sec" id="fnT">Fonti ufficiali</h2><p class="atxt">Le fonti ufficiali da cui provengono gli atti e fin dove sono state caricate. Le notizie di stampa (IPSOA Quotidiano, FiscoOggi, Eutekne.info, FiscoeTasse, Il Sole 24 Ore Norme e Tributi, Commercialista Telematico, Informazione Fiscale) sono nel <a href="#notiziario">Notiziario</a> e si aggiornano ogni giorno; le schede dell'Agenzia, del CNDCEC e SARI sono nelle <a href="#schede">Schede operative</a>.</p><div class="achips" id="fontiChips"></div></div>
+    <section class="fxpanel" aria-labelledby="fnRiT"><h3 id="fnRiT">Riepilogo dell'archivio</h3><div class="kpi" id="kpi"></div></section>
+    <div class="fxgrid fngrid" id="fontiCards"></div>
+    <section class="fxpanel" aria-labelledby="fnAlT"><h3 id="fnAlT">Altre fonti da consultare</h3>
     <ul class="altrefonti" style="margin:0 0 8px;padding-left:20px;line-height:1.7">
       <li><a href="https://all-in-fisco.seac.it/news" target="_blank" rel="noopener">ALL-IN Fisco SEAC – News <span aria-hidden="true">↗</span></a> <span class="note">notizie fiscali di SEAC, da leggere sul sito SEAC: i contenuti non vengono copiati nella banca dati</span></li>
-    </ul>
-    <h3 class="sub">Atti per tipo e anno</h3>
-    <div class="scroll"><table id="annoTab"></table></div>
+    </ul></section>
+    <section class="fxpanel annopan" aria-labelledby="fnAnT"><h3 id="fnAnT">Documenti di prassi per tipo e anno</h3>
+    <div class="scroll"><table id="annoTab"></table></div></section>
   </section>
 <dialog id="chDlg" class="chdlg" aria-labelledby="chDlgTitle"><div class="chdlgh"><h3 id="chDlgTitle">Strumenti</h3><button type="button" class="ghost sm" id="chDlgClose">Chiudi</button></div><div id="chDlgBody"></div></dialog>
 </main>
@@ -1675,14 +1796,29 @@ function renderMatCols(){const n=x=>x.toLocaleString('it-IT'),AR=MAT.filter(m=>!
     :'<p class="note">Nessuna materia corrisponde: prova un termine più generale.</p>';
 }
 {let tq;$('#mzQ')?.addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{MZ.q=e.target.value;renderMatCols()},150)});$('#mzOrd')?.addEventListener('change',e=>{MZ.ord=e.target.value;renderMatCols()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fnmore]');if(!b)return;const c=b.closest('.fncard'),o=c.classList.toggle('tutto');b.textContent=o?'Mostra meno':'Leggi tutto';b.setAttribute('aria-expanded',o)});
 function renderFonti(){
   /* stessi conteggi del menu e dell'archivio: solo gli atti delle materie fiscali, contabili e societarie */
   const D=DOCS.filter(d=>!d._alt),nAlt=DOCS.length-D.length;
   const F=new Map();for(const d of D)F.set(d.fonte,(F.get(d.fonte)||0)+1);
   const nT=D.filter(d=>d.t).length,nP=D.filter(d=>d.cat==='Prassi').length,nN=D.filter(d=>d.cat==='Normativa').length;
   {const C=$('#fontiChips');if(C)C.innerHTML=`<span class="achip"><strong>${D.length.toLocaleString('it-IT')}</strong> atti</span>`+(AGG?`<span class="achip mint">aggiornato al ${esc(AGG)}</span>`:'')}
-  $('#kpi').innerHTML=[[D.length,'atti in archivio'+(nAlt?` (più ${nAlt.toLocaleString('it-IT')} fuori materia)`:'')],[nP,'documenti di prassi'],[nN,'atti normativi'],[nT,'con testo integrale']].map(([n,l])=>`<div><b>${n.toLocaleString('it-IT')}</b><span class="note">${esc(l)}</span></div>`).join('')+(AGG?`<div><b>${esc(AGG)}</b><span class="note">ultimo aggiornamento</span></div>`:'');
-  $('#fontiTab tbody').innerHTML=FONTI.map(f=>{const u=safeUrl(f.url);return `<tr><td data-l="Fonte"><strong>${esc(f.nome)}</strong></td><td data-l="Categoria">${esc(f.cat)}</td><td data-l="Copertura">${esc(f.copertura||'—')}</td><td class="num" data-l="Atti"><button class="chip" data-fonte="${esc(f.id)}">${(F.get(f.id)||0).toLocaleString('it-IT')}</button></td><td data-l="Sito">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Apri <span aria-hidden="true">↗</span></a>`:''}</td></tr>`}).join('');
+  {const I={doc:'<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5V7.5h4M9 12h6M9 15.5h6"/>',
+    law:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',txt:'<path d="M5 4.5h14v15H5z"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>'},
+    ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  $('#kpi').innerHTML=[['db',D.length,'Atti in archivio',nAlt?`più ${nAlt.toLocaleString('it-IT')} fuori materia`:''],['doc',nP,'Documenti di prassi',''],['law',nN,'Atti normativi',''],['txt',nT,'Con testo integrale','']]
+    .map(([k,n,l,f])=>`<div class="amet"><span class="mh">${ic(k)}${esc(l)}</span><strong>${n.toLocaleString('it-IT')}</strong>${f?`<span class="mf">${esc(f)}</span>`:''}</div>`).join('')
+    +(AGG?`<div class="amet"><span class="mh">${ic('cal')}Ultimo aggiornamento</span><strong>${esc(AGG)}</strong></div>`:'');}
+  {const FI={'Prassi':['c1','<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5V7.5h4M9 12h6M9 15.5h6"/>'],
+    'Normativa':['c4','<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>'],
+    'Atti locali':['c3','<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>'],
+    'Schede operative':['c2','<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3.5h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/>'],
+    'Guide operative':['c5','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>']};
+  $('#fontiCards').innerHTML=FONTI.map(f=>{const u=safeUrl(f.url),n=F.get(f.id)||0,fi=FI[f.cat]||['',FI['Prassi'][1]];
+    return `<article class="fxcard fncard"><div class="fxch"><span class="fxico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${fi[1]}</svg></span><div><h3>${esc(f.nome)}</h3><p class="fxk"><b>${n.toLocaleString('it-IT')}</b> ${n===1?'atto':'atti'} in archivio</p></div><span class="fxtag ${fi[0]}">${esc(f.cat)}</span></div>`
+     +(f.copertura?`<p class="fncop">${esc(f.copertura)}</p><button type="button" class="fnmore" data-fnmore aria-expanded="false">Leggi tutto</button>`:'')
+     +`<div class="fxf">${n?`<button type="button" class="fxlink" data-fonte="${esc(f.id)}">Esplora nell'archivio <span aria-hidden="true">→</span></button>`:'<small>Nessun atto in archivio</small>'}${u?`<a class="fxlink" href="${esc(u)}" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>`:''}</div></article>`}).join('');}
   const tipi=[...new Set(DOCS.filter(d=>d.cat==='Prassi').map(d=>d.tipo))].sort(),anni=[...new Set(DOCS.filter(d=>d.cat==='Prassi').map(d=>String(d.data).slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
   const M=new Map();for(const d of DOCS)if(d.cat==='Prassi'){const k=d.tipo+'|'+String(d.data).slice(0,4);M.set(k,(M.get(k)||0)+1)}
   $('#annoTab').innerHTML=`<thead><tr><th>Anno</th>${tipi.map(t=>`<th class="num">${esc(t)}</th>`).join('')}</tr></thead><tbody>${anni.map(a=>`<tr><td>${esc(a)}</td>${tipi.map(t=>`<td class="num">${M.get(t+'|'+a)||''}</td>`).join('')}</tr>`).join('')}</tbody>`;
@@ -1942,15 +2078,45 @@ function renderCruscotto(){if(!$('#crKpi'))return;
       $('#crNwT').textContent=d0===oggi?'Notizie di oggi':'Ultime notizie · '+NV_DAY.format(isoToDate(d0));
       $('#crNews').innerHTML=L.map(n=>{const u=safeUrl(n.url);return`<li><span class="t"><small>${esc(n.testata)}</small>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.titolo)} <span aria-hidden="true">↗</span></a>`:esc(n.titolo)}</span></li>`}).join('')}
   }catch(e){console.warn(e)}}
-/* Strumenti: gli stessi pulsanti della Chat AI, presi dall'elenco della chat così le due liste non si separano */
+/* Strumenti: gli stessi pulsanti della Chat AI, presi dall'elenco della chat così le due liste non si separano; categoria e descrizione da ST_INFO */
+const ST_INFO={
+ progetti:['Lavoro dello studio','Raccoglie le chat di un cliente o di un incarico. Le note del caso e le fonti personali collegate vengono passate all\'AI in ogni domanda della pratica.'],
+ temi:['Lavoro dello studio','Gli argomenti che segui: la pagina cerca negli atti e nelle notizie quelli che contengono le parole indicate e segnala i nuovi dall\'ultima volta.'],
+ sintesi:['Verifiche e documenti','Carichi un atto o un documento e l\'AI prepara una scheda con punti principali, dati chiave, scadenze, norme citate e punti di attenzione, da scaricare in Word.'],
+ istat:['Locazioni','Aggiorna il canone annuo di locazione con gli indici ISTAT, al 75% o al 100% della variazione, secondo la clausola del contratto.'],
+ registro:['Locazioni','Imposta di registro sui contratti di locazione secondo il nuovo testo unico (D.Lgs. 123/2025), per i versamenti dal 1° gennaio 2027.'],
+ interessi:['Interessi e sanzioni','Interessi al tasso legale dell\'art. 1284 del codice civile, con i tassi fissati ogni anno con decreto del Ministero dell\'economia.'],
+ ravvedimento:['Interessi e sanzioni','Sanzione ridotta e interessi per i versamenti tardivi. Esclusi dichiarazioni tardive o infedeli, cumulo giuridico e ravvedimento parziale.'],
+ imu:['Imposte','IMU di uno o più immobili, con le aliquote deliberate dal comune da leggere sul prospetto del Portale del federalismo fiscale.'],
+ irpef:['Imposte','IRPEF e addizionali per gli anni d\'imposta 2025 e 2026, partendo da reddito complessivo, abitazione principale e oneri deducibili.'],
+ iva:['Imposte','Calcola l\'IVA su un imponibile o la scorpora da un totale, con le aliquote dell\'art. 16 del D.P.R. 633/1972.'],
+ ritenuta:['Imposte','Ritenuta sul lavoro autonomo (art. 25 D.P.R. 600/1973) e sulle provvigioni degli agenti (art. 25-bis), con la rivalsa INPS nella base.'],
+ simforf:['Regimi','Imposta sostitutiva e contributi del regime forfetario, con il coefficiente di redditività del codice ATECO (allegato 4 L. 190/2014).'],
+ forford:['Regimi','Confronta imposte e contributi tra regime forfetario e regime ordinario sugli stessi ricavi (artt. 11 e 13 TUIR).'],
+ pivacf:['Verifiche e documenti','Controlla la correttezza formale di partita IVA e codice fiscale. Il controllo avviene nel browser: i dati non escono dalla pagina.'],
+ iban:['Verifiche e documenti','Controlla la correttezza formale di un IBAN. Il controllo avviene nel browser: i dati non escono dalla pagina e non vengono salvati.'],
+ fatturael:['Verifiche e documenti','Apre una fattura elettronica (.xml o .p7m) e la mostra in forma leggibile, da stampare o salvare in PDF con l\'intestazione dello studio.']};
+const ST_CAT=['Imposte','Interessi e sanzioni','Locazioni','Regimi','Verifiche e documenti','Lavoro dello studio'],ST_CC={'Imposte':'c1','Interessi e sanzioni':'c5','Locazioni':'c3','Regimi':'c4','Verifiche e documenti':'c2','Lavoro dello studio':''};
+let stCat='',stQv='';
 (()=>{const T=$('#stTiles'),src=document.querySelector('.chtools');if(!T||!src)return;
-  for(const b of src.querySelectorAll('[data-tool]')){const c=b.cloneNode(true);c.querySelectorAll('.tmbadge,[id]').forEach(x=>x.remove());c.className='sttile';T.appendChild(c)}
+  const L=[...src.querySelectorAll('[data-tool]')].map(b=>{const c=b.cloneNode(true);c.querySelectorAll('.tmbadge,[id]').forEach(x=>x.remove());
+    const ic=(c.querySelector('span')||{}).textContent||'',nome=c.textContent.replace(ic,'').trim(),k=b.dataset.tool,inf=ST_INFO[k]||['Altri strumenti',''];
+    return{k,ic:ic.trim(),nome,cat:inf[0],desc:inf[1]}});
+  const cats=[...ST_CAT.filter(c=>L.some(x=>x.cat===c)),...new Set(L.map(x=>x.cat).filter(c=>!ST_CAT.includes(c)))];
+  function disegna(){
+    const q=norm(stQv).split(/\s+/).filter(Boolean),V=L.filter(x=>(!stCat||x.cat===stCat)&&q.every(w=>norm(x.nome+' '+x.desc+' '+x.cat).includes(w)));
+    $('#stCat').innerHTML=[['',`Tutti gli strumenti`,L.length],...cats.map(c=>[c,c,L.filter(x=>x.cat===c).length])].map(([v,l,n])=>`<button type="button" role="tab" data-stcat="${esc(v)}" aria-selected="${v===stCat}">${esc(l)}<span>${n}</span></button>`).join('');
+    $('#stCnt').innerHTML=`<b>${V.length}</b> ${V.length===1?'strumento':'strumenti'}${V.length<L.length?' su '+L.length:' disponibili'}`;
+    T.innerHTML=V.map(x=>`<article class="fxcard"><div class="fxch"><span class="fxico" aria-hidden="true">${esc(x.ic)}</span><div><h3>${esc(x.nome)}</h3><p class="fxk">${esc(x.cat)}</p></div></div>${x.desc?`<p class="fxd">${esc(x.desc)}</p>`:''}<div class="fxf"><small>Si apre in una finestra</small><button type="button" class="fxgo" data-tool="${esc(x.k)}">Apri <span aria-hidden="true">→</span></button></div></article>`).join('')||'<p class="fxvuoto">Nessuno strumento con questi filtri.</p>'}
+  disegna();
+  $('#stCat').addEventListener('click',e=>{const b=e.target.closest('[data-stcat]');if(b){stCat=b.dataset.stcat;disegna()}});
+  $('#stQ').addEventListener('input',e=>{stQv=e.target.value;disegna()});
   T.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)stApri(b.dataset.tool)})})();
 function renderAll(){
   $('#sideN').textContent=DOCS.filter(d=>!d._alt).length.toLocaleString('it-IT');
   $('#stat').textContent=`${DOCS.filter(d=>!d._alt&&d.t).length.toLocaleString('it-IT')} con testo integrale${AGG?' · aggiornato al '+AGG:''}`;
   {const fa=$('#fxAgg');if(fa&&AGG){fa.querySelector('span').textContent='Archivio aggiornato al '+AGG;fa.hidden=false}}
-  computeCounts();computeIdx();renderIdx();renderTree();renderFilters();renderList();renderMatCols();renderFonti();renderSchedeFilters();renderSchede();renderHome();renderCruscotto();
+  computeCounts();computeIdx();renderIdx();renderTree();renderFilters();renderList();renderMatCols();renderFonti();renderSchedeFilters();renderSchede();renderCruscotto();
 }
 /* SCADENZE: calendario del mese. Dati dell'Agenzia in archivio/scadenzario.json.gz.txt (scripts/scadenzario.py, ogni notte),
    regole dello studio in scadenze_studio.js, logica in scadenze.js (SDZ). Home e Cruscotto usano solo il calendario dello studio. */
@@ -4652,15 +4818,20 @@ const UT_PROMPT=[{"cat": "Pareri e consulenza", "titolo": "Parere fiscale", "des
 const CHAT='https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat';
 const q=s=>document.querySelector(s),es=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avviso=t=>{if(typeof toast==='function')toast(t)};
-let cat='Tutti';
+let cat='Tutti',uq='';
+const utOk=p=>!uq||uq.split(/\s+/).every(w=>(p.titolo+' '+p.desc+' '+p.cat).toLowerCase().includes(w));
+const UT_IC={'Pareri e consulenza':'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4"/>','Atti e contenzioso':'<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>','Analisi':'<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>','Comunicazioni':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>','Calcoli guidati':'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>'};
+const utIco=c=>'<span class="fxico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(UT_IC[c]||UT_IC['Analisi'])+'</svg></span>';
 function testo(i,f){const p=UT_PROMPT[i];return p.testo.replace(/\{(\w+)\}/g,(m,k)=>{const v=f&&f.elements[k]?f.elements[k].value.trim():'';return v||'[da indicare]'})}
 function disegna(){
   const cats=['Tutti',...new Set(UT_PROMPT.map(p=>p.cat))];
   {const C=q('#utChips');if(C)C.innerHTML=`<span class="achip"><strong>${UT_PROMPT.length}</strong> prompt</span><span class="achip"><strong>${cats.length-1}</strong> categorie</span>`}
-  q('#utCat').innerHTML=cats.map(c=>`<button type="button" data-utcat="${es(c)}" aria-pressed="${c===cat}">${es(c)}${c==='Tutti'?'':' ('+UT_PROMPT.filter(p=>p.cat===c).length+')'}</button>`).join('');
-  q('#utList').innerHTML=UT_PROMPT.map((p,i)=>cat!=='Tutti'&&p.cat!==cat?'':`<article class="utc"><span class="utk">${es(p.cat)}</span><h3>${es(p.titolo)}</h3><p class="utd">${es(p.desc)}</p>
+  q('#utCat').innerHTML=cats.map(c=>`<button type="button" data-utcat="${es(c)}" aria-pressed="${c===cat}">${es(c==='Tutti'?'Tutti i prompt':c)}<span>${c==='Tutti'?UT_PROMPT.length:UT_PROMPT.filter(p=>p.cat===c).length}</span></button>`).join('');
+  const nV=UT_PROMPT.filter(p=>(cat==='Tutti'||p.cat===cat)&&utOk(p)).length;
+  {const n=q('#utCnt');if(n)n.innerHTML=`<b>${nV}</b> ${nV===1?'prompt':'prompt'}${nV<UT_PROMPT.length?' su '+UT_PROMPT.length:' disponibili'}`}
+  q('#utList').innerHTML=(UT_PROMPT.map((p,i)=>(cat!=='Tutti'&&p.cat!==cat)||!utOk(p)?'':`<article class="utc"><div class="uth">${utIco(p.cat)}<div><h3>${es(p.titolo)}</h3><span class="utk">${es(p.cat)}</span></div></div><p class="utd">${es(p.desc)}</p>
 <details><summary>Compila e usa</summary><form data-ut="${i}">${p.campi.map(([k,l,ph,a])=>`<label>${es(l)}${a?`<textarea name="${k}" placeholder="${es(ph)}"></textarea>`:`<input name="${k}" placeholder="${es(ph)}">`}</label>`).join('')}
-<div class="utb"><button type="button" class="utgo" data-utvai>Usa nella Chat AI</button><button type="button" class="ghost" data-utcopia>Copia il testo</button><button type="button" class="ghost" data-utvedi>Anteprima</button></div><pre hidden></pre></form></details></article>`).join('');
+<div class="utb"><button type="button" class="utgo" data-utvai>Usa nella Chat AI</button><button type="button" class="ghost" data-utcopia>Copia il testo</button><button type="button" class="ghost" data-utvedi>Anteprima</button></div><pre hidden></pre></form></details></article>`).join(''))||'<p class="fxvuoto">Nessun prompt con questi filtri.</p>';
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-utcat]');if(c){cat=c.dataset.utcat;disegna();return}
@@ -4669,7 +4840,7 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-utcopia]')){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>avviso('Testo copiato'),()=>{const pr=f.querySelector('pre');pr.textContent=t;pr.hidden=false;avviso('Seleziona il testo dall\'anteprima e copialo')})}
   else if(e.target.closest('[data-utvai]')){if(t.length>4000)avviso('Testo lungo: nella chat arrivano i primi 4.000 caratteri, il resto copialo a mano');window.open(CHAT+'?q='+encodeURIComponent(t.slice(0,4000)),'_blank','noopener')}
 });
-document.addEventListener('input',e=>{const f=e.target.closest('form[data-ut]');if(!f)return;const pr=f.querySelector('pre');if(!pr.hidden)pr.textContent=testo(+f.dataset.ut,f)});
+document.addEventListener('input',e=>{if(e.target.id==='utQ'){uq=e.target.value.trim().toLowerCase();disegna();return}const f=e.target.closest('form[data-ut]');if(!f)return;const pr=f.querySelector('pre');if(!pr.hidden)pr.textContent=testo(+f.dataset.ut,f)});
 if(q('#utList'))disegna();
 })();
 </script>
