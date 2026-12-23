@@ -948,6 +948,151 @@ body:not(.home) .amet .mh svg{margin-right:.15rem}
 body:not(.home) .topbar :is(.acta,.aibtn,.sburg){flex:none}
 body:not(.home) .topbar .atopr .searchrow{min-width:0}
 @media(max-width:640px){.crstats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.6rem}.fxpanel{padding:.9rem .9rem 1rem}body:not(.home) .amet{padding:.8rem .85rem}body:not(.home) .amet strong{font-size:1.35rem}body:not(.home) .amet .mh{font-size:.8rem}body:not(.home) .topbar .acta{min-width:2.5rem;justify-content:center}}
+
+/* STILE FISCO AI, gruppo 2 (23/12/2026): Archivio a tabella, Ultimi inserimenti, Materie a schede, Indice con barra A-Z */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#v-archivio>.pghead,#v-ultimi>.pghead{margin-bottom:1rem}
+#v-archivio>.lead{display:none}
+#v-archivio .atavv{margin-top:1.25rem;font-size:.82rem}
+/* campo di filtro con lente, usato in tabella, ultimi, materie */
+.atq{position:relative;display:flex;align-items:center;flex:1 1 16rem;min-width:0}
+.atq svg{position:absolute;left:.75rem;width:1.05rem;height:1.05rem;color:var(--mute);pointer-events:none}
+.atq input{width:100%;min-height:2.6rem;padding:.5rem .8rem .5rem 2.4rem;border:1px solid var(--rule);border-radius:.55rem;background:var(--card);color:var(--ink);font:400 .92rem/1.3 var(--sans)}
+.atq input:focus-visible{outline:2px solid #2563eb;outline-offset:1px;border-color:#2563eb}
+.atsel{display:flex;flex-wrap:wrap;gap:.5rem}
+.atsel label{display:inline-flex;align-items:center;gap:.4rem;min-height:2.3rem;padding:0 .3rem 0 .7rem;border:1px solid var(--rule);border-radius:.55rem;background:var(--card);font:500 .82rem/1 var(--sans);color:var(--mute)}
+.atsel select{border:0;background:transparent;color:var(--ink);font:500 .82rem/1.2 var(--sans);padding:.35rem .3rem;max-width:15rem;cursor:pointer}
+.atsel select:focus-visible{outline:2px solid #2563eb;border-radius:.3rem}
+/* Archivio: tabella */
+.attab{padding:0!important;overflow:hidden}
+.attabs{display:flex;gap:.25rem;overflow-x:auto;padding:.4rem 1rem 0;border-bottom:1px solid var(--rule);scrollbar-width:thin}
+.attabs button{flex:none;display:inline-flex;align-items:center;gap:.5rem;padding:.75rem .7rem .7rem;border:0;border-bottom:2px solid transparent;border-radius:0!important;background:none;color:var(--mute);font:500 .9rem/1 var(--sans);cursor:pointer;margin-bottom:-1px}
+.attabs button span{padding:.15rem .5rem;border-radius:99px;background:light-dark(#f3f4f6,#1b2740);color:var(--mute);font:600 .72rem/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.attabs button:hover{color:var(--ink)}
+.attabs button[aria-selected=true]{color:#2563eb;border-bottom-color:#2563eb}
+.attabs button[aria-selected=true] span{background:light-dark(#dbeafe,#1d3557);color:light-dark(#1d4ed8,#c9dbff)}
+.atbar{display:flex;gap:.6rem;flex-wrap:wrap;padding:1rem 1rem .6rem}
+.atadv{display:inline-flex;align-items:center;gap:.45rem;min-height:2.6rem;padding:0 .9rem!important;border:1px solid var(--rule)!important;border-radius:.55rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .88rem/1 var(--sans)!important}
+.atadv svg{width:1rem;height:1rem}
+.attab .atsel{padding:0 1rem 1rem}
+.attw{overflow-x:auto;border-top:1px solid var(--rule)}
+.attbl{width:100%;border-collapse:collapse;font:400 .86rem/1.4 var(--sans);color:var(--ink)}
+.attbl th{padding:.7rem 1rem;background:light-dark(#f9fafb,#0f1828);color:var(--mute);font:600 .78rem/1.2 var(--sans);text-align:left;white-space:nowrap;border-bottom:1px solid var(--rule)}
+.attbl td{padding:.75rem 1rem;border-bottom:1px solid var(--rule);vertical-align:middle}
+.attbl tbody tr:hover{background:light-dark(#f9fafb,#16233c)}
+.attbl tbody tr:last-child td{border-bottom:0}
+.att{display:flex;align-items:center;gap:.4rem;font-weight:500;white-space:nowrap}
+.att svg{width:.95rem;height:.95rem;flex:none;color:var(--mute);fill:none;stroke:currentColor;stroke-width:1.8}
+.ate{display:block;margin-top:.15rem;padding-left:1.35rem;color:var(--mute);font-size:.8rem;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atti{all:unset;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-weight:500;min-width:16rem}
+.atti:hover{color:#2563eb;text-decoration:underline}
+.atti:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:.2rem}
+.attbl td[data-l=Materia]{color:var(--mute);font-size:.82rem;max-width:11rem}
+.atdt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.atna{color:var(--mute)}
+.atact{white-space:nowrap;text-align:right}
+.atb{display:inline-flex;align-items:center;gap:.35rem;min-height:2rem;padding:0 .7rem!important;margin-left:.35rem;border:1px solid var(--rule)!important;border-radius:.45rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .8rem/1 var(--sans)!important;text-decoration:none;cursor:pointer;box-shadow:none!important}
+.atb:hover{border-color:#2563eb!important;color:#2563eb!important}
+.atb svg{width:.9rem;height:.9rem;fill:none;stroke:currentColor;stroke-width:1.8}
+.atvuoto{padding:2rem 1rem!important;text-align:center;color:var(--mute)}
+.atfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.8rem 1rem;border-top:1px solid var(--rule);font-size:.82rem;color:var(--mute)}
+.atfoot p{margin:0}
+.atpag{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.atpag button{min-width:2rem;min-height:2rem;padding:0 .55rem!important;border:1px solid transparent!important;border-radius:.4rem!important;background:none!important;color:var(--ink)!important;font:500 .82rem/1 var(--sans)!important;cursor:pointer;box-shadow:none!important}
+.atpag button:first-child,.atpag button:last-child{border-color:var(--rule)!important}
+.atpag button[aria-current=page]{background:light-dark(#eff6ff,#172a4a)!important;color:#2563eb!important}
+.atpag button:disabled{opacity:.45;cursor:default}
+.atpag span{padding:0 .2rem}
+#v-archivio .csbox{margin-top:1.25rem}
+/* Ultimi inserimenti */
+.ulbar{display:grid;gap:.75rem;margin-bottom:1rem}
+.ulrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.ulcat{display:flex;flex-wrap:wrap;gap:.4rem}
+.ulcat button{min-height:2.3rem;padding:0 .8rem!important;border:1px solid var(--rule)!important;border-radius:.5rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .84rem/1 var(--sans)!important;cursor:pointer;box-shadow:none!important}
+.ulcat button[aria-pressed=true]{background:light-dark(#eff6ff,#172a4a)!important;border-color:light-dark(#bfdbfe,#2b4a7c)!important;color:light-dark(#1d4ed8,#c9dbff)!important}
+#ulStat{margin:0;font-size:.82rem}
+.ullist{display:grid;gap:.75rem}
+.ulit{padding:1rem 1.15rem;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.ulh{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.uld{padding:.25rem .55rem;border-radius:.35rem;background:light-dark(#f3f4f6,#1b2740);color:var(--ink);font:500 .78rem/1.2 var(--sans)}
+.ult{padding:.25rem .55rem;border-radius:.35rem;background:#475569;color:#fff;font:600 .78rem/1.2 var(--sans)}
+.ult.n{background:#1e40af}.ult.p{background:#2563eb}.ult.s{background:#0f766e}.ult.g{background:#7c3aed}.ult.j{background:#b45309}
+.ulf{margin-left:auto;color:var(--mute);font-size:.8rem}
+.ulit h3{margin:.6rem 0 .3rem;font:600 1.02rem/1.35 var(--sans)}
+.ulit h3 button{all:unset;cursor:pointer;color:var(--ink)}
+.ulit h3 button:hover{color:#2563eb;text-decoration:underline}
+.ulit h3 button:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:.2rem}
+.uls{margin:0;padding:.55rem .7rem;border-radius:.45rem;background:light-dark(#f9fafb,#0f1828);color:var(--ink);font-size:.86rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ulfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.7rem}
+.ultags{display:flex;flex-wrap:wrap;gap:.35rem}
+.ultags .chip{min-height:1.9rem;padding:0 .6rem!important;border:1px solid var(--rule)!important;border-radius:.4rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .78rem/1 var(--sans)!important}
+.ultags .chip:hover{border-color:#2563eb!important;color:#2563eb!important}
+.ulact .atb:first-child{margin-left:0}
+.ulmore{display:flex;justify-content:center;margin-top:1rem}
+.ulmore button{min-height:2.5rem;padding:0 1.1rem!important;border:1px solid var(--rule)!important;border-radius:.55rem!important;background:var(--card)!important;color:#2563eb!important;font:500 .88rem/1 var(--sans)!important}
+/* Materie */
+#v-materie>.lead{max-width:62rem}
+.mzbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
+.mzsum{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin:0;color:var(--mute);font-size:.9rem}
+.mzsum b{color:var(--ink);font-size:1.25rem;font-weight:700;margin-right:.25rem;font-variant-numeric:tabular-nums}
+.mzctl{display:flex;flex-wrap:wrap;gap:.6rem;flex:1 1 24rem;justify-content:flex-end}
+.mzctl .atq{max-width:18rem}
+.mzord{display:inline-flex;align-items:center;gap:.4rem;min-height:2.6rem;padding:0 .3rem 0 .75rem;border:1px solid var(--rule);border-radius:.55rem;background:var(--card);color:var(--mute);font:500 .84rem/1 var(--sans)}
+.mzord select{border:0;background:transparent;color:var(--ink);font:500 .84rem/1.2 var(--sans);padding:.4rem .3rem;cursor:pointer}
+.mzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem;align-items:start}
+.mzc{padding:1.1rem 1.15rem;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.mzh{display:flex;gap:.8rem;align-items:flex-start}
+.mzi{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.55rem;background:light-dark(#eff6ff,#172a4a);color:#2563eb}
+.mzi svg{width:1.3rem;height:1.3rem}
+.mzc h3{margin:0;font:600 1.02rem/1.3 var(--sans)}
+.mzc h3 button{all:unset;cursor:pointer;color:var(--ink)}
+.mzc h3 button:hover{color:#2563eb;text-decoration:underline}
+.mzc h3 button:focus-visible,.mzl button:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:.2rem}
+.mzb{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
+.mzn,.mzt{padding:.2rem .55rem;border-radius:99px;font:600 .74rem/1.2 var(--sans)}
+.mzn{background:light-dark(#f3f4f6,#1b2740);color:var(--ink);font-variant-numeric:tabular-nums}
+.mzt{background:light-dark(#f3f4f6,#1b2740);color:var(--mute);font-weight:500}
+.mzl{list-style:none;margin:.85rem 0 0;padding:.75rem 0 0;border-top:1px solid var(--rule);display:grid;gap:.15rem}
+.mzl li{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.mzl button{all:unset;cursor:pointer;color:light-dark(#1d4ed8,#a9c5ff);font-size:.86rem;line-height:1.5}
+.mzl button::before{content:"→ ";color:var(--mute)}
+.mzl button:hover{text-decoration:underline}
+.mzl .n{color:var(--mute);font-size:.78rem;font-variant-numeric:tabular-nums}
+/* Indice */
+.exbar{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;margin-bottom:1rem}
+.exbar .seg{margin:0}
+.exazw{flex:1 1 28rem}
+.exazl{margin:0 0 .4rem;font:600 .8rem/1 var(--sans);color:var(--ink)}
+.exaz{display:flex;flex-wrap:wrap;gap:.3rem}
+.exaz button{min-width:1.9rem;min-height:1.9rem;padding:0 .35rem!important;border:1px solid var(--rule)!important;border-radius:.35rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .8rem/1 var(--sans)!important;cursor:pointer;box-shadow:none!important}
+.exaz button.tutte{padding:0 .6rem!important}
+.exaz button:hover:not(:disabled):not([aria-pressed=true]){border-color:#2563eb!important;color:#2563eb!important}
+.exaz button[aria-pressed=true]{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+.exaz button:disabled{opacity:.35;cursor:default}
+#v-indice .exarch{gap:1rem}
+#v-indice .exside{border:1px solid var(--rule)!important;border-radius:12px!important;background:var(--card)!important;box-shadow:var(--shadow)!important}
+#v-indice .extree button[aria-current=true],#v-indice .extree button.sel{background:light-dark(#eff6ff,#172a4a)!important;color:light-dark(#1d4ed8,#c9dbff)!important}
+#v-indice .extree .n{padding:.1rem .45rem;border-radius:99px;background:light-dark(#f3f4f6,#1b2740);font:600 .72rem/1.3 var(--sans);font-variant-numeric:tabular-nums}
+/* telefono: la tabella diventa un elenco di schede */
+@media(max-width:760px){
+  .attbl thead{display:none}
+  .attbl,.attbl tbody,.attbl tr,.attbl td{display:block;width:100%}
+  .attbl tr{padding:.8rem 1rem;border-bottom:1px solid var(--rule)}
+  .attbl td{padding:.15rem 0;border:0;max-width:none!important}
+  .attbl td[data-l=Materia]::before,.attbl td[data-l=Data]::before,.attbl td[data-l=Stato]::before{content:attr(data-l)": ";color:var(--mute);font-size:.78rem}
+  .atti{min-width:0;margin:.3rem 0}
+  .atact{text-align:left;padding-top:.5rem!important}
+  .atact .atb:first-child{margin-left:0}
+  .ate{max-width:none}
+  .ulf{margin-left:0;width:100%}
+  .mzctl{justify-content:flex-start}
+  .mzctl .atq{max-width:none}
+}
+nav.tabs a[href="#ultimi"]{order:7}
+.atsel label,.mzord{display:inline-flex!important;flex-direction:row!important;align-items:center!important;width:auto!important;margin:0!important;white-space:nowrap}
+.atsel label>span,.mzord>span{white-space:nowrap}
+.atsel select,.mzord select{width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important;background-color:transparent!important;padding:.35rem 1.6rem .35rem .3rem!important}
+.attabs{overflow-y:hidden}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
@@ -960,7 +1105,8 @@ body:not(.home) .topbar .atopr .searchrow{min-width:0}
   <div class="brand"><span class="logo" aria-hidden="true">§</span><h1>Banca dati fiscale di studio</h1><button type="button" class="sclose" id="sClose" aria-label="Chiudi il menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <nav class="tabs" aria-label="Sezioni">
     <p class="snl" style="order:0">Ogni giorno</p><p class="snl g2">Consultazione</p><p class="snl g3">Strumenti</p><p class="snl g4">Aggiornamenti</p>
-    <button type="button" class="sgo" data-sgo="cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Cerca nell'archivio</button><button type="button" class="sgo" data-sgo="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Ultimi inserimenti</button>
+    <button type="button" class="sgo" data-sgo="cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Cerca nell'archivio</button>
+    <a href="#ultimi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Ultimi inserimenti</a>
     <a href="#cruscotto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-5"/><circle cx="12" cy="17" r="1.2"/><path d="M7.5 12.5 6.4 11.4M12 9V7.5M16.5 12.5l1.1-1.1"/></svg>Cruscotto</a>
     <a href="#chat" class="schat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4"/></svg>Chat AI</a>
     <a href="#strumenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a3.5 3.5 0 0 0 4.6 4.6l-7.6 7.6a2.1 2.1 0 0 1-3-3l7.6-7.6a3.5 3.5 0 0 0-1.6-1.6z"/><path d="M4 6h5M6.5 3.5v5"/></svg>Strumenti</a>
@@ -1137,7 +1283,7 @@ body:not(.home) .topbar .atopr .searchrow{min-width:0}
   <section class="view" id="v-indice">
     <div class="pghead"><p class="aeye">Area fiscale e lavoro</p><h2 class="sec">Indice</h2><div class="achips" id="exChips"></div></div>
     <p class="lead">Cartelle, sottocartelle e argomenti per orientarsi tra i temi, per l'area fiscale e per l'area lavoro. Da ogni voce puoi cercare nell'archivio gli atti collegati: norme e prassi delle fonti ufficiali. <span id="exAgg"></span></p>
-    <div class="seg exseg" role="group" aria-label="Area dell'indice"><button type="button" class="on" data-exarea="fisco" aria-pressed="true">Fiscale</button><button type="button" data-exarea="lavoro" aria-pressed="false">Lavoro</button></div>
+    <div class="fxpanel exbar"><div class="seg exseg" role="group" aria-label="Area dell'indice"><button type="button" class="on" data-exarea="fisco" aria-pressed="true">Fiscale</button><button type="button" data-exarea="lavoro" aria-pressed="false">Lavoro</button></div><div class="exazw"><p class="exazl">Cartelle per iniziale</p><div class="exaz" id="exAZ" role="group" aria-label="Cartelle principali per iniziale"></div></div></div>
     <div class="arch exarch">
       <aside class="tree exside" aria-label="Albero dell'indice">
         <input id="exQ" name="indice" type="search" autocomplete="off" placeholder="Cerca tra cartelle e argomenti…" aria-label="Cerca nell'indice">
@@ -1208,26 +1354,14 @@ body:not(.home) .topbar .atopr .searchrow{min-width:0}
   </section>
 
   <section class="view" id="v-archivio">
-    <h2 class="sec">Archivio degli atti</h2>
-    <div class="adash">
-      <div class="atop"><button type="button" class="sburg" data-sburg aria-label="Apri il menu" aria-controls="sideNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="acrumbs" aria-label="Percorso"><span>Studio</span><span aria-hidden="true">›</span><b>Archivio</b></nav>
-        <div class="atopr"><form class="amini" id="aMini" role="search"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="aMiniQ" type="search" maxlength="120" placeholder="Cerca atti, articoli…" autocomplete="off" aria-label="Cerca nell'archivio"><kbd>⏎</kbd></form>
-          <a class="aibtn" href="#scadenze" aria-label="Scadenze fiscali" title="Scadenze fiscali"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a><a class="aibtn" href="#chat" aria-label="Chat AI" title="Chat AI"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></a>
-          <button type="button" class="acta" data-ascroll="cs"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova ricerca</button></div></div>
-      <div class="agrid"><div class="acol">
-        <div class="agreet"><p class="aeye" id="aEye">Archivio riservato</p><h1 id="aGreet">Buongiorno</h1>
-          <div class="achips"><span class="achip"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></svg><strong id="aNA">…</strong> atti</span><span class="achip"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><strong id="aNM">…</strong> materie</span><span class="achip"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4Z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>testo integrale</span><span class="achip mint"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/></svg>fonte ufficiale linkata</span></div>
-          <p class="atxt">Norme, prassi e documenti ufficiali raccolti in un unico archivio: apri la scheda di un atto per leggerne il testo integrale, con data, stato di vigenza e collegamento alla fonte.</p></div>
-        <div><div class="ahead"><p class="alabel">Ricerche rapide</p><button type="button" class="alink" data-ascroll="cs">Ricerca completa<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div><div class="aquick" id="aQuick"></div></div>
-      </div>
-      <aside class="apanel" aria-label="Indice dell'archivio"><div class="aphead"><div><p class="aptit">Archivio</p><p class="apnote">Tutte le materie · aggiornamento quotidiano</p></div><a class="alink" href="#indice">Indice<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div>
-        <div class="agauge" id="aGauge"><div><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></svg><strong id="aTot">…</strong><span>atti</span></div></div><p class="agnote" id="aGNote"></p><div class="aleg" id="aLeg"></div>
-        <div class="ahead"><span class="achip"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><strong id="aNM2">…</strong> materie</span><button type="button" class="alink" data-ascroll="mat">Materie<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div></aside></div>
-      <div class="astats"><button type="button" class="amet" data-ascroll="cs"><span class="mh"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></svg>Atti in archivio</span><strong id="aS1">…</strong><span class="mf" id="aS1f">con testo integrale</span><svg class="sp" viewBox="0 0 70 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 18 14 14l10 3 12-9 10 4 12-8 8 3"/></svg></button>
-        <a class="amet amb" href="#indice"><span class="mh"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Materie indicizzate</span><strong id="aS2">…</strong><span class="mf">indice per materia</span><svg class="sp" viewBox="0 0 70 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 18 14 14l10 3 12-9 10 4 12-8 8 3"/></svg></a>
-        <button type="button" class="amet sag" data-ascroll="rec"><span class="mh"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Atti più recenti</span><strong id="aS3">…</strong><span class="mf">negli ultimi 30 giorni</span><svg class="sp" viewBox="0 0 70 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 18 14 14l10 3 12-9 10 4 12-8 8 3"/></svg></button>
-        <a class="amet sla" href="#scadenze"><span class="mh"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scadenze fiscali</span><strong>Calendario</strong><span class="mf">apri le scadenze</span><svg class="sp" viewBox="0 0 70 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 18 14 14l10 3 12-9 10 4 12-8 8 3"/></svg></a></div>
-    </div>
+    <div class="pghead"><p class="aeye" id="aEye">Archivio riservato</p><h2 class="sec">Archivio degli atti</h2><p class="atxt">Consulta e filtra l'intera banca dati: norme, prassi, atti locali, schede e guide operative. Apri un atto per leggerne il testo integrale, con data, stato di vigenza e collegamento alla fonte.</p></div>
+    <section class="fxpanel attab" id="aTab" aria-label="Elenco degli atti">
+      <div class="attabs" role="tablist" aria-label="Categoria degli atti" id="atCat"></div>
+      <div class="atbar"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="atQ" type="search" autocomplete="off" placeholder="Filtra l'elenco per parola, numero o estremi…" aria-label="Filtra l'elenco degli atti"></label><button type="button" class="ghost atadv" data-ascroll="cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Ricerca avanzata</button></div>
+      <div class="atsel"><label><span>Anno</span><select id="atAnno"><option value="">Tutti</option></select></label><label><span>Materia</span><select id="atMat"><option value="">Tutte le materie</option></select></label><label><span>Fonte</span><select id="atFonte"><option value="">Tutte le fonti</option></select></label><label><span>Stato</span><select id="atVig"><option value="">Tutti</option><option value="1">Con avviso di vigenza</option></select></label><label><span>Ordina per</span><select id="atOrd"><option value="d">Più recenti</option><option value="a">Meno recenti</option><option value="t">Titolo A–Z</option></select></label></div>
+      <div class="attw"><table class="attbl"><thead><tr><th scope="col">Tipo / Estremi</th><th scope="col">Titolo</th><th scope="col">Materia</th><th scope="col">Data</th><th scope="col">Stato</th><th scope="col"><span class="vh">Azioni</span></th></tr></thead><tbody id="atBody"><tr><td colspan="6" class="atvuoto">Archivio in caricamento…</td></tr></tbody></table></div>
+      <div class="atfoot"><p id="atStat" role="status"></p><nav class="atpag" id="atPag" aria-label="Pagine dell'elenco"></nav></div>
+    </section>
     <p class="lead">Tutti gli atti caricati nella banca dati, divisi per collezione come su Normattiva Open Data: norme, prassi, giurisprudenza, atti locali, schede e guide operative. Cerca con la ricerca semplice o con i filtri della ricerca avanzata, oppure apri una collezione.</p>
     <div class="csbox">
       <div class="sqhead"><div><h3 class="sqh">Cerca nell'archivio</h3><p class="apnote">Parole chiave, estremi dell'atto o articolo di legge</p></div><span class="sqkick"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Archivio riservato</span></div>
@@ -1268,18 +1402,21 @@ body:not(.home) .topbar .atopr .searchrow{min-width:0}
       <div class="txtstat" id="txtStat" role="status" hidden></div>
       <ul class="res" id="res"></ul>
     </div>
-    <div class="abot" id="aBot">
-      <section class="amat" id="aMatS"><div class="ahead"><div><p class="alabel">Materie</p><p class="apnote">Le materie con più atti: scegline una per filtrare l'archivio.</p></div><a class="alink" href="#indice">Tutte le materie<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><div class="arail" id="aRail"></div></section>
-      <div class="agrid" id="aRec"><div class="apanel"><div class="aphead"><div><p class="aptit">Atti più recenti</p><p class="apnote">Gli atti con la data più recente in archivio</p></div><button type="button" class="alink" data-ascroll="cs">Tutti gli atti<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div><div class="alist" id="aList"></div></div>
-        <aside class="apanel"><div class="aphead"><p class="aptit">Avvertenza</p><span style="color:var(--a-acc)"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span></div><p class="apnote">Le informazioni sono uno strumento di lavoro e vanno verificate dal professionista sul caso concreto: le norme sono vincolanti, la prassi è un orientamento.</p>
-          <div class="abtns"><a href="#scadenze"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scadenze fiscali</a><a href="#chat"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>Chat AI</a></div></aside></div>
-    </div>
+    <p class="note atavv">Le informazioni sono uno strumento di lavoro e vanno verificate dal professionista sul caso concreto: le norme sono vincolanti, la prassi è un orientamento.</p>
+  </section>
+
+  <section class="view" id="v-ultimi" aria-labelledby="ulT">
+    <div class="pghead"><p class="aeye">Archivio in ordine cronologico</p><h2 class="sec" id="ulT">Ultimi inserimenti</h2><div class="achips" id="ulChips"></div><p class="atxt">Gli atti dell'archivio dal più recente, ordinati per data dell'atto: norme, prassi, schede e guide operative.</p></div>
+    <div class="fxpanel ulbar"><div class="ulrow"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="ulQ" type="search" autocomplete="off" placeholder="Filtra per parola o fonte…" aria-label="Filtra gli ultimi inserimenti"></label><div class="ulcat" id="ulCat" role="group" aria-label="Tipo di atto"></div></div><div class="ulrow"><div class="atsel"><label><span>Periodo</span><select id="ulPer"><option value="">Tutti, dal più recente</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select></label><label><span>Materia</span><select id="ulMat"><option value="">Tutte le materie</option></select></label></div><p class="note" id="ulStat" role="status"></p></div></div>
+    <div class="ullist" id="ulList"><p class="note">Archivio in caricamento…</p></div>
+    <div class="ulmore"><button type="button" class="ghost" id="ulMore" hidden>Mostra altri 20</button></div>
   </section>
 
   <section class="view" id="v-materie">
-    <div class="pghead"><p class="aeye">Classificazione per materia</p><h2 class="sec">Indice delle materie</h2><div class="achips" id="matChips"></div></div>
+    <div class="pghead"><p class="aeye">Classificazione per materia</p><h2 class="sec">Materie</h2><div class="achips" id="matChips"></div></div>
     <p class="lead">Cinque macro-aree (tributaria, previdenza e lavoro, CAF e assistenza fiscale, contabile, societaria), articolate in aree e voci. Ogni atto può stare in più voci. La classificazione è automatica, per parole chiave sul titolo e sull'oggetto: usala per orientarti, non come elenco esaustivo. Selezionando una voce si apre l'archivio filtrato.</p>
-    <div class="cols3" id="matcols"></div>
+    <div class="fxpanel mzbar"><p class="mzsum" id="matSum"></p><div class="mzctl"><label class="mzord"><span>Ordina per</span><select id="mzOrd"><option value="n">Numero di atti</option><option value="i">Ordine dell'indice</option><option value="a">Nome A–Z</option></select></label><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="mzQ" type="search" autocomplete="off" placeholder="Filtra tra le materie…" aria-label="Filtra tra le materie"></label></div></div>
+    <div class="mzgrid" id="matcols"></div>
   </section>
 
   <section class="view" id="v-utility" aria-labelledby="utT">
@@ -1421,24 +1558,74 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 function sideMat(top,ord,cnt,n){const m=$('#sMat');if(!m)return;const F='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5V17A1.5 1.5 0 0 1 19 18.5H5A1.5 1.5 0 0 1 3.5 17z"/></svg>';
   m.innerHTML=ord.map(x=>`<button type="button" data-goto="${esc(x.id)}">${F}<span>${esc(x.nome)}</span><span class="snc">${n(cnt[x.id])}</span></button>`).join('');
   const a=document.querySelector('nav.tabs a[href="#materie"]');if(a){let c=a.querySelector('.snc');if(!c){c=document.createElement('span');c.className='snc';a.append(c)}c.textContent=n(top.length)}}
-function archDash(){if(!$('#aQuick')||ADASH===DOCS.length)return;ADASH=DOCS.length;
-  const h=new Date().getHours();$('#aGreet').textContent=h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+function archDash(){if(!$('#atBody')||ADASH===DOCS.length)return;ADASH=DOCS.length;
   $('#aEye').textContent='Archivio riservato · '+new Date().toLocaleDateString('it-IT')+(AGG?' · dati al '+AGG:'');
-  const top=MAT.filter(m=>!m.parent),par={};MAT.forEach(m=>par[m.id]=m.parent||m.id);
-  const cnt={};let tot=0,txt=0,rec=0;const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),oggi=new Date().toISOString().slice(0,10);
-  for(const d of DOCS){if(d._alt)continue;tot++;if(d.t)txt++;const dt=String(d.data||'');if(dt>=lim&&dt<=oggi)rec++;new Set(d.materie.map(m=>par[m]).filter(Boolean)).forEach(m=>cnt[m]=(cnt[m]||0)+1)}
+  const top=MAT.filter(m=>!m.parent),par={};MAT.forEach(m=>par[m.id]=m.parent||m.id);const cnt={};
+  for(const d of DOCS){if(d._alt)continue;new Set(d.materie.map(m=>par[m]).filter(Boolean)).forEach(m=>cnt[m]=(cnt[m]||0)+1)}
   const ord=top.filter(m=>cnt[m.id]).sort((a,b)=>cnt[b.id]-cnt[a.id]),n=x=>x.toLocaleString('it-IT');sideMat(top,ord,cnt,n);
-  $('#aNA').textContent=$('#aTot').textContent=$('#aS1').textContent=n(tot);$('#aNM').textContent=$('#aNM2').textContent=$('#aS2').textContent=n(top.length);
-  $('#aS1f').textContent='con testo integrale: '+n(txt);$('#aS3').textContent=n(rec);
-  const sub=id=>MAT.filter(m=>m.parent===id).slice(0,3).map(m=>m.nome).join(', ');
-  $('#aQuick').innerHTML=ord.slice(0,6).map(m=>`<button type="button" class="aqc" data-goto="${esc(m.id)}" data-ultimi="1"><b>${aic('fil')}${esc(m.nome)}</b><span>${esc(sub(m.id)||n(cnt[m.id])+' atti')}</span></button>`).join('');
-  if(ord.length&&tot){const p=Math.round(cnt[ord[0].id]/tot*100);$('#aGauge').style.setProperty('--g',p+'%');$('#aGNote').textContent=`La materia più presente è «${ord[0].nome}»: ${p}% degli atti indicizzati.`}
-  $('#aLeg').innerHTML=ord.slice(0,3).map(m=>`<div><span>${esc(m.nome)}</span><strong>${n(cnt[m.id])}</strong></div>`).join('');
-  $('#aRail').innerHTML=ord.slice(0,8).map(m=>`<button type="button" class="aroom" data-goto="${esc(m.id)}">${aic('fil','ai big')}<span class="rb"><span><span class="rn">${esc(m.nome)}</span><span class="rc">${n(cnt[m.id])} ${cnt[m.id]===1?'atto':'atti'}</span></span>${aic('arr')}</span></button>`).join('');
-  const r=DOCS.filter(d=>!d._alt&&d.data&&String(d.data)<=oggi).sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5);
-  $('#aList').innerHTML=r.map((d,i)=>`<button type="button" data-aopen="${esc(d.id)}"><span class="ix">${i+1}</span><span class="tt">${esc(d.titolo)}</span><small>${esc(fmtD(d.data))}</small></button>`).join('');
-}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-ascroll],[data-aopen]');if(!t||!t.closest('#v-archivio'))return;
+  AT.base=DOCS.filter(d=>!d._alt);const oggi=isoDay(Date.now());
+  UL.base=AT.base.filter(d=>!d._loc&&d.data&&String(d.data).slice(0,10)<=oggi).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const anni=[...new Set(AT.base.map(d=>String(d.data).slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
+  $('#atAnno').innerHTML='<option value="">Tutti</option>'+anni.map(a=>`<option>${a}</option>`).join('');
+  const mo='<option value="">Tutte le materie</option>'+ord.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)} (${n(cnt[m.id])})</option>`).join('');$('#atMat').innerHTML=mo;$('#ulMat').innerHTML=mo;
+  const fo=[...new Set(AT.base.map(d=>d.fonte))].map(f=>[f,fonteNome(f)]).sort((a,b)=>a[1].localeCompare(b[1],'it'));
+  $('#atFonte').innerHTML='<option value="">Tutte le fonti</option>'+fo.map(([f,x])=>`<option value="${esc(f)}">${esc(x)}</option>`).join('');
+  atRender();ulRender()}
+/* Archivio: elenco a tabella con schede per categoria, filtri propri (non toccano la ricerca), pagine da 25 */
+const AT={cat:'',q:'',anno:'',mat:'',fonte:'',vig:'',ord:'d',pag:0,base:[]},AT_CAT=['Normativa','Prassi','Giurisprudenza','Atti locali','Schede operative','Guide operative'],AT_PP=25;
+const atHay=d=>typeof d._h==='string'?d._h:hay(d);
+const atOrd=(L,o)=>o==='t'?L.sort((a,b)=>String(a.titolo).localeCompare(String(b.titolo),'it')):o==='a'?L.sort((a,b)=>String(a.data||'9999').localeCompare(String(b.data||'9999'))):L.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+function atRender(){const B=$('#atBody');if(!B)return;const n=x=>x.toLocaleString('it-IT');
+  const C={};for(const d of AT.base)C[d.cat]=(C[d.cat]||0)+1;
+  $('#atCat').innerHTML=[['','Tutti gli atti',AT.base.length],...AT_CAT.filter(c=>C[c]).map(c=>[c,c,C[c]])].map(([k,l,x])=>`<button type="button" role="tab" data-atcat="${esc(k)}" aria-selected="${AT.cat===k}"${AT.cat===k?'':' tabindex="-1"'}>${esc(l)}<span>${n(x)}</span></button>`).join('');
+  if(!AT.base.length){B.innerHTML='<tr><td colspan="6" class="atvuoto">Archivio in caricamento…</td></tr>';return}
+  const W=norm(AT.q).split(/\s+/).filter(Boolean);
+  const L=atOrd(AT.base.filter(d=>(!AT.cat||d.cat===AT.cat)&&(!AT.anno||String(d.data).startsWith(AT.anno))&&(!AT.fonte||d.fonte===AT.fonte)&&matchesMat(d,AT.mat)&&(!AT.vig||(d.vig&&VIG_ET[d.vig[0]]))&&(!W.length||W.every(w=>atHay(d).includes(w)))),AT.ord);
+  const P=Math.max(1,Math.ceil(L.length/AT_PP));if(AT.pag>=P)AT.pag=P-1;const a=AT.pag*AT_PP,R=L.slice(a,a+AT_PP);
+  B.innerHTML=R.length?R.map(d=>{const u=safeUrl(d.url),m=matById((d.materie||[])[0]);
+    return `<tr><td data-l="Tipo / Estremi"><span class="att">${aic('fil')}${esc(d.tipo||d.cat)}</span><span class="ate">${esc(d.num?'n. '+d.num:fonteNome(d.fonte))}</span></td>
+      <td data-l="Titolo"><button type="button" class="atti" data-aopen="${esc(d.id)}">${esc(d.titolo)}</button></td>
+      <td data-l="Materia">${m?esc(m.nome):'<span class="atna">—</span>'}</td><td data-l="Data" class="atdt">${d.data?esc(fmtD(d.data)):'<span class="atna">—</span>'}</td>
+      <td data-l="Stato">${vigBadge(d)||'<span class="atna">—</span>'}</td>
+      <td class="atact"><button type="button" class="atb" data-aopen="${esc(d.id)}">${aic('fil')}Apri</button>${u?`<a class="atb" href="${esc(u)}" target="_blank" rel="noopener">Fonte <span aria-hidden="true">↗</span></a>`:''}</td></tr>`}).join('')
+    :'<tr><td colspan="6" class="atvuoto">Nessun atto con questi filtri. Togli un filtro o usa la ricerca avanzata.</td></tr>';
+  $('#atStat').textContent=L.length?`Mostrati ${n(a+1)}–${n(a+R.length)} di ${n(L.length)} atti · pagina ${n(AT.pag+1)} di ${n(P)}`:'';
+  const pg=[...new Set([0,AT.pag-1,AT.pag,AT.pag+1,P-1])].filter(k=>k>=0&&k<P).sort((x,y)=>x-y);let h='',pr=-1;
+  for(const k of pg){if(k-pr>1)h+='<span aria-hidden="true">…</span>';h+=`<button type="button" data-atp="${k}"${k===AT.pag?' aria-current="page"':''}>${n(k+1)}</button>`;pr=k}
+  $('#atPag').innerHTML=P>1?`<button type="button" data-atp="${AT.pag-1}"${AT.pag?'':' disabled'}>‹ Prec.</button>${h}<button type="button" data-atp="${AT.pag+1}"${AT.pag<P-1?'':' disabled'}>Succ. ›</button>`:''}
+{const T=$('#aTab');if(T){let tq;
+  T.addEventListener('click',e=>{const c=e.target.closest('[data-atcat]'),p=e.target.closest('[data-atp]');
+    if(c){AT.cat=c.dataset.atcat;AT.pag=0;atRender();T.querySelector(`[data-atcat="${CSS.escape(AT.cat)}"]`)?.focus();return}
+    if(p&&!p.disabled){AT.pag=+p.dataset.atp;atRender();T.scrollIntoView({block:'start',behavior:RIDUCI.matches?'auto':'smooth'})}});
+  T.addEventListener('keydown',e=>{const c=e.target.closest('[data-atcat]');if(!c||!['ArrowRight','ArrowLeft'].includes(e.key))return;const b=[...T.querySelectorAll('[data-atcat]')],k=(b.indexOf(c)+(e.key==='ArrowRight'?1:-1)+b.length)%b.length;b[k].click()});
+  $('#atQ').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{AT.q=e.target.value;AT.pag=0;atRender()},200)});
+  for(const[id,k]of[['atAnno','anno'],['atMat','mat'],['atFonte','fonte'],['atVig','vig'],['atOrd','ord']])$('#'+id).addEventListener('change',e=>{AT[k]=e.target.value;AT.pag=0;atRender()})}}
+/* Ultimi inserimenti: atti per data dell'atto, dal più recente (non esiste una data di caricamento) */
+const UL={q:'',cat:'',per:'',mat:'',n:20,base:[]},UL_CC={'Normativa':'n','Prassi':'p','Giurisprudenza':'j','Schede operative':'s','Guide operative':'g'};
+const ulData=s=>{const[y,m,g]=String(s).slice(0,10).split('-').map(Number);if(!g)return fmtD(s);const x=new Date(y,m-1,g),o=isoDay(Date.now()),ie=isoDay(Date.now()-864e5),l=x.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  return String(s).slice(0,10)===o?'Oggi · '+l:String(s).slice(0,10)===ie?'Ieri · '+l:l};
+function ulRender(){const E=$('#ulList');if(!E)return;const n=x=>x.toLocaleString('it-IT');
+  if(!UL.base.length){E.innerHTML='<p class="note">Archivio in caricamento…</p>';return}
+  const lim30=isoDay(Date.now()-30*864e5),n30=UL.base.filter(d=>d.data>=lim30).length,C={};for(const d of UL.base)C[d.cat]=(C[d.cat]||0)+1;
+  $('#ulChips').innerHTML=`<span class="achip"><strong>${n(n30)}</strong> atti negli ultimi 30 giorni</span>${AGG?`<span class="achip mint">archivio aggiornato al ${esc(AGG)}</span>`:''}`;
+  $('#ulCat').innerHTML=[['','Tutti'],...Object.keys(UL_CC).filter(c=>C[c]).map(c=>[c,c])].map(([k,l])=>`<button type="button" data-ulcat="${esc(k)}" aria-pressed="${UL.cat===k}">${esc(l)}</button>`).join('');
+  const W=norm(UL.q).split(/\s+/).filter(Boolean),lim=UL.per?isoDay(Date.now()-UL.per*864e5):'';
+  const L=UL.base.filter(d=>(!UL.cat||d.cat===UL.cat)&&(!lim||d.data>=lim)&&matchesMat(d,UL.mat)&&(!W.length||W.every(w=>(atHay(d)+' '+norm(fonteNome(d.fonte))).includes(w))));
+  $('#ulStat').textContent=L.length?`${n(Math.min(UL.n,L.length))} di ${n(L.length)} atti, dal più recente`:'';
+  E.innerHTML=L.length?L.slice(0,UL.n).map(d=>{const u=safeUrl(d.url);
+    return `<article class="ulit"><div class="ulh"><span class="uld">${esc(ulData(d.data))}</span><span class="ult ${UL_CC[d.cat]||''}">${esc((d.tipo||d.cat)+(d.num?' n. '+d.num:''))}</span>${vigBadge(d)}<span class="ulf">${esc(fonteNome(d.fonte))}</span></div>
+      <h3><button type="button" data-aopen="${esc(d.id)}">${esc(d.titolo)}</button></h3>${d.sintesi&&d.sintesi!==d.titolo?`<p class="uls">${esc(d.sintesi)}</p>`:''}
+      <div class="ulfoot"><div class="ultags">${(d.materie||[]).slice(0,4).map(m=>{const x=matById(m);return x?`<button type="button" class="chip" data-goto="${esc(m)}" data-ultimi="1">${esc(x.nome)}</button>`:''}).join('')}</div>
+      <div class="ulact"><button type="button" class="atb" data-aopen="${esc(d.id)}">${aic('fil')}Apri l'atto</button>${u?`<a class="atb" href="${esc(u)}" target="_blank" rel="noopener">Fonte ufficiale <span aria-hidden="true">↗</span></a>`:''}</div></div></article>`}).join('')
+    :'<p class="note">Nessun atto con questi filtri: allarga il periodo o togli un filtro.</p>';
+  $('#ulMore').hidden=L.length<=UL.n}
+{const V=$('#v-ultimi');if(V){let tq;
+  V.addEventListener('click',e=>{const c=e.target.closest('[data-ulcat]');if(c){UL.cat=c.dataset.ulcat;UL.n=20;ulRender()}});
+  $('#ulMore').addEventListener('click',()=>{UL.n+=20;ulRender()});
+  $('#ulQ').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{UL.q=e.target.value;UL.n=20;ulRender()},200)});
+  $('#ulPer').addEventListener('change',e=>{UL.per=+e.target.value||'';UL.n=20;ulRender()});
+  $('#ulMat').addEventListener('change',e=>{UL.mat=e.target.value;UL.n=20;ulRender()})}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ascroll],[data-aopen]');if(!t||!t.closest('#v-archivio,#v-ultimi'))return;
   if(t.dataset.aopen){const d=DOCS.find(x=>x.id===t.dataset.aopen);if(d)apriAtto(d);return}
   const k=t.dataset.ascroll,el=k==='mat'?$('#aMatS'):k==='rec'?$('#aRec'):$('#v-archivio .csbox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='cs')setTimeout(()=>$('#aq').focus({preventScroll:true}),300)});
 document.addEventListener('submit',e=>{if(e.target.id!=='aMini')return;e.preventDefault();$('#aq').value=$('#aMiniQ').value;$('#csTabS').click();$('#csS').requestSubmit()});
@@ -1447,7 +1634,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='csS'){sel.mat=$('#sqMat
 document.addEventListener('click',e=>{if(e.target.closest('.sqreset')){$('#aq').value='';$('#csA').reset()}});
 function renderList(){archDash();syncSQ();
   syncURL();
-  const on=filtriAttivi();$('#preBox').hidden=on;$('#collBox').hidden=on;$('#resBox').hidden=!on;
+  const on=filtriAttivi();$('#preBox').hidden=on;{const at=$('#aTab');if(at)at.hidden=on}$('#collBox').hidden=on;$('#resBox').hidden=!on;
   if(!on){$('#res').innerHTML='';$('#txtStat').hidden=true;return}
   let list=filtered();const chips=[];
   if(sel.txt.trim())list=filtraTesto(list);else $('#txtStat').hidden=true;
@@ -1475,10 +1662,19 @@ function renderList(){archDash();syncSQ();
       <div class="row">${(d.materie||[]).slice(0,4).map(m=>`<button class="chip" data-mat="${esc(m)}">${esc((matById(m)||{}).nome||m)}</button>`).join('')}${u?`<a class="note" href="${esc(u)}" target="_blank" rel="noopener">Fonte ufficiale <span aria-hidden="true">↗</span></a>`:''}</div>${det}</li>`}).join('')
     +(list.length>200?`<li class="note">Mostrati i primi 200 atti su ${list.length.toLocaleString('it-IT')}: affina la ricerca o i filtri.</li>`:'');
 }
-function renderMatCols(){
-  {const C=$('#matChips');if(C)C.innerHTML=`<span class="achip"><strong>${Object.keys(MACRO).length}</strong> macro-aree</span><span class="achip"><strong>${MAT.length.toLocaleString('it-IT')}</strong> voci</span>`}
-  $('#matcols').innerHTML=Object.entries(MACRO).map(([k,label])=>`<section><h2>${esc(label)}</h2>${MAT.filter(m=>m.macro===k&&!m.parent).sort((a,b)=>a.ord-b.ord).map(a=>`<h3><button data-goto="${esc(a.id)}">${esc(a.nome)}</button> <span class="n">${CNT.get(a.id)||0}</span></h3><ul>${childrenOf(a.id).map(c=>`<li><button data-goto="${esc(c.id)}">${esc(c.nome)}</button> <span class="n">${CNT.get(c.id)||0}</span></li>`).join('')}</ul>`).join('')}</section>`).join('');
+const MZ={q:'',ord:'n'},MZ_I={T:'<path d="M9 7h6M9 11h6M9 15h3"/><rect x="4.5" y="3" width="15" height="18" rx="2"/>',P:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.5a3 3 0 0 1 0 5.5M18 19a5.5 5.5 0 0 0-2.5-4.6"/>',A:'<path d="M12 3 4 7v5c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V7z"/><path d="m9 12 2 2 4-4"/>',C:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h6"/>',S:'<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M3 20h18"/>'};
+function renderMatCols(){const n=x=>x.toLocaleString('it-IT'),AR=MAT.filter(m=>!m.parent),nV=MAT.length-AR.length,tot=DOCS.filter(d=>!d._alt).length;
+  {const C=$('#matChips');if(C)C.innerHTML=`<span class="achip"><strong>${Object.keys(MACRO).length}</strong> macro-aree</span><span class="achip"><strong>${n(AR.length)}</strong> aree</span><span class="achip"><strong>${n(nV)}</strong> voci</span>`}
+  {const S=$('#matSum');if(S)S.innerHTML=`<span><b>${n(tot)}</b> atti</span><span><b>${Object.keys(MACRO).length}</b> macro-aree</span><span><b>${n(AR.length)}</b> aree</span><span><b>${n(nV)}</b> voci</span>`}
+  const W=norm(MZ.q).split(/\s+/).filter(Boolean),ok=s=>W.every(w=>norm(s).includes(w)),MK=Object.keys(MACRO);
+  let L=AR.map(a=>{const k=childrenOf(a.id),hit=!W.length||ok(a.nome);return{a,k:hit?k:k.filter(c=>ok(c.nome)),hit}}).filter(x=>x.hit||x.k.length);
+  L.sort(MZ.ord==='a'?(x,y)=>x.a.nome.localeCompare(y.a.nome,'it'):MZ.ord==='i'?(x,y)=>MK.indexOf(x.a.macro)-MK.indexOf(y.a.macro)||x.a.ord-y.a.ord:(x,y)=>(CNT.get(y.a.id)||0)-(CNT.get(x.a.id)||0));
+  $('#matcols').innerHTML=L.length?L.map(({a,k})=>`<article class="mzc"><div class="mzh"><span class="mzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MZ_I[a.macro]||MZ_I.T}</svg></span>
+    <div><h3><button type="button" data-goto="${esc(a.id)}">${esc(a.nome)}</button></h3><div class="mzb"><span class="mzn">${n(CNT.get(a.id)||0)} atti</span><span class="mzt">${esc(String(MACRO[a.macro]||'').replace(/^Area /,''))}</span></div></div></div>
+    ${k.length?`<ul class="mzl">${k.map(c=>`<li><button type="button" data-goto="${esc(c.id)}">${esc(c.nome)}</button><span class="n">${n(CNT.get(c.id)||0)}</span></li>`).join('')}</ul>`:''}</article>`).join('')
+    :'<p class="note">Nessuna materia corrisponde: prova un termine più generale.</p>';
 }
+{let tq;$('#mzQ')?.addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{MZ.q=e.target.value;renderMatCols()},150)});$('#mzOrd')?.addEventListener('change',e=>{MZ.ord=e.target.value;renderMatCols()})}
 function renderFonti(){
   /* stessi conteggi del menu e dell'archivio: solo gli atti delle materie fiscali, contabili e societarie */
   const D=DOCS.filter(d=>!d._alt),nAlt=DOCS.length-D.length;
@@ -1527,7 +1723,7 @@ function apriAtto(d){sel={...SEL0(),q:d.titolo.slice(0,80),altri:true};$('#q').v
 /* Indice ad albero: archivio/indice.json con due aree (fisco, lavoro), caricato alla prima apertura della sezione.
    Nodo compatto: [titolo, chiave, 0, figli?]. Indirizzo: #indice?a=lavoro&p=percorso/della/voce (a assente = fiscale) */
 const EX_AREE={fisco:'Fiscale',lavoro:'Lavoro'};
-let EXA={},EXALL=[],EX=null,EXN=[],EXP=new Map(),exArea='fisco',exAgg='',exCur=null,exQ='',exT=[],exLoading=null;const exOpen=new Set();
+let exLet='',EXA={},EXALL=[],EX=null,EXN=[],EXP=new Map(),exArea='fisco',exAgg='',exCur=null,exQ='',exT=[],exLoading=null;const exOpen=new Set();
 const EX_CHEV='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const EX_DOC='<svg class="exdoc" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9a.5.5 0 0 1-.5.5h-8.5A.5.5 0 0 1 3.5 14V2a.5.5 0 0 1 .5-.5zM9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const exPl=(n,s,p)=>`${n.toLocaleString('it-IT')} ${n===1?s:p}`;
@@ -1552,8 +1748,13 @@ function exSetArea(k){
   document.querySelectorAll('[data-exarea]').forEach(b=>{const on=b.dataset.exarea===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const nf=EXN.filter(n=>n.kids).length;
   $('#exAgg').textContent=`Area ${EX_AREE[k].toLowerCase()}${exAgg?`, struttura aggiornata al ${exAgg}`:''}: ${EX.length} cartelle principali, ${nf.toLocaleString('it-IT')} cartelle, ${(EXN.length-nf).toLocaleString('it-IT')} argomenti.`;
+  exAZ();
   {const C=$('#exChips');if(C)C.innerHTML=`<span class="achip"><strong>${EX.length}</strong> cartelle principali</span><span class="achip"><strong>${nf.toLocaleString('it-IT')}</strong> cartelle</span><span class="achip"><strong>${(EXN.length-nf).toLocaleString('it-IT')}</strong> argomenti</span>${exAgg?`<span class="achip mint">aggiornato al ${esc(exAgg)}</span>`:''}`}
 }
+const exIni=n=>norm(n.t).replace(/^[^a-z0-9]+/,'').charAt(0).toUpperCase();
+function exAZ(){const B=$('#exAZ');if(!B||!EX)return;const H=new Set(EX.map(exIni));if(exLet&&!H.has(exLet))exLet='';
+  B.innerHTML=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<button type="button" data-exlet="${l}" aria-pressed="${exLet===l}"${H.has(l)?'':' disabled'}>${l}</button>`).join('')+`<button type="button" class="tutte" data-exlet="" aria-pressed="${!exLet}">Tutte</button>`}
+$('#exAZ')?.addEventListener('click',e=>{const b=e.target.closest('[data-exlet]');if(!b||b.disabled)return;exLet=b.dataset.exlet;exAZ();exRenderTree()});
 function exHl(t){let h=esc(t);for(const x of exT)h=h.replace(new RegExp('('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');return h}
 function exRow(n,vis){
   const op=!!n.kids&&(exQ?true:exOpen.has(n.id)),cl=[n.kids?'':'leaf',exCur===n?'sel':''].join(' ').trim();
@@ -1562,7 +1763,7 @@ function exRow(n,vis){
   return h}
 function exRenderTree(){
   if(!EX)return;
-  if(!exQ){$('#exStat').textContent=`${EX.length} cartelle principali`;$('#exTree').innerHTML=EX.map(n=>exRow(n)).join('');return}
+  if(!exQ){const R=exLet?EX.filter(n=>exIni(n)===exLet):EX;$('#exStat').textContent=exLet?`${R.length} ${R.length===1?'cartella principale':'cartelle principali'} con la lettera ${exLet}`:`${EX.length} cartelle principali`;$('#exTree').innerHTML=R.map(n=>exRow(n)).join('');return}
   const vis=new Set();let hit=0;
   for(const n of EXN)if(exT.every(t=>n.lt.includes(t))){hit++;for(let p=n;p;p=p.parent)vis.add(p.id)}
   $('#exStat').textContent=hit?exPl(hit,'voce trovata','voci trovate'):'Nessuna voce corrisponde: prova un termine più generale';
@@ -1949,17 +2150,17 @@ document.addEventListener('submit',e=>{if(e.target.id!=='bnCF')return;e.preventD
   BN.sel=id;bnCSalva(c);bnCLista();bnConfronta();$('#bnCF').reset();$('#bnCid').value='';toast('Cliente salvato')});
 document.addEventListener('input',e=>{if(e.target.closest('.bnf')){BN.n=50;clearTimeout(bnRender.t);bnRender.t=setTimeout(bnRender,200)}});
 document.addEventListener('change',e=>{if(e.target.closest('.bnf')){BN.n=50;bnRender()}});
-const PG_GRUPPO={cruscotto:'Ogni giorno',chat:'Ogni giorno',scadenze:'Ogni giorno',indice:'Ogni giorno',archivio:'Consultazione',materie:'Consultazione',schede:'Consultazione',fonti:'Consultazione',strumenti:'Strumenti',utility:'Strumenti',bandi:'Strumenti',notiziario:'Aggiornamenti',novita:'Aggiornamenti',notizie:'Aggiornamenti'};
+const PG_GRUPPO={cruscotto:'Ogni giorno',chat:'Ogni giorno',scadenze:'Ogni giorno',indice:'Ogni giorno',archivio:'Consultazione',ultimi:'Consultazione',materie:'Consultazione',schede:'Consultazione',fonti:'Consultazione',strumenti:'Strumenti',utility:'Strumenti',bandi:'Strumenti',notiziario:'Aggiornamenti',novita:'Aggiornamenti',notizie:'Aggiornamenti'};
 function pgCrumb(v){const c=$('#pgCrumb');if(!c)return;const h=document.querySelector('#v-'+v+' h2.sec'),n=(document.querySelector('nav.tabs [aria-current]')?.textContent||h?.textContent||'').trim();c.children[0].textContent=PG_GRUPPO[v]||'Studio';c.children[2].textContent=n}
 document.addEventListener('click',e=>{if(!e.target.closest('#pgNew'))return;location.hash='archivio';setTimeout(()=>{$('#csTabS')?.click();$('.csbox')?.scrollIntoView({behavior:'smooth',block:'start'});$('#aq')?.focus({preventScroll:true})},80)});
 function route(){
   let ent=false;try{ent=localStorage.getItem('bdf-entrato')==='1'}catch{}
-  const SITO=typeof claude==='undefined',h=(location.hash||(SITO?'#cruscotto':ent?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','bandi','notizie','schede','archivio','materie','fonti','utility'].includes(h)?h:'indice';
+  const SITO=typeof claude==='undefined',h=(location.hash||(SITO?'#cruscotto':ent?'#indice':'#home')).slice(1).split('?')[0],v=['cruscotto','strumenti','home','chat','indice','novita','notiziario','scadenze','bandi','notizie','schede','archivio','ultimi','materie','fonti','utility'].includes(h)?h:'indice';
   if(SITO&&v==='home'){location.replace('./');return} /* sul sito la Home è la landing */
   if(SITO&&v==='chat'){const P=new URLSearchParams(location.hash.split('?')[1]||''),q=P.get('q'),art=P.get('art');location.replace('https://claude.ai/artifact/DbWXG7Xd5KBYe5gK3jKB5w#chat'+(art?'?art='+encodeURIComponent(art):q?'?q='+encodeURIComponent(q):''));return} /* e la Chat AI è quella della pagina su claude.ai */
   document.body.classList.toggle('home',v==='home');if(v!=='home')try{localStorage.setItem('bdf-entrato','1')}catch{}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);if(v==='bandi')bnApri();if(v==='scadenze')sdApri();
+  if(v==='indice')exApri();if(v==='cruscotto')setTimeout(renderCruscotto);if(v==='ultimi')ulRender();if(v==='bandi')bnApri();if(v==='scadenze')sdApri();
   document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='novita'?'notizie':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   pgCrumb(v);
   const nav=$('nav.tabs'),cur=nav.querySelector('[aria-current]');if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-16;
