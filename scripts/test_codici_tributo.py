@@ -134,6 +134,40 @@ class Elenco(unittest.TestCase):
         self.assertEqual(self.dati["senza"], ["d4"])
         self.assertEqual(self.dati["agg"], "2026-12-24")
 
+    def test_senza_tabelle_ufficiali_nessuna_riga_ufficiale(self):
+        self.assertNotIn("tabelle", self.dati)
+        self.assertEqual(self.cod["1632"][3], [])
+
+
+TABELLE = {"agg": "2026-12-24", "tabelle": {
+    "erel": {"nome": "Codici tributo erariali e regionali", "url": "https://ade/erel.xlsx", "data": "2026-11-24",
+             "codici": [["1001", "Erario", "D", "RITENUTE SU RETRIBUZIONI"], ["NRPP", "Erario", "E", "NOME UFFICIALE NRPP"]]},
+    "elide": {"nome": "F24 ELIDE", "url": "https://ade/elide.xlsx", "data": "2026-11-24",
+              "codici": [["1001", "Erario", "", "RITENUTE (ELIDE)"]]}}}
+
+
+class ConTabelleUfficiali(unittest.TestCase):
+    def setUp(self):
+        self.dati = costruisci(ATTI, lambda a: TESTI[a["k"]][a["id"]], oggi="2026-12-24", tabelle=TABELLE)
+        self.cod = {c[0]: c for c in self.dati["codici"]}
+
+    def test_codice_solo_nelle_tabelle_e_in_due_tabelle(self):
+        self.assertEqual(self.cod["1001"][2], [])
+        self.assertEqual([u[0] for u in self.cod["1001"][3]], ["erel", "elide"])
+        self.assertEqual(self.cod["1001"][1], "RITENUTE SU RETRIBUZIONI")
+
+    def test_nome_ufficiale_prima_delle_risoluzioni(self):
+        self.assertEqual(self.cod["NRPP"][1], "NOME UFFICIALE NRPP")
+        self.assertEqual([r[0] for r in self.cod["NRPP"][2]], ["d6"])
+
+    def test_codice_assente_dalle_tabelle(self):
+        self.assertEqual(self.cod["1632"][3], [])
+        self.assertEqual(self.cod["1632"][1], "Credito per famiglie numerose")
+
+    def test_dati_delle_tabelle_senza_elenco(self):
+        self.assertEqual(self.dati["tabelle"]["erel"], {"nome": "Codici tributo erariali e regionali",
+                                                        "url": "https://ade/erel.xlsx", "data": "2026-11-24", "n": 2})
+
 
 class Programma(unittest.TestCase):
     def test_main_scrive_il_file(self):
@@ -146,6 +180,19 @@ class Programma(unittest.TestCase):
             self.assertEqual(main([str(arch)]), 0)
             d = leggi(arch / "codici_tributo.json.gz.txt")
             self.assertIn("1632", [c[0] for c in d["codici"]])
+
+    def test_main_usa_le_tabelle_se_ci_sono(self):
+        with tempfile.TemporaryDirectory() as c:
+            arch = Path(c)
+            (arch / "testi").mkdir()
+            scrivi(arch / "atti.json.gz.txt", ATTI)
+            for k, v in TESTI.items():
+                scrivi(arch / "testi" / f"{k:03d}.json.gz.txt", v)
+            scrivi(arch / "tabelle_tributi.json.gz.txt", TABELLE)
+            self.assertEqual(main([str(arch)]), 0)
+            d = leggi(arch / "codici_tributo.json.gz.txt")
+            self.assertEqual(sorted(d["tabelle"]), ["elide", "erel"])
+            self.assertIn("1001", [c[0] for c in d["codici"]])
 
     def test_main_senza_archivio(self):
         with tempfile.TemporaryDirectory() as c:

@@ -462,7 +462,7 @@ label.busy{opacity:.6;pointer-events:none;cursor:progress}
 .chrevf textarea{min-height:70px}
 .fgres{margin:8px 0;font-size:14px;border-collapse:collapse}
 .fgres td,.fgres th{padding:3px 14px 3px 0;text-align:left}
-.atv{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}.atv .atc{display:flex;align-items:center;justify-content:space-between;gap:10px}.atv .atc b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--teal)}.atv h5{margin:4px 0 2px;font-size:15px}.atv .note{margin:2px 0}.atv details{margin:6px 0}.atv summary{cursor:pointer;font-size:13px;color:var(--teal)}.atv ul{margin:4px 0 0;padding-left:18px;font-size:13px}.atv h6{margin:8px 0 2px;font-size:12px;text-transform:uppercase;color:var(--mute)}.ctr{margin:4px 0 0;padding-left:18px;font-size:13px}.ctr li{margin:4px 0}.ctr .ctt,.ctr .ctd{display:block;color:var(--mute)}.ctr .ctd{font-style:italic}.ctsenza summary{cursor:pointer;font-size:13px;color:var(--teal)}.atsw{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin:6px 0}.atsw input{width:auto;min-height:0;margin:0}
+.atv{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}.atv .atc{display:flex;align-items:center;justify-content:space-between;gap:10px}.atv .atc b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--teal)}.atv h5{margin:4px 0 2px;font-size:15px}.atv .note{margin:2px 0}.atv details{margin:6px 0}.atv summary{cursor:pointer;font-size:13px;color:var(--teal)}.atv ul{margin:4px 0 0;padding-left:18px;font-size:13px}.atv h6{margin:8px 0 2px;font-size:12px;text-transform:uppercase;color:var(--mute)}.ctr{margin:4px 0 0;padding-left:18px;font-size:13px}.ctr li{margin:4px 0}.ctr .ctt,.ctr .ctd{display:block;color:var(--mute)}.ctr .ctd{font-style:italic}.ctsenza summary{cursor:pointer;font-size:13px;color:var(--teal)}.ctu{margin:6px 0;padding:6px 8px;border-left:3px solid var(--teal);background:var(--tealbg);border-radius:6px;font-size:13px}.ctu .ctd{display:block;color:var(--mute);font-style:italic}.ctno{font-size:13px;color:var(--mute);margin:6px 0}.atsw{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin:6px 0}.atsw input{width:auto;min-height:0;margin:0}
 .chdlg{overflow-x:hidden}.chdlg .row input{min-width:0;flex:1 1 160px!important}
 .stlist label{min-width:0}.stlist label span{min-width:0;overflow-wrap:anywhere}
 .chtit{min-width:0}.chagg{margin:2px 0 0;font-size:12px;color:var(--mute)}.chagg.vecchia{color:var(--warn)}
@@ -2311,7 +2311,7 @@ const ST_INFO={
  simforf:['Regimi','Imposta sostitutiva e contributi del regime forfetario, con il coefficiente di redditività del codice ATECO (allegato 4 L. 190/2014).'],
  forford:['Regimi','Confronta imposte e contributi tra regime forfetario e regime ordinario sugli stessi ricavi (artt. 11 e 13 TUIR).'],
  pivacf:['Verifiche e documenti','Controlla la correttezza formale di partita IVA e codice fiscale. Il controllo avviene nel browser: i dati non escono dalla pagina.'],
- tributi:['Consultazione','Cerca un codice tributo F24 per numero o per parole: denominazione e risoluzioni dell\'Agenzia delle Entrate che lo istituiscono, lo rinominano o lo sopprimono, aggiornato ogni notte dall\'archivio.'],
+ tributi:['Consultazione','Cerca un codice tributo F24 per numero o per parole: descrizione ufficiale dalle tabelle dell\'Agenzia delle Entrate e risoluzioni che lo istituiscono, lo rinominano o lo sopprimono, aggiornato ogni notte.'],
  ateco:['Consultazione','Cerca un codice ATECO 2025 per numero o per parole: descrizione, divisione, sezione e note «Include» ed «Esclude», dall\'archivio della banca dati.'],
  iban:['Verifiche e documenti','Controlla la correttezza formale di un IBAN. Il controllo avviene nel browser: i dati non escono dalla pagina e non vengono salvati.'],
  fatturael:['Verifiche e documenti','Apre una fattura elettronica (.xml o .p7m) e la mostra in forma leggibile, da stampare o salvare in PDF con l\'intestazione dello studio.']};
@@ -4425,34 +4425,50 @@ const CTB={d:null,corsa:null,q:'',n:40};
 function ctbCarica(){if(!CTB.corsa)CTB.corsa=getJSON('archivio/codici_tributo.json.gz.txt').then(d=>{
   if(!d||!Array.isArray(d.codici)||!d.atti)throw new Error('vuoto');
   const pul=x=>' '+norm(x).replace(/[^a-z0-9]+/g,' ');
-  for(const c of d.codici){c.nc=pul(c[1]+' '+c[2].map(r=>r[1]).join(' '));c.nt=pul(c[2].map(r=>(d.atti[r[0]]||[])[3]||'').join(' '))}
+  for(const c of d.codici){const U=c[3]||[];c.nc=pul(c[1]+' '+c[2].map(r=>r[1]).join(' ')+' '+U.map(u=>u[3]+' '+u[1]).join(' '));c.nt=pul(c[2].map(r=>(d.atti[r[0]]||[])[3]||'').join(' '))}
   CTB.d=d}).catch(e=>{CTB.corsa=null;throw e});
   return CTB.corsa}
 function ctbCerca(q){const raw=q.trim(),C=CTB.d?CTB.d.codici:[];if(!raw)return[];
   if(/^[0-9A-Za-z]{1,4}$/.test(raw)&&/\d/.test(raw)){const c=raw.toUpperCase();return C.filter(x=>x[0].startsWith(c))}
   if(/^[A-Za-z]{4}$/.test(raw)){const c=raw.toUpperCase(),e=C.filter(x=>x[0]===c);if(e.length)return e}
   const W=norm(raw).replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean).map(w=>' '+w),a=C.filter(x=>W.every(w=>x.nc.includes(w))),A=new Set(a);
-  return[...a,...C.filter(x=>!A.has(x)&&W.every(w=>(x.nc+x.nt).includes(w)))]}
+  const pr=x=>(x[3]&&x[3].length)?0:1,o=v=>v.sort((x,y)=>pr(x)-pr(y));  /* prima i codici delle tabelle ufficiali */
+  return[...o(a),...o(C.filter(x=>!A.has(x)&&W.every(w=>(x.nc+x.nt).includes(w))))]}
 function ctbRis(id){const a=CTB.d.atti[id]||[],u=safeUrl(a[2]),t=`Ris. n. ${a[0]||'?'} del ${fmtD(a[1])}`;
   return u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} <span aria-hidden="true">↗</span></a>`:esc(t)}
 const ctbUguale=x=>norm(x).replace(/[^a-z0-9]/g,'');
-function ctbVoce(c){const R=c[2],riga=r=>{const a=CTB.d.atti[r[0]]||[],tit=String(a[3]||'');
+/* modalità di utilizzo come spiegate nelle note delle tabelle dell'Agenzia */
+function ctbUso(m){const s=String(m||'').replace(/\s+/g,''),b=s.replace(/\(C\)/i,''),t={D:'solo per versare imposte a debito',R:'solo per usare crediti in compensazione',E:'sia per versare a debito sia per crediti in compensazione'}[b];
+  return(t||(s?'modalità di utilizzo '+s:''))+(/\(C\)/i.test(s)?' (solo presso l\'agente della riscossione competente)':'')}
+function ctbTab(id){const T=(CTB.d.tabelle||{})[id]||{},u=safeUrl(T.pagina||''),n=esc(T.nome||id);
+  return(u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} <span aria-hidden="true">↗</span></a>`:n)+(T.data?` (aggiornamento del ${fmtD(T.data)})`:'')}
+const CTB_TAB={erel:'erariali e regionali',elide:'F24 ELIDE','36bis':'controlli 36-bis/36-ter',locali:'IMU e tributi locali'};
+const ctbMancano=()=>Object.keys(CTB_TAB).filter(k=>!(CTB.d.tabelle||{})[k]);
+function ctbVoce(c){const R=c[2],U=c[3]||[],riga=r=>{const a=CTB.d.atti[r[0]]||[],tit=String(a[3]||'');
     return `<li>${ctbRis(r[0])}<span class="ctt">${esc(tit)}</span>${r[1]&&ctbUguale(r[1])!==ctbUguale(c[1])?`<span class="ctd">Denominazione in questa risoluzione: «${esc(r[1])}»</span>`:''}</li>`};
+  const uff=U.map(u=>{const uso=ctbUso(u[2]);return `<p class="ctu">Tabella ufficiale: ${ctbTab(u[0])}${u[1]?` · ${esc(u[1])}`:''}${uso?` · si usa ${esc(uso)}`:''}${ctbUguale(u[3])!==ctbUguale(c[1])?`<span class="ctd">Descrizione in questa tabella: «${esc(u[3])}»</span>`:''}</p>`}).join('');
+  const M=ctbMancano(),ci=Object.keys(CTB_TAB).filter(k=>!M.includes(k)).map(k=>CTB_TAB[k]).join(', ');
+  const assente=!U.length&&CTB.d.tabelle?(M.length?`<p class="ctno">Non compare nelle tabelle dell'Agenzia disponibili oggi (${esc(ci)}). Manca la tabella ${esc(M.map(k=>'«'+CTB_TAB[k]+'»').join(', '))}, che oggi non è stato possibile scaricare: controlla sul sito dell'Agenzia delle Entrate.</p>`
+    :'<p class="ctno">Non compare nelle tabelle dell\'Agenzia scaricate (erariali e regionali, F24 ELIDE, controlli 36-bis/36-ter, IMU e tributi locali). Può essere un codice soppresso oppure un codice dei modelli F24 EP o F24 Accise, che qui non sono compresi: verifica nella risoluzione.</p>'):'';
+  const ris=R.length?`<p class="note">${R.length===1?'Citato in 1 risoluzione':`Citato in ${R.length} risoluzioni, dalla più recente`}. Leggi titolo e testo della risoluzione per sapere se il codice è stato istituito, rinominato o soppresso.</p>
+    <ul class="ctr">${R.slice(0,4).map(riga).join('')}</ul>${R.length>4?`<details><summary>Altre ${R.length-4} risoluzioni</summary><ul class="ctr">${R.slice(4).map(riga).join('')}</ul></details>`:''}`
+    :'<p class="ctno">Nessuna risoluzione dell\'archivio (dal 2010) cita questo codice.</p>';
   return `<article class="atv"><div class="atc"><b>${esc(c[0])}</b><button type="button" class="ghost sm" data-ctcopia="${esc(c[0])}">Copia il codice</button></div>
-    <h5>${c[1]?esc(c[1]):'<span class="note">Denominazione non riportata nei testi dell\'archivio: leggi la risoluzione.</span>'}</h5>
-    <p class="note">${R.length===1?'Citato in 1 risoluzione':`Citato in ${R.length} risoluzioni, dalla più recente`}. Leggi titolo e testo della risoluzione per sapere se il codice è stato istituito, rinominato o soppresso.</p>
-    <ul class="ctr">${R.slice(0,4).map(riga).join('')}</ul>${R.length>4?`<details><summary>Altre ${R.length-4} risoluzioni</summary><ul class="ctr">${R.slice(4).map(riga).join('')}</ul></details>`:''}</article>`}
+    <h5>${c[1]?esc(c[1]):'<span class="note">Denominazione non riportata nei testi dell\'archivio: leggi la risoluzione.</span>'}</h5>${uff}${assente}${ris}</article>`}
 function ctbSenza(){const S=CTB.d.senza||[];if(!S.length)return'';
   return `<details class="ctsenza mt8"><summary>${S.length} risoluzioni sui codici tributo da cui non riesco a ricavare i codici: consultale direttamente</summary><ul class="ctr">${S.map(id=>`<li>${ctbRis(id)}<span class="ctt">${esc(String((CTB.d.atti[id]||[])[3]||''))}</span></li>`).join('')}</ul></details>`}
+function ctbInfo(){const ult=Object.entries(CTB.d.atti).sort((x,y)=>String(y[1][1]).localeCompare(String(x[1][1])))[0],T=CTB.d.tabelle;
+  const ris=`${Number(CTB.d.n||0).toLocaleString('it-IT')} risoluzioni${ult?` (la più recente: ${ctbRis(ult[0])})`:''}`;
+  if(!T)return `<p class="note">${CTB.d.codici.length.toLocaleString('it-IT')} codici da ${ris}. Le tabelle ufficiali dell'Agenzia non sono ancora disponibili: si aggiungono con l'aggiornamento notturno.</p>`;
+  return `<p class="note">${CTB.d.codici.length.toLocaleString('it-IT')} codici dalle tabelle ufficiali dell'Agenzia delle Entrate e da ${ris}.</p><details class="ctsenza"><summary>Tabelle dell'Agenzia usate</summary><ul class="ctr">${Object.keys(T).map(k=>`<li>${ctbTab(k)}<span class="ctt">${Number(T[k].n||0).toLocaleString('it-IT')} codici${T[k].controllata||T[k].letta?` · controllata il ${fmtD(T[k].controllata||T[k].letta)}`:''}</span></li>`).join('')}</ul></details>${ctbMancano().length?`<p class="note">Oggi non è stato possibile scaricare la tabella ${esc(ctbMancano().map(k=>'«'+CTB_TAB[k]+'»').join(', '))}: i suoi codici mancano finché non torna disponibile.</p>`:''}`}
 function ctbDisegna(){const o=$('#ctbOut');if(!o||!CTB.d)return;
-  const ult=Object.entries(CTB.d.atti).sort((x,y)=>String(y[1][1]).localeCompare(String(x[1][1])))[0];
-  const info=`<p class="note">${CTB.d.codici.length.toLocaleString('it-IT')} codici da ${Number(CTB.d.n||0).toLocaleString('it-IT')} risoluzioni${ult?` · la più recente: ${ctbRis(ult[0])}`:''}</p>`;
-  if(!CTB.q.trim()){o.innerHTML=info+'<p class="note">Scrivi un codice (per esempio 6830) o alcune parole (per esempio “superbonus” o “ravvedimento IMU”).</p>'+ctbSenza();return}
+  const info=ctbInfo();
+  if(!CTB.q.trim()){o.innerHTML=info+'<p class="note">Scrivi un codice (per esempio 6830 o 3918) o alcune parole (per esempio “superbonus” o “ravvedimento IMU”).</p>'+ctbSenza();return}
   const R=ctbCerca(CTB.q);
   o.innerHTML=R.length?`${info}<p class="note" role="status"><b>${R.length.toLocaleString('it-IT')}</b> ${R.length===1?'codice trovato':'codici trovati'}${R.length>CTB.n?`, ne mostro ${CTB.n}`:''}</p>${R.slice(0,CTB.n).map(ctbVoce).join('')}${R.length>CTB.n?'<div class="row mt8"><button type="button" class="ghost" data-ctpiu="1">Mostra altri codici</button></div>':''}`
-    :`${info}<p class="note" role="status">Nessun codice trovato. Prova con meno parole o con le prime cifre del codice. Il codice può mancare perché è stato istituito prima del 2010 oppure perché non è stato riconosciuto nel testo di una risoluzione: controlla le tabelle dell'Agenzia delle Entrate e le risoluzioni qui sotto.</p>${ctbSenza()}`}
+    :`${info}<p class="note" role="status">Nessun codice trovato. Prova con meno parole o con le prime cifre del codice. ${CTB.d.tabelle?'Qui non ci sono i codici dei modelli F24 EP e F24 Accise né le causali INPS e degli altri enti: cercali nelle tabelle dell\'Agenzia delle Entrate.':'Il codice può mancare perché è stato istituito prima del 2010 oppure perché non è stato riconosciuto nel testo di una risoluzione: controlla le tabelle dell\'Agenzia delle Entrate e le risoluzioni qui sotto.'}</p>${ctbSenza()}`}
 function vistaTributi(b,t){t.textContent='Codici tributo F24';
-  b.innerHTML=`<div class="stcard"><h4>Cerca un codice tributo</h4><p class="note">Codici tributo istituiti, rinominati o soppressi con le risoluzioni dell'Agenzia delle Entrate presenti nell'archivio, dal 2010 a oggi. L'elenco si rifà ogni notte con le risoluzioni nuove. Mancano i codici istituiti prima del 2010 e le denominazioni sono ricavate in automatico dai testi: prima di usare un codice leggi la risoluzione più recente.</p>
+  b.innerHTML=`<div class="stcard"><h4>Cerca un codice tributo</h4><p class="note">Descrizioni ufficiali dalle tabelle dei codici tributo dell'Agenzia delle Entrate (erariali e regionali, F24 ELIDE, controlli 36-bis/36-ter, IMU e tributi locali), controllate ogni notte, insieme alle risoluzioni dell'archivio (dal 2010) che istituiscono, rinominano o sopprimono i codici. Non sono compresi i modelli F24 EP e F24 Accise. Prima di usare un codice leggi la risoluzione più recente.</p>
     <div class="stform"><label>Codice o parole<input type="search" id="ctbQ" value="${esc(CTB.q)}" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Es. 6830 oppure superbonus, ravvedimento"></label></div>
     <div id="ctbOut" aria-live="polite"><p class="note">Carico i codici tributo…</p></div></div>`;
   const q=$('#ctbQ');

@@ -8,6 +8,11 @@ Per ogni codice: la denominazione più recente trovata nei testi e tutte le riso
 (anche quelle di soppressione o di ridenominazione), dalla più recente. Lo stato del codice (in uso,
 soppresso, rinominato) non viene calcolato: si legge dal titolo delle risoluzioni.
 
+Se c'è archivio/tabelle_tributi.json.gz.txt (le tabelle ufficiali dell'Agenzia, scritte da tabelle_tributi.py),
+ogni codice riceve anche le righe ufficiali [tabella, tipo tributo, modalità, descrizione] e la descrizione
+ufficiale diventa il nome principale; entrano anche i codici presenti solo nelle tabelle. Senza quel file
+il risultato resta quello delle sole risoluzioni.
+
 Lancio: python scripts/codici_tributo.py <cartella archivio>
 """
 import base64
@@ -19,6 +24,7 @@ import sys
 from pathlib import Path
 
 NOME_FILE = "codici_tributo.json.gz.txt"
+FILE_TABELLE = "tabelle_tributi.json.gz.txt"
 MAX_DESCR = 700
 
 # codice tra virgolette: 4 caratteri, lettere maiuscole e cifre ("6830", "PF11", "994I"); di sole lettere ("NRPP", "TEFA")
@@ -108,9 +114,10 @@ def _dopo_codice_tributo(testo: str) -> set:
             or (re.search(r"\d", m.group(1)) and re.search(r"[A-Z]", m.group(1)))}
 
 
-def costruisci(atti: list, testo_di, oggi: str | None = None) -> dict:
-    """Dati del file: atti {id: [num, data, url, titolo]}, codici [[codice, denominazione, [[id, denominazione], …]]],
-    senza [id delle risoluzioni da cui non si ricava nessun codice]."""
+def costruisci(atti: list, testo_di, oggi: str | None = None, tabelle: dict | None = None) -> dict:
+    """Dati del file: atti {id: [num, data, url, titolo]}, codici [[codice, denominazione, [[id, denominazione], …],
+    [[tabella, tipo, modalità, descrizione], …]]], senza [id delle risoluzioni da cui non si ricava nessun codice],
+    tabelle {id: {nome, url, pagina, data, letta, n}} (solo se ci sono le tabelle ufficiali)."""
     scelti = [a for a in atti if a.get("fonte") == "ade"
               and re.search(r"codic[ei] tribut", f"{a.get('titolo', '')} {a.get('sintesi', '')}", re.I)]
     scelti.sort(key=lambda a: (a.get("data") or "", a["id"]), reverse=True)
@@ -129,10 +136,22 @@ def costruisci(atti: list, testo_di, oggi: str | None = None) -> dict:
             senza.append(aid)
         for c in sorted(citati):
             rif.setdefault(c, []).append([aid, definiti[aid].get(c, "")])
-    codici = [[c, next((d for _, d in r if d), ""), r] for c, r in sorted(rif.items())]
-    return {"agg": oggi or datetime.date.today().isoformat(), "n": len(scelti),
+    uff: dict = {}
+    for tid, tab in ((tabelle or {}).get("tabelle") or {}).items():
+        for cod, tipo, mod, descr in tab.get("codici", []):
+            uff.setdefault(cod, []).append([tid, tipo, mod, descr])
+    codici = []
+    for c in sorted(set(rif) | set(uff)):
+        r, u = rif.get(c, []), uff.get(c, [])
+        nome = u[0][3] if u else next((d for _, d in r if d), "")
+        codici.append([c, nome, r, u])
+    dati = {"agg": oggi or datetime.date.today().isoformat(), "n": len(scelti),
             "atti": {a["id"]: [a.get("num", ""), a.get("data", ""), a.get("url", ""), a.get("titolo", "")] for a in scelti},
             "codici": codici, "senza": senza}
+    if uff:
+        dati["tabelle"] = {tid: {**{k: v for k, v in tab.items() if k != "codici"}, "n": len(tab.get("codici", []))}
+                           for tid, tab in tabelle["tabelle"].items()}
+    return dati
 
 
 def _leggi(p: Path):
@@ -158,7 +177,14 @@ def main(argv=None) -> int:
             blocchi[k] = _leggi(p) if p.is_file() else {}
         return blocchi[k].get(a["id"], [])
 
-    dati = costruisci(_leggi(fa), testo_di)
+    tabelle = None
+    ft = arch / FILE_TABELLE
+    if ft.is_file():
+        try:
+            tabelle = _leggi(ft)
+        except Exception as e:
+            print(f"::warning::tabelle ufficiali dei codici tributo illeggibili ({e}): uso solo le risoluzioni")
+    dati = costruisci(_leggi(fa), testo_di, tabelle=tabelle)
     if not dati["codici"]:
         print("! nessun codice tributo trovato: file non scritto")
         return 1
@@ -167,6 +193,13 @@ def main(argv=None) -> int:
     con = sum(1 for c in dati["codici"] if c[1])
     print(f"{len(dati['codici'])} codici tributo ({con} con denominazione) da {dati['n']} risoluzioni; "
           f"{len(dati['senza'])} risoluzioni senza codici leggibili -> {arch / NOME_FILE}")
+    if "tabelle" in dati:
+        solo_uff = sum(1 for c in dati["codici"] if c[3] and not c[2])
+        solo_ris = sum(1 for c in dati["codici"] if c[2] and not c[3])
+        entrambi = sum(1 for c in dati["codici"] if c[2] and c[3])
+        elenco = ", ".join(f"{k} {v['n']}" for k, v in dati["tabelle"].items())
+        print(f"tabelle ufficiali: {elenco}; "
+              f"codici solo nelle tabelle {solo_uff}, solo nelle risoluzioni {solo_ris}, in entrambe {entrambi}")
     return 0
 
 
