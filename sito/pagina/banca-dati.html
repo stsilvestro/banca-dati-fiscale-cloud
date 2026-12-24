@@ -6,7 +6,7 @@
 <title>Banca dati fiscale di studio</title>
 <meta name="claude:search" content="Banca dati fiscale di uno studio commercialista, con una schermata d'ingresso che la presenta: archivio di norme e prassi ufficiali con ricerca, indice per materie, notizie quotidiane, novità della settimana, scadenze fiscali, schede operative e chat AI con le fonti. Fascia d'ingresso blu notte, poi cruscotto con menu laterale e schede bianche.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* STILE: cruscotto — menu laterale blu notte, fondo lavanda chiaro, contenuti in schede bianche arrotondate,
    accento indaco-viola (#4f46e5 → #7c3aed) per la voce attiva, i comandi e i riquadri principali.
@@ -1355,6 +1355,72 @@ body:not(.home) main #v-schede .slist>li{position:relative;padding-left:3.7rem!i
   body:not(.home) main #v-schede .slist>li{padding-left:1rem!important}
   #v-schede .slist>li::before{display:none}
 }
+/* IL QUOTIDIANO DELLO STUDIO: versione di stampa / PDF in formato quotidiano (prima pagina + articoli su due colonne) */
+#rvStampa{display:none}
+@media print{
+body.rvp>:not(#rvStampa){display:none!important}
+html:has(body.rvp){background:#fff!important}
+body.rvp{background:#fff!important;margin:0!important;padding:0!important}
+body.rvp #rvStampa{display:block!important;page:rvs;font:400 9.6pt/1.5 Inter,system-ui,sans-serif;color:#1f2937;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rvStampa *{box-sizing:border-box}
+#rvStampa a{color:inherit;text-decoration:none}
+#rvStampa svg{display:block;fill:none;stroke:#2563eb;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#rvStampa .rvs-p1{min-height:274mm;display:flex;flex-direction:column;break-after:page}
+#rvStampa .rvs-strip{display:flex;justify-content:space-between;font:600 7.2pt Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#475569;padding-bottom:2.5mm;border-bottom:.3mm solid #cbd5e1}
+#rvStampa .rvs-mast{text-align:center;padding:6mm 0 3.5mm;border-bottom:.9mm solid #2563eb}
+#rvStampa .rvs-m1{display:inline-flex;align-items:flex-start;gap:3mm;font:800 46pt/1 Inter,sans-serif;letter-spacing:-.025em;color:#2563eb}
+#rvStampa .rvs-m1 span{color:#0f172a}
+#rvStampa .rvs-m1 svg{width:10mm;height:10mm;margin-top:1mm;stroke-width:3}
+#rvStampa .rvs-m2{font:700 17pt/1.2 "Source Serif 4",Georgia,serif;letter-spacing:.34em;color:#0f172a;margin-top:2mm;padding-left:.34em}
+#rvStampa .rvs-line{display:flex;justify-content:space-between;align-items:center;gap:4mm;font-size:8.6pt;color:#334155;padding:2.5mm 0;border-bottom:.3mm solid #cbd5e1}
+#rvStampa .rvs-pill{border:.3mm solid #86efac;background:#f0fdf4;color:#15803d;border-radius:2mm;padding:1mm 2.5mm;font:600 7.4pt Inter,sans-serif;white-space:nowrap}
+#rvStampa .rvs-hero{margin-top:5mm;background:#f1f5f9;border-radius:2mm;padding:6mm 7mm}
+#rvStampa .rvs-heroG{display:grid;grid-template-columns:1fr 46mm;gap:6mm;align-items:start}
+#rvStampa .rvs-lab{margin:0 0 2mm;font:700 8.4pt Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#rvStampa .rvs-lab b{color:#1e3a8a}#rvStampa .rvs-lab i{font-style:normal;color:#16a34a}
+#rvStampa .rvs-hero h1{font:700 27pt/1.1 "Source Serif 4",Georgia,serif;color:#0b1220;margin:0 0 3mm;letter-spacing:-.01em}
+#rvStampa .rvs-sub{font-size:11pt;line-height:1.4;color:#1f2937;margin:0 0 4mm}
+#rvStampa .rvs-ill{background:#fff;border:.3mm solid #dbeafe;border-radius:2mm;padding:3mm}
+#rvStampa .rvs-ill svg{width:100%;height:auto}
+#rvStampa .rvs-temi{background:#fff;border:.3mm solid #cbd5e1;border-left:1.2mm solid #2563eb;border-radius:1.5mm;padding:3mm 4.5mm}
+#rvStampa .rvs-temi p{margin:0 0 1.5mm;font:700 9.5pt Inter,sans-serif;color:#1e40af}
+#rvStampa .rvs-temi ul{margin:0;padding-left:4mm}#rvStampa .rvs-temi li{margin:.6mm 0;font-size:9pt}#rvStampa .rvs-temi li::marker{color:#2563eb}
+#rvStampa .rvs-cont{margin:3mm 0 0;font-size:8pt;color:#64748b}
+#rvStampa .rvs-band{margin-top:5mm;background:#f1f5f9;border-top:.3mm solid #cbd5e1;border-bottom:.3mm solid #cbd5e1;padding:3.5mm 5mm;font:700 12pt/1.3 Inter,sans-serif;color:#0f172a}
+#rvStampa .rvs-band b{color:#1e3a8a;text-transform:uppercase;font-size:10.5pt;letter-spacing:.03em}
+#rvStampa .rvs-tre{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5mm;border-top:.3mm solid #cbd5e1;padding-top:4mm}
+#rvStampa .rvs-tre article{padding:0 4mm;border-left:.3mm solid #cbd5e1}#rvStampa .rvs-tre article:first-child{border-left:0;padding-left:0}
+#rvStampa .rvs-tre article:last-child{padding-right:0}
+#rvStampa .rvs-cr{display:flex;align-items:center;gap:2.5mm;margin:0 0 2mm;font:700 7.6pt Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#16a34a}
+#rvStampa .rvs-cr svg{width:13mm;height:10mm;flex:none}
+#rvStampa .rvs-tre h4{font:700 12.5pt/1.2 "Source Serif 4",Georgia,serif;margin:0 0 1.5mm;color:#0b1220}
+#rvStampa .rvs-tre .s{font-size:8.6pt;line-height:1.4;color:#334155;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+#rvStampa .rvs-anche{margin:4mm 0 0;font-size:8.4pt;color:#334155}
+#rvStampa .rvs-sp{flex:1;min-height:5mm}
+#rvStampa .rvs-foot{background:#0f1b33;color:#e2e8f0;border-radius:1.5mm;padding:4mm 5mm}
+#rvStampa .rvs-foot p{margin:0 0 2mm;font:700 8pt Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#rvStampa .rvs-chips{display:flex;gap:2.5mm;flex-wrap:wrap}
+#rvStampa .rvs-chips span{border:.3mm solid #334155;border-radius:1.5mm;padding:1mm 2.5mm;font-size:7.6pt;background:#16243f}
+#rvStampa .rvs-a{margin:0 0 6mm;padding-bottom:5mm;border-bottom:.3mm solid #cbd5e1}
+#rvStampa .rvs-a.rvs-big{border-bottom-width:.6mm}
+#rvStampa .rvs-ah{display:flex;justify-content:space-between;align-items:center;gap:4mm;margin-bottom:2mm;break-after:avoid}
+#rvStampa .rvs-ah .rvs-lab{margin:0}
+#rvStampa .rvs-a h2{font:700 21pt/1.13 "Source Serif 4",Georgia,serif;color:#0b1220;margin:0 0 2.5mm;letter-spacing:-.01em;break-after:avoid}
+#rvStampa .rvs-big h2{font-size:31pt;line-height:1.08}
+#rvStampa .rvs-som{font-size:11.5pt;line-height:1.4;color:#1f2937;margin:0 0 4mm;break-after:avoid}
+#rvStampa .rvs-big .rvs-som{font-size:13pt}
+#rvStampa .rvs-col{column-count:2;column-gap:7mm;column-rule:.3mm solid #e2e8f0;text-align:justify;hyphens:auto}
+#rvStampa .rvs-col p{margin:0 0 2.4mm;orphans:3;widows:3}
+#rvStampa .rvs-col>p:first-child::first-letter{float:left;font:700 34pt/.8 "Source Serif 4",Georgia,serif;color:#0b1220;margin:1.2mm 1.6mm 0 0}
+#rvStampa .rvs-col h5{font:700 11pt/1.25 Inter,sans-serif;color:#0f172a;margin:3.5mm 0 1.5mm;break-after:avoid;text-align:left}
+#rvStampa .rvs-col ul{break-inside:avoid;background:#f1f5f9;border:.3mm solid #cbd5e1;border-radius:2mm;padding:2.5mm 3mm 2.5mm 7mm;margin:0 0 3mm;text-align:left}
+#rvStampa .rvs-col li{margin:.8mm 0}#rvStampa .rvs-col li::marker{color:#2563eb}
+#rvStampa .rvs-fonti{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:3mm;padding-top:3mm;border-top:.3mm solid #e2e8f0;font-size:8.4pt;break-inside:avoid}
+#rvStampa .rvs-fonti.uno{grid-template-columns:1fr}
+#rvStampa .rvs-fh{margin:0 0 1mm;font:700 7.6pt Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1e40af}
+#rvStampa .rvs-fonti ul{margin:0;padding-left:4mm}#rvStampa .rvs-fonti li{margin:.5mm 0}#rvStampa .rvs-u{color:#64748b}
+#rvStampa .rvs-nota{font-size:7.8pt;color:#64748b;margin-top:2mm}
+}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
@@ -1708,6 +1774,7 @@ body:not(.home) main #v-schede .slist>li{position:relative;padding-left:3.7rem!i
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cdStampa" hidden></div>
+<div id="rvStampa" hidden></div>
 
 <script src="scadenze_studio.js"></script><script src="scadenze.js"></script><script src="calcoli_prospetto.js"></script><script src="calcoli_locazioni.js"></script><script src="calcoli_interessi.js"></script><script src="calcoli_iva.js"></script><script src="calcoli_imu.js"></script><script src="calcoli_irpef.js"></script><script src="calcoli_forfetario.js"></script><script src="calcoli_verifiche.js"></script>
 <script>
@@ -2718,7 +2785,7 @@ document.querySelector('#v-notiziario .seg').addEventListener('click',e=>{const 
 $('#nzPrev').addEventListener('click',()=>{NZ_OFF++;renderNotiziario()});
 $('#nzNext').addEventListener('click',()=>{if(NZ_OFF>0){NZ_OFF--;renderNotiziario()}});
 $('#nzIdx').addEventListener('click',e=>{const a=e.target.closest('a[data-nv]');if(!a)return;e.preventDefault();const s=document.getElementById(a.dataset.nv);if(s){s.scrollIntoView({behavior:RIDUCI.matches?'auto':'smooth'});s.querySelector('h3').setAttribute('tabindex','-1');s.querySelector('h3').focus({preventScroll:true})}});
-$('#nzPrint').addEventListener('click',()=>{document.body.classList.add('nzp');window.print()});
+$('#nzPrint').addEventListener('click',()=>{if(NZ_T==='g'&&rvStampa())return;document.body.classList.add('nzp');window.print()});
 addEventListener('afterprint',()=>document.body.classList.remove('nzp'));
 /* «Il Quotidiano dello Studio»: la rivista giornaliera scritta dall'agente AI (attività pianificata su claude.ai)
    dalle novità della banca dati. Prende il posto del pulsante «Giornaliero» del Notiziario.
@@ -2779,6 +2846,70 @@ async function renderRivista(){
     ${rub.map(g=>`<section class="rvrub" aria-label="${rvEsc(g.n)}">${g.n!=='In primo piano'?`<h3 class="rvrh">${rvEsc(g.n)}</h3>`:''}${g.a.map(([a,i])=>rvArticolo(a,i,u.data)).join('')}</section>`).join('')}
     <p class="rvnota">Articoli redatti con l'AI dalle fonti ufficiali della banca dati${u.redatto?' il '+rvEsc(rvGiorno(String(u.redatto).slice(0,10)))+' alle '+rvEsc(String(u.redatto).slice(11,16)):''}: da verificare sull'atto ufficiale prima di applicarli al caso concreto. Le notizie delle testate citate sono solo segnalazioni: l'articolo completo si legge sul sito della testata.</p></div>`}
 const rvNews=renderNotiziarioNews;
+/* Stampa / PDF della rivista in formato quotidiano: prima pagina con testata, primo piano e richiami,
+   poi gli articoli su due colonne. I disegni sono SVG fatti a mano (nessuna foto, nessun dato inventato). */
+const RVS_SVG=b=>`<svg viewBox="0 0 120 90" aria-hidden="true">${b}</svg>`;
+const RVS_ILL={
+  doc:RVS_SVG('<rect x="26" y="16" width="46" height="60" rx="5" fill="#eff6ff"/><rect x="36" y="9" width="46" height="60" rx="5" fill="#fff"/><path d="M45 23h28M45 32h28M45 41h20M45 50h24"/><circle cx="84" cy="60" r="13" fill="#dcfce7" stroke="#16a34a"/><path d="M93 69l10 10" stroke="#16a34a"/>'),
+  imp:RVS_SVG('<path d="M32 9h44v70l-6-4-7 4-7-4-7 4-7-4-10 4z" fill="#fff"/><path d="M41 23h26M41 32h26M41 41h16M41 54h10"/><circle cx="84" cy="56" r="16" fill="#dcfce7" stroke="#16a34a"/><path d="M77 63l14-14" stroke="#16a34a"/><circle cx="78" cy="50" r="2.4" fill="#16a34a" stroke="#16a34a"/><circle cx="90" cy="62" r="2.4" fill="#16a34a" stroke="#16a34a"/>'),
+  scad:RVS_SVG('<rect x="20" y="16" width="62" height="58" rx="6" fill="#fff"/><path d="M20 31h62M36 9v13M66 9v13"/><path d="M30 41h8M46 41h8M62 41h8M30 52h8M46 52h8M30 63h8M46 63h8" stroke="#93c5fd" stroke-width="5"/><path d="M62 52h8" stroke="#2563eb" stroke-width="5"/><circle cx="88" cy="62" r="15" fill="#dcfce7" stroke="#16a34a"/><path d="M88 53v9l6 4" stroke="#16a34a"/>'),
+  lav:RVS_SVG('<circle cx="44" cy="28" r="10" fill="#dbeafe"/><path d="M24 72c0-13 9-22 20-22s20 9 20 22z" fill="#dbeafe"/><circle cx="78" cy="33" r="9" fill="#dcfce7" stroke="#16a34a"/><path d="M60 72c0-11 8-19 18-19s18 8 18 19z" fill="#dcfce7" stroke="#16a34a"/><path d="M16 78h88"/>'),
+  bandi:RVS_SVG('<path d="M18 78h84"/><rect x="26" y="56" width="14" height="22" rx="2" fill="#dbeafe"/><rect x="48" y="44" width="14" height="34" rx="2" fill="#dbeafe"/><rect x="70" y="30" width="14" height="48" rx="2" fill="#2563eb"/><path d="M24 44l20-14 16 6 30-22" stroke="#16a34a"/><path d="M80 13h11v11" stroke="#16a34a"/>'),
+  news:RVS_SVG('<rect x="18" y="14" width="66" height="60" rx="5" fill="#fff"/><path d="M84 28h12v38a8 8 0 0 1-8 8H26" fill="#eff6ff"/><rect x="28" y="24" width="24" height="18" rx="2" fill="#dbeafe" stroke="none"/><path d="M58 26h18M58 34h18M58 42h12M28 52h48M28 61h48"/>')};
+const RVS_DB='<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="18" cy="9" rx="12" ry="4.5"/><path d="M6 9v20c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5V9M6 19c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5"/></svg>';
+function rvsTema(rub,t){
+  const R={'Imposte e IVA':'imp','Adempimenti e scadenze':'scad','Lavoro e previdenza':'lav','Agevolazioni e bandi':'bandi','Notizie in breve':'news'};
+  if(R[rub])return R[rub];t=String(t||'').toLowerCase();
+  if(/band|agevolaz|incentiv|credito d.imposta|transizione/.test(t))return'bandi';
+  if(/lavor|previden|inps|dipendent|pension/.test(t))return'lav';
+  if(/scadenz|adempiment|versament|dichiarazion|termin/.test(t))return'scad';
+  if(/\biva\b|impost|irpef|ires|irap|tribut|fattur/.test(t))return'imp';
+  return'doc'}
+const rvsDom=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
+function rvsArt(a,big){
+  const nf=(a.fonti||[]).length;
+  const fonti=(a.fonti||[]).map(f=>{const u=rvUrl(f.url);return`<li>${u?`<a href="${rvEsc(u)}">${rvEsc(f.titolo||u)}</a> <span class="rvs-u">${rvEsc(rvsDom(u))}</span>`:rvEsc(f.titolo)}</li>`}).join('');
+  const nz=(a.notizie||[]).map(n=>{const u=rvUrl(n.url);return u?`<li><a href="${rvEsc(u)}">${rvEsc(n.titolo)}</a>${n.testata?` <span class="rvs-u">${rvEsc(n.testata)}</span>`:''}</li>`:''}).join('');
+  return`<article class="rvs-a${big?' rvs-big':''}"><div class="rvs-ah"><p class="rvs-lab"><b>${rvEsc(a.rubrica)}</b>${big?' <i>• Approfondimento</i>':''}</p>${nf?`<span class="rvs-pill">${nf} ${nf===1?'fonte ufficiale':'fonti ufficiali'}</span>`:''}</div>
+    <h2>${rvEsc(a.titolo)}</h2>${a.sommario?`<p class="rvs-som">${rvEsc(a.sommario)}</p>`:''}
+    <div class="rvs-col">${rvTesto(a.testo)}</div>
+    ${fonti||nz?`<div class="rvs-fonti${fonti&&nz?'':' uno'}">${fonti?`<div><p class="rvs-fh">Fonti ufficiali</p><ul>${fonti}</ul></div>`:''}${nz?`<div><p class="rvs-fh">Ne parlano</p><ul>${nz}</ul></div>`:''}</div>`:''}</article>`}
+function rvStampa(){
+  const u=RV.cur,v=((RV.indice||{}).uscite||[])[NZ_OFF];if(!u||!v||u.data!==v.data||u.errore)return false;
+  const A=u.articoli||[],ip=A.findIndex(a=>a.rubrica==='In primo piano'),P=ip>=0?A[ip]:null,altri=A.filter((a,i)=>i!==ip);
+  const g=rvGiorno(u.data),G=g.charAt(0).toUpperCase()+g.slice(1),ora=u.redatto?String(u.redatto).slice(11,16):'';
+  const nf=A.reduce((s,a)=>s+(a.fonti||[]).length,0),cop=u.copertina||{},tit=cop.titolo||(P&&P.titolo)||'';
+  const temi=(cop.temi||[]).slice(0,6),t0=String(temi[0]||'').match(/^([^:]{2,40}):/);
+  const norm=s=>String(s||'').toLowerCase().replace(/\W+/g,'');
+  const band=P&&norm(P.titolo)!==norm(tit)?['In primo piano',P.titolo]:altri[3]?['Anche in questo numero',altri[3].titolo]:null;
+  const tre=altri.slice(0,3),resto=altri.slice(band&&band[0]!=='In primo piano'?4:3);
+  const p1=`<section class="rvs-p1">
+  <div class="rvs-strip"><span>Rivista giornaliera · Banca dati fiscale di studio</span><span>${u.numero?'Uscita n. '+rvEsc(u.numero):''}</span></div>
+  <header class="rvs-mast"><div class="rvs-m1"><span>IL</span> QUOTIDIANO ${RVS_DB}</div><div class="rvs-m2">DELLO STUDIO</div></header>
+  <div class="rvs-line"><span>${rvEsc(G)}${u.numero?' · Numero '+rvEsc(u.numero):''}${ora?' · Redatto alle '+rvEsc(ora):''}</span><span class="rvs-pill">Redatto con l'AI dalle fonti ufficiali · da verificare sull'atto</span></div>
+  <div class="rvs-hero"><div class="rvs-heroG"><div><p class="rvs-lab"><b>Primo piano</b>${t0?` <i>• ${rvEsc(t0[1])}</i>`:''}</p><h1>${rvEsc(tit)}</h1>${cop.sottotitolo?`<p class="rvs-sub">${rvEsc(cop.sottotitolo)}</p>`:''}</div>
+    <div class="rvs-ill">${RVS_ILL[rvsTema('',tit+' '+(P?P.titolo:''))]}</div></div>
+    ${temi.length?`<div class="rvs-temi"><p>I temi del giorno</p><ul>${temi.map(t=>{const m=String(t).match(/^([^:]{2,40}):\s*(.+)$/);return`<li>${m?`<b>${rvEsc(m[1])}:</b> ${rvEsc(m[2])}`:rvEsc(t)}</li>`}).join('')}</ul></div>`:''}
+    ${P?'<p class="rvs-cont">L\'approfondimento è a pagina 2</p>':''}</div>
+  ${band?`<div class="rvs-band"><b>${rvEsc(band[0])} ▪</b> ${rvEsc(band[1])}</div>`:''}
+  ${tre.length?`<div class="rvs-tre">${tre.map(a=>`<article><p class="rvs-cr">${RVS_ILL[rvsTema(a.rubrica,a.titolo)]}${rvEsc(a.rubrica)}</p><h4>${rvEsc(a.titolo)}</h4>${a.sommario?`<p class="s">${rvEsc(a.sommario)}</p>`:''}</article>`).join('')}</div>`:''}
+  ${resto.length?`<p class="rvs-anche"><b>Anche in questo numero:</b> ${resto.map(a=>rvEsc(a.titolo)).join(' · ')}</p>`:''}
+  <div class="rvs-sp"></div>
+  <footer class="rvs-foot"><p>Il Quotidiano dello Studio · rivista giornaliera della Banca dati fiscale di studio</p><div class="rvs-chips"><span>${A.length} ${A.length===1?'articolo':'articoli'} in questo numero</span><span>${nf} ${nf===1?'fonte ufficiale citata':'fonti ufficiali citate'}</span>${u.numero?`<span>Numero ${rvEsc(u.numero)}</span>`:''}</div></footer></section>`;
+  const corpo=(P?[[P,true]]:[]).concat(altri.map(a=>[a,false])).map(([a,b])=>rvsArt(a,b)).join('');
+  const nota=`<p class="rvs-nota">Articoli redatti con l'AI dalle fonti ufficiali della banca dati${u.redatto?' ('+rvEsc(g)+(ora?', ore '+rvEsc(ora):'')+')':''}: da verificare sull'atto ufficiale prima di applicarli al caso concreto. Le notizie delle testate citate sono solo segnalazioni: l'articolo completo si legge sul sito della testata.</p>`;
+  const s=$('#rvStampa');s.innerHTML=p1+corpo+nota;s.hidden=false;
+  const mb='font:600 7pt Inter,sans-serif;letter-spacing:.08em;color:#475569;vertical-align:bottom;padding-bottom:2mm;border-bottom:.3mm solid #cbd5e1';
+  let st=$('#rvsPage');if(!st){st=document.createElement('style');st.id='rvsPage';document.head.appendChild(st)}
+  st.textContent=`@media print{@page rvs{size:A4;margin:16mm 14mm 15mm;@top-left{content:"IL QUOTIDIANO DELLO STUDIO";${mb}}@top-center{content:${JSON.stringify(G.toUpperCase())};${mb}}@top-right{content:"PAGINA " counter(page);${mb}}@bottom-center{content:${JSON.stringify('Il Quotidiano dello Studio · '+G+" · Redatto con l'AI dalle fonti ufficiali: da verificare sull'atto")};font:500 6.8pt Inter,sans-serif;color:#64748b;vertical-align:top;padding-top:2mm;border-top:.3mm solid #cbd5e1}}
+@page rvs:first{margin:10mm 12mm;@top-left{content:none;border:0}@top-center{content:none;border:0}@top-right{content:none;border:0}@bottom-center{content:none;border:0}}}`;
+  RV.titoloPag=document.title;document.title=`Il Quotidiano dello Studio - ${u.data}`;
+  document.body.classList.add('rvp');
+  const F=['700 30px "Source Serif 4"','800 40px Inter','400 12px Inter','700 12px Inter'];
+  Promise.all(document.fonts?F.map(f=>document.fonts.load(f).catch(()=>{})):[]).then(()=>window.print());
+  return true}
+addEventListener('afterprint',()=>{if(!document.body.classList.contains('rvp'))return;document.body.classList.remove('rvp');
+  const s=$('#rvStampa');s.hidden=true;s.innerHTML='';if(RV.titoloPag){document.title=RV.titoloPag;RV.titoloPag=''}});
 function renderNotiziario(){$('#v-notiziario').classList.toggle('nzrv',NZ_T==='g');if(NZ_T==='g')return renderRivista();
   const lead=document.querySelector('#v-notiziario .lead');if(lead&&RV_LEAD_NEWS)lead.textContent=RV_LEAD_NEWS;return rvNews()}
 function rvChiedi(i){const a=(RV.cur?.articoli||[])[i];if(!a)return;
