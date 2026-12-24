@@ -66,6 +66,7 @@ const STRUMENTI = [
         giorni: { type: "integer", minimum: 1, description: "Facoltativo: solo le notizie degli ultimi N giorni" },
         testata: { type: "string", description: "Facoltativo: testata o parte del nome (es. FiscoOggi, Gazzetta Ufficiale)" },
         n: { type: "integer", minimum: 1, maximum: 20, description: "Quante notizie (predefinito 10)" },
+        salta: { type: "integer", minimum: 0, description: "Facoltativo: quante notizie saltare, per leggere le successive" },
         formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" per avere i dati strutturati (lo usa la pagina della banca dati); predefinito testo" },
       },
       required: ["parole"],
@@ -212,8 +213,9 @@ async function cercaNotizie(env, base, a) {
     hits.push([sc, r]);
   }
   hits.sort((x, y) => y[0] - x[0] || String(y[1][1]).localeCompare(String(x[1][1])));
-  const n = Math.min(Math.max(+a.n || 10, 1), 20), top = hits.slice(0, n).map(([, r]) => ({ id: r[0], data: r[1], testata: r[2], titolo: r[3], sintesi: r[4], url: r[5] }));
-  if (a.formato === "json") return JSON.stringify({ aggiornato: nz.aggiornato || "", giorni: nz.giorni || 0, trovate: hits.length, notizie: top });
+  const n = Math.min(Math.max(+a.n || 10, 1), 20), salta = Math.max(0, Math.floor(+a.salta) || 0);
+  const top = hits.slice(salta, salta + n).map(([, r]) => ({ id: r[0], data: r[1], testata: r[2], titolo: r[3], sintesi: r[4], url: r[5] }));
+  if (a.formato === "json") return JSON.stringify({ aggiornato: nz.aggiornato || "", giorni: nz.giorni || 0, trovate: hits.length, ...(salta ? { salta } : {}), notizie: top });
   if (!top.length) return `Nessuna notizia trovata per «${a.parole || ""}» (notizie degli ultimi ${nz.giorni || "—"} giorni, aggiornate al ${nz.aggiornato || "—"}).`;
   return `Notizie per «${a.parole || ""}»: ${hits.length} trovate (ultimi ${nz.giorni || "—"} giorni, aggiornate al ${nz.aggiornato || "—"}).\n\n` +
     top.map((x, i) => `${i + 1}. [${x.id}] ${x.titolo}\n   ${x.testata} · ${x.data}${x.sintesi ? "\n   " + x.sintesi : ""}${x.url ? "\n   Link: " + x.url : ""}`).join("\n\n");
