@@ -462,6 +462,7 @@ label.busy{opacity:.6;pointer-events:none;cursor:progress}
 .chrevf textarea{min-height:70px}
 .fgres{margin:8px 0;font-size:14px;border-collapse:collapse}
 .fgres td,.fgres th{padding:3px 14px 3px 0;text-align:left}
+.atv{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}.atv .atc{display:flex;align-items:center;justify-content:space-between;gap:10px}.atv .atc b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--teal)}.atv h5{margin:4px 0 2px;font-size:15px}.atv .note{margin:2px 0}.atv details{margin:6px 0}.atv summary{cursor:pointer;font-size:13px;color:var(--teal)}.atv ul{margin:4px 0 0;padding-left:18px;font-size:13px}.atv h6{margin:8px 0 2px;font-size:12px;text-transform:uppercase;color:var(--mute)}.atsw{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin:6px 0}.atsw input{width:auto;min-height:0;margin:0}
 .chdlg{overflow-x:hidden}.chdlg .row input{min-width:0;flex:1 1 160px!important}
 .stlist label{min-width:0}.stlist label span{min-width:0;overflow-wrap:anywhere}
 .chtit{min-width:0}.chagg{margin:2px 0 0;font-size:12px;color:var(--mute)}.chagg.vecchia{color:var(--warn)}
@@ -1583,6 +1584,7 @@ body.rvp #rvStampa{display:block!important;position:static;width:auto;page:rvs}
           <button type="button" class="chtool" data-tool="pivacf"><span aria-hidden="true">✓</span> Partita IVA e codice fiscale</button>
           <button type="button" class="chtool" data-tool="iban"><span aria-hidden="true">▤</span> Verifica IBAN</button>
           <button type="button" class="chtool" data-tool="fatturael"><span aria-hidden="true">🧾</span> Fattura elettronica</button>
+          <button type="button" class="chtool" data-tool="ateco"><span aria-hidden="true">🏷</span> Codici ATECO</button>
           <button type="button" class="chtool" data-tool="sintesi"><span aria-hidden="true">📝</span> Sintesi atti</button>
         </details>
       </aside>
@@ -2308,6 +2310,7 @@ const ST_INFO={
  simforf:['Regimi','Imposta sostitutiva e contributi del regime forfetario, con il coefficiente di redditività del codice ATECO (allegato 4 L. 190/2014).'],
  forford:['Regimi','Confronta imposte e contributi tra regime forfetario e regime ordinario sugli stessi ricavi (artt. 11 e 13 TUIR).'],
  pivacf:['Verifiche e documenti','Controlla la correttezza formale di partita IVA e codice fiscale. Il controllo avviene nel browser: i dati non escono dalla pagina.'],
+ ateco:['Consultazione','Cerca un codice ATECO 2025 per numero o per parole: descrizione, divisione, sezione e note «Include» ed «Esclude», dall\'archivio della banca dati.'],
  iban:['Verifiche e documenti','Controlla la correttezza formale di un IBAN. Il controllo avviene nel browser: i dati non escono dalla pagina e non vengono salvati.'],
  fatturael:['Verifiche e documenti','Apre una fattura elettronica (.xml o .p7m) e la mostra in forma leggibile, da stampare o salvare in PDF con l\'intestazione dello studio.']};
 const ST_CAT=['Imposte','Interessi e sanzioni','Locazioni','Regimi','Verifiche e documenti','Lavoro dello studio'],ST_CC={'Imposte':'c1','Interessi e sanzioni':'c5','Locazioni':'c3','Regimi':'c4','Verifiche e documenti':'c2','Lavoro dello studio':''};
@@ -4369,6 +4372,52 @@ function vistaIban(b,t){t.textContent='Verifica IBAN';
     <label>IBAN<input type="text" data-cd="ib.iban" value="${esc(CD.ib.iban)}" maxlength="42" autocomplete="off" spellcheck="false" placeholder="IT.."></label></div>
     <div id="cdOut" aria-live="polite">${cdIbanHtml()}</div>
     <p class="note">Lunghezza per Paese e cifre di controllo (modulo 97, standard ISO 13616) per i Paesi dell'area SEPA; per Italia e San Marino anche CIN, ABI, CAB e conto.</p></div>`}
+/* --- Codici ATECO 2025: ricerca nelle divisioni dell'archivio (schede ATECO e testi in archivio/testi) --- */
+const ATE={voci:null,corsa:null,q:'',n:40,tutti:false};
+const ATE_LIV={2:'Divisione',4:'Gruppo',5:'Classe',7:'Categoria',8:'Sottocategoria'};
+function atCarica(){if(!ATE.corsa)ATE.corsa=(async()=>{
+  for(let i=0;i<100&&!DOCS.length;i++)await new Promise(r=>setTimeout(r,300));
+  const L=DOCS.filter(d=>d.fonte==='ateco'&&d.k>=0);if(!L.length)throw new Error('vuoto');
+  const B=new Map();for(const k of new Set(L.map(d=>d.k)))B.set(k,await shard(k));
+  const V=[];
+  for(const d of L){const x=(B.get(d.k)||{})[d.id];if(!Array.isArray(x))continue;
+    const m=/^Sezione ([A-Z]) - (.+)$/.exec(d.sintesi||''),div=String(d.num||'').padStart(2,'0');
+    const url=/^https:\/\/ateco\.infocamere\.it\//.test(d.url||'')?d.url:'';
+    let cur=null,modo='';
+    for(const riga of x.map(s=>s[1]).join('\n').split('\n')){
+      const h=/^\s*(\d{2}(?:\.\d{1,2}){0,3})\s+(\S.*)$/.exec(riga),r=riga.trim();
+      if(h&&ATE_LIV[h[1].length]){cur={c:h[1],cifre:h[1].replace(/\./g,''),t:h[2].trim(),liv:ATE_LIV[h[1].length],div,sez:m?m[1]:'',sezN:m?m[2]:'',url,inc:[],esc:[],alt:[]};V.push(cur);modo='';continue}
+      if(!cur||!r)continue;
+      const i=/^Include\b:?\s*(.*)$/.exec(r),e=/^Esclude\b:?\s*(.*)$/.exec(r);
+      if(i){modo='inc';if(i[1])cur.inc.push(i[1])}else if(e){modo='esc';if(e[1])cur.esc.push(e[1])}else cur[modo||'alt'].push(r)}}
+  for(const v of V){v.nt=norm(v.c+' '+v.t);v.ni=norm(v.inc.join(' ')+' '+v.alt.join(' '))}
+  ATE.voci=V.sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:0)})().catch(e=>{ATE.corsa=null;throw e});
+  return ATE.corsa}
+function atCerca(q){const raw=q.trim();if(!raw||!ATE.voci)return[];
+  if(/^[\d.\s]+$/.test(raw)){const c=raw.replace(/\D/g,'');return c?ATE.voci.filter(v=>v.cifre.startsWith(c)):[]}
+  const W=norm(raw).split(/\s+/).filter(Boolean).map(w=>' '+w),ini=(t,w)=>(' '+t).includes(w),
+    intera=v=>W.every(w=>(' '+v.nt+' ').includes(w+' ')),a=ATE.voci.filter(v=>W.every(w=>ini(v.nt,w))).sort((x,y)=>intera(y)-intera(x)),A=new Set(a);
+  return[...a,...ATE.voci.filter(v=>!A.has(v)&&W.every(w=>ini(v.nt+' '+v.ni,w)))]}
+function atVoce(v){const lista=(t,l)=>l.length?`<h6>${t}</h6><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const note=lista('Include',v.inc)+lista('Esclude',v.esc)+lista('Altre note',v.alt);
+  return `<article class="atv"><div class="atc"><b>${esc(v.c)}</b><button type="button" class="ghost sm" data-atcopia="${esc(v.c)}">Copia il codice</button></div><h5>${esc(v.t)}</h5><p class="note">${esc(v.liv)}${v.sez?` · <span title="${esc(v.sezN)}">Sezione ${esc(v.sez)}</span>`:''} · Divisione ${esc(v.div)}</p>${note?`<details><summary>Include ed esclude</summary>${note}</details>`:''}${v.url?`<p class="note"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Divisione ${esc(v.div)} sul sito ufficiale <span aria-hidden="true">↗</span></a></p>`:''}</article>`}
+function atDisegna(){const o=$('#ateOut');if(!o)return;
+  if(!ATE.q.trim()){o.innerHTML='<p class="note">Scrivi un codice (per esempio 62.01) o alcune parole (per esempio “consulenza informatica”).</p>';return}
+  const T=atCerca(ATE.q),F=T.filter(v=>v.liv==='Sottocategoria'),R=ATE.tutti?T:F,altri=T.length-F.length;
+  const sw=altri?`<label class="atsw"><input type="checkbox" id="ateTutti"${ATE.tutti?' checked':''}> <span>Mostra anche divisioni, gruppi, classi e categorie (${altri.toLocaleString('it-IT')})</span></label>`:'';
+  o.innerHTML=R.length?`<p class="note" role="status"><b>${R.length.toLocaleString('it-IT')}</b> ${R.length===1?'risultato':'risultati'}${ATE.tutti?'':' a sei cifre'}${R.length>ATE.n?`, ne mostro ${ATE.n}`:''}</p>${sw}${R.slice(0,ATE.n).map(atVoce).join('')}${R.length>ATE.n?'<div class="row mt8"><button type="button" class="ghost" data-atpiu="1">Mostra altri risultati</button></div>':''}`
+    :`<p class="note" role="status">Nessun codice trovato${altri?' tra quelli a sei cifre':''}. Prova con meno parole o con la sola radice del codice. Alcuni codici delle classificazioni precedenti sono cambiati con l'ATECO 2025: la tabella di corrispondenza non è nell'archivio.</p>${sw}`}
+function vistaAteco(b,t){t.textContent='Codici ATECO';
+  b.innerHTML=`<div class="stcard"><h4>Cerca un codice ATECO 2025</h4><p class="note">Classificazione delle attività economiche ATECO 2025 (adottata dall'Agenzia delle Entrate con la risoluzione n. 24 dell'8 aprile 2025), così come è nell'archivio della banca dati. Prima di usare il codice su una pratica controlla la pagina ufficiale.</p>
+    <div class="stform"><label>Codice o parole<input type="search" id="ateQ" value="${esc(ATE.q)}" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Es. 62.01 oppure bar, consulenza informatica"></label></div>
+    <div id="ateOut" aria-live="polite"><p class="note">Carico la classificazione…</p></div></div>`;
+  const q=$('#ateQ');
+  q.addEventListener('input',()=>{ATE.q=q.value;ATE.n=40;atDisegna()});
+  $('#ateOut').addEventListener('change',e=>{if(e.target.id==='ateTutti'){ATE.tutti=e.target.checked;ATE.n=40;atDisegna()}});
+  $('#ateOut').addEventListener('click',async e=>{const c=e.target.closest('[data-atcopia]');
+    if(c){try{await navigator.clipboard.writeText(c.dataset.atcopia);toast('Codice '+c.dataset.atcopia+' copiato')}catch(err){toast('Copia non consentita in questa vista')}return}
+    if(e.target.closest('[data-atpiu]')){ATE.n+=40;atDisegna()}});
+  atCarica().then(atDisegna).catch(()=>{const o=$('#ateOut');if(o)o.innerHTML='<p class="note">Non riesco a caricare la classificazione ATECO dall\'archivio. Riprova tra poco.</p>'})}
 /* --- Fattura elettronica leggibile --- */
 const cdFeNum=v=>v===''?'':eur(+v),cdFeData=v=>v?v.split('-').reverse().join('/'):'';
 function cdFeSogg(s,tit){if(!s)return'';return`<div class="febox"><small>${tit}</small><b>${esc(s.nome||'n.d.')}</b>${s.piva?`<div>P.IVA ${esc(s.piva)}</div>`:''}${s.cf?`<div>C.F. ${esc(s.cf)}</div>`:''}${s.indirizzo?`<div>${esc(s.indirizzo)}</div>`:''}${s.regime?`<div>Regime ${esc(s.regime)}${FE_RF[s.regime]?' – '+esc(FE_RF[s.regime]):''}</div>`:''}</div>`}
@@ -4564,7 +4613,7 @@ $('#chDlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-cdp
   if(b.dataset.cdcarta!=null){stApri('carta');return}if(b.dataset.cdxls!=null){b.dataset.cdxls==='forford'?cdCfXls():cdRavXls();return}cdStampa(b.dataset.cdpdf)});
 
 /* ---- viste nuove della finestra degli strumenti ---- */
-function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,imu:vistaImu,irpef:vistaIrpef,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
+function stVistaNuova(v,b,t){const f={progetti:vistaPratiche,temi:vistaTemi,confronta:vistaConfronta,istat:vistaIstat,registro:vistaRegistro,interessi:vistaInteressi,ravvedimento:vistaRavvedimento,imu:vistaImu,irpef:vistaIrpef,iva:vistaIva,ritenuta:vistaRitenuta,simforf:vistaSimForf,forford:vistaForfOrd,pivacf:vistaPivaCf,iban:vistaIban,ateco:vistaAteco,fatturael:vistaFatturaEl,diffv:vistaDiffV,prove:vistaProve,valutazioni:vistaValutazioni,pareri:vistaPareri,analisi:vistaAnalisi,atti:vistaAtti,sintesi:vistaSintesi}[v];if(!f)return false;f(b,t);return true}
 $('#chDlgBody').addEventListener('input',e=>{
   const t=e.target.closest('[data-cft]');if(t){CF[t.dataset.cft].testo=t.value;return}
   const n=e.target.closest('[data-cfn]');if(n){CF[n.dataset.cfn].nome=n.value}
