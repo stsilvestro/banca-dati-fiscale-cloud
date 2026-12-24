@@ -146,6 +146,8 @@ jobs:
           rclone copy "$MOTORE" precedente --include "pagina_tabelle_calcoli.json" || true
           timeout 5m python scripts/tabelle_calcoli.py pubblica/archivio --precedente precedente/pagina_tabelle_calcoli.json \
             || echo "::warning::tabelle dei calcoli non aggiornate"
+          # codici tributo F24 ricavati dalle risoluzioni dell'archivio (nessun download: si rifà da zero ogni notte)
+          python scripts/codici_tributo.py pubblica/archivio || echo "::warning::codici tributo non preparati"
           # dati della pagina claude.ai per le attività pianificate in cloud (solo l'esportazione, prima dei file del sito)
           rm -rf pagina_drive && mkdir pagina_drive
           (cd pubblica && find archivio -type f | LC_ALL=C sort > ../pagina_drive/elenco.txt \

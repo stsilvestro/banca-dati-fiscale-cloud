@@ -65,6 +65,8 @@ jobs:
           mkdir -p pubblica/rivista && rclone copy "$MOTORE/rivista" pubblica/rivista --include "????-??-??.json" || echo "::warning::uscite della rivista non scaricate"
           python scripts/rivista.py indice pubblica/rivista || echo "::warning::elenco delle uscite della rivista non preparato"
           python scripts/mcp_indice.py pubblica/archivio pubblica/mcp-dati || { echo "::warning::indice del connettore MCP non preparato"; rm -rf pubblica/mcp-dati; }
+          # codici tributo F24 dalle risoluzioni dell'archivio (serve anche se l'archivio su Drive è di prima dello strumento)
+          python scripts/codici_tributo.py pubblica/archivio || echo "::warning::codici tributo non preparati"
           N=$(find pubblica -type f | wc -l); echo "File del sito: $N"; du -sh pubblica
           for f in index.html banca-dati.html archivio/base.json archivio/atti.json.gz.txt archivio/notizie.json.gz.txt archivio/indice.json; do
             [ -s "pubblica/$f" ] || { echo "::error::Manca $f: sito non pubblicato"; exit 1; }
