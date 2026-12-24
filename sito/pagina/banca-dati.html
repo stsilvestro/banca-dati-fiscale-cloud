@@ -1356,16 +1356,18 @@ body:not(.home) main #v-schede .slist>li{position:relative;padding-left:3.7rem!i
   #v-schede .slist>li::before{display:none}
 }
 /* IL QUOTIDIANO DELLO STUDIO: versione di stampa / PDF in formato quotidiano (prima pagina + articoli su due colonne) */
-#rvStampa{display:none}
+#rvStampa{display:none;font:400 9.6pt/1.5 Inter,system-ui,sans-serif;color:#1f2937;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rvStampa.rvs-mis{display:block;position:absolute;left:-10000px;top:0;width:182mm;background:#fff}
 @media print{
 body.rvp>:not(#rvStampa){display:none!important}
 html:has(body.rvp){background:#fff!important}
 body.rvp{background:#fff!important;margin:0!important;padding:0!important}
-body.rvp #rvStampa{display:block!important;page:rvs;font:400 9.6pt/1.5 Inter,system-ui,sans-serif;color:#1f2937;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.rvp #rvStampa{display:block!important;position:static;width:auto;page:rvs}
+}
 #rvStampa *{box-sizing:border-box}
 #rvStampa a{color:inherit;text-decoration:none}
 #rvStampa svg{display:block;fill:none;stroke:#2563eb;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#rvStampa .rvs-p1{min-height:274mm;display:flex;flex-direction:column;break-after:page}
+#rvStampa .rvs-p1{display:flex;flex-direction:column;break-after:page}
 #rvStampa .rvs-strip{display:flex;justify-content:space-between;font:600 7.2pt Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#475569;padding-bottom:2.5mm;border-bottom:.3mm solid #cbd5e1}
 #rvStampa .rvs-mast{text-align:center;padding:6mm 0 3.5mm;border-bottom:.9mm solid #2563eb}
 #rvStampa .rvs-m1{display:inline-flex;align-items:flex-start;gap:3mm;font:800 46pt/1 Inter,sans-serif;letter-spacing:-.025em;color:#2563eb}
@@ -1401,8 +1403,7 @@ body.rvp #rvStampa{display:block!important;page:rvs;font:400 9.6pt/1.5 Inter,sys
 #rvStampa .rvs-foot p{margin:0 0 2mm;font:700 8pt Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 #rvStampa .rvs-chips{display:flex;gap:2.5mm;flex-wrap:wrap}
 #rvStampa .rvs-chips span{border:.3mm solid #334155;border-radius:1.5mm;padding:1mm 2.5mm;font-size:7.6pt;background:#16243f}
-#rvStampa .rvs-a{margin:0 0 6mm;padding-bottom:5mm;border-bottom:.3mm solid #cbd5e1}
-#rvStampa .rvs-a.rvs-big{border-bottom-width:.6mm}
+#rvStampa .rvs-a{break-before:page;margin:0;padding:0}
 #rvStampa .rvs-ah{display:flex;justify-content:space-between;align-items:center;gap:4mm;margin-bottom:2mm;break-after:avoid}
 #rvStampa .rvs-ah .rvs-lab{margin:0}
 #rvStampa .rvs-a h2{font:700 21pt/1.13 "Source Serif 4",Georgia,serif;color:#0b1220;margin:0 0 2.5mm;letter-spacing:-.01em;break-after:avoid}
@@ -1420,7 +1421,6 @@ body.rvp #rvStampa{display:block!important;page:rvs;font:400 9.6pt/1.5 Inter,sys
 #rvStampa .rvs-fh{margin:0 0 1mm;font:700 7.6pt Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1e40af}
 #rvStampa .rvs-fonti ul{margin:0;padding-left:4mm}#rvStampa .rvs-fonti li{margin:.5mm 0}#rvStampa .rvs-u{color:#64748b}
 #rvStampa .rvs-nota{font-size:7.8pt;color:#64748b;margin-top:2mm}
-}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
@@ -2866,14 +2866,19 @@ function rvsTema(rub,t){
   if(/\biva\b|impost|irpef|ires|irap|tribut|fattur/.test(t))return'imp';
   return'doc'}
 const rvsDom=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
-function rvsArt(a,big){
+function rvsArt(a,big,coda){
   const nf=(a.fonti||[]).length;
   const fonti=(a.fonti||[]).map(f=>{const u=rvUrl(f.url);return`<li>${u?`<a href="${rvEsc(u)}">${rvEsc(f.titolo||u)}</a> <span class="rvs-u">${rvEsc(rvsDom(u))}</span>`:rvEsc(f.titolo)}</li>`}).join('');
   const nz=(a.notizie||[]).map(n=>{const u=rvUrl(n.url);return u?`<li><a href="${rvEsc(u)}">${rvEsc(n.titolo)}</a>${n.testata?` <span class="rvs-u">${rvEsc(n.testata)}</span>`:''}</li>`:''}).join('');
   return`<article class="rvs-a${big?' rvs-big':''}"><div class="rvs-ah"><p class="rvs-lab"><b>${rvEsc(a.rubrica)}</b>${big?' <i>• Approfondimento</i>':''}</p>${nf?`<span class="rvs-pill">${nf} ${nf===1?'fonte ufficiale':'fonti ufficiali'}</span>`:''}</div>
     <h2>${rvEsc(a.titolo)}</h2>${a.sommario?`<p class="rvs-som">${rvEsc(a.sommario)}</p>`:''}
     <div class="rvs-col">${rvTesto(a.testo)}</div>
-    ${fonti||nz?`<div class="rvs-fonti${fonti&&nz?'':' uno'}">${fonti?`<div><p class="rvs-fh">Fonti ufficiali</p><ul>${fonti}</ul></div>`:''}${nz?`<div><p class="rvs-fh">Ne parlano</p><ul>${nz}</ul></div>`:''}</div>`:''}</article>`}
+    ${fonti||nz?`<div class="rvs-fonti${fonti&&nz?'':' uno'}">${fonti?`<div><p class="rvs-fh">Fonti ufficiali</p><ul>${fonti}</ul></div>`:''}${nz?`<div><p class="rvs-fh">Ne parlano</p><ul>${nz}</ul></div>`:''}</div>`:''}${coda||''}</article>`}
+/* rimpicciolisce (zoom) un blocco finché sta nell'altezza di un foglio; la prima pagina riempie poi tutto il foglio */
+function rvsFit(el,mm,riempi){
+  const px=mm*96/25.4,h=()=>el.getBoundingClientRect().height;let z=1;el.style.zoom='';if(riempi)el.style.minHeight='0';
+  while(h()>px&&z>.6){z=Math.round((z-.02)*100)/100;el.style.zoom=z}
+  if(riempi)el.style.minHeight=(mm/z).toFixed(1)+'mm';return z}
 function rvStampa(){
   const u=RV.cur,v=((RV.indice||{}).uscite||[])[NZ_OFF];if(!u||!v||u.data!==v.data||u.errore)return false;
   const A=u.articoli||[],ip=A.findIndex(a=>a.rubrica==='In primo piano'),P=ip>=0?A[ip]:null,altri=A.filter((a,i)=>i!==ip);
@@ -2896,20 +2901,22 @@ function rvStampa(){
   ${resto.length?`<p class="rvs-anche"><b>Anche in questo numero:</b> ${resto.map(a=>rvEsc(a.titolo)).join(' · ')}</p>`:''}
   <div class="rvs-sp"></div>
   <footer class="rvs-foot"><p>Il Quotidiano dello Studio · rivista giornaliera della Banca dati fiscale di studio</p><div class="rvs-chips"><span>${A.length} ${A.length===1?'articolo':'articoli'} in questo numero</span><span>${nf} ${nf===1?'fonte ufficiale citata':'fonti ufficiali citate'}</span>${u.numero?`<span>Numero ${rvEsc(u.numero)}</span>`:''}</div></footer></section>`;
-  const corpo=(P?[[P,true]]:[]).concat(altri.map(a=>[a,false])).map(([a,b])=>rvsArt(a,b)).join('');
+  const L=(P?[[P,true]]:[]).concat(altri.map(a=>[a,false]));
   const nota=`<p class="rvs-nota">Articoli redatti con l'AI dalle fonti ufficiali della banca dati${u.redatto?' ('+rvEsc(g)+(ora?', ore '+rvEsc(ora):'')+')':''}: da verificare sull'atto ufficiale prima di applicarli al caso concreto. Le notizie delle testate citate sono solo segnalazioni: l'articolo completo si legge sul sito della testata.</p>`;
-  const s=$('#rvStampa');s.innerHTML=p1+corpo+nota;s.hidden=false;
+  const s=$('#rvStampa');s.innerHTML=p1+(L.length?L.map(([a,b],i)=>rvsArt(a,b,i===L.length-1?nota:'')).join(''):nota);s.hidden=false;s.classList.add('rvs-mis');
   const mb='font:600 7pt Inter,sans-serif;letter-spacing:.08em;color:#475569;vertical-align:bottom;padding-bottom:2mm;border-bottom:.3mm solid #cbd5e1';
   let st=$('#rvsPage');if(!st){st=document.createElement('style');st.id='rvsPage';document.head.appendChild(st)}
   st.textContent=`@media print{@page rvs{size:A4;margin:16mm 14mm 15mm;@top-left{content:"IL QUOTIDIANO DELLO STUDIO";${mb}}@top-center{content:${JSON.stringify(G.toUpperCase())};${mb}}@top-right{content:"PAGINA " counter(page);${mb}}@bottom-center{content:${JSON.stringify('Il Quotidiano dello Studio · '+G+" · Redatto con l'AI dalle fonti ufficiali: da verificare sull'atto")};font:500 6.8pt Inter,sans-serif;color:#64748b;vertical-align:top;padding-top:2mm;border-top:.3mm solid #cbd5e1}}
-@page rvs:first{margin:10mm 12mm;@top-left{content:none;border:0}@top-center{content:none;border:0}@top-right{content:none;border:0}@bottom-center{content:none;border:0}}}`;
+@page rvs:first{margin:10mm 14mm;@top-left{content:none;border:0}@top-center{content:none;border:0}@top-right{content:none;border:0}@bottom-center{content:none;border:0}}}`;
   RV.titoloPag=document.title;document.title=`Il Quotidiano dello Studio - ${u.data}`;
-  document.body.classList.add('rvp');
   const F=['700 30px "Source Serif 4"','800 40px Inter','400 12px Inter','700 12px Inter'];
-  Promise.all(document.fonts?F.map(f=>document.fonts.load(f).catch(()=>{})):[]).then(()=>window.print());
+  Promise.all(document.fonts?F.map(f=>document.fonts.load(f).catch(()=>{})):[]).then(()=>{
+    /* ogni pagina in un solo foglio: prima pagina 277 mm utili, articoli 266 mm (A4 meno i margini), con un piccolo margine di sicurezza */
+    const p=s.querySelector('.rvs-p1');if(p)rvsFit(p,273,true);s.querySelectorAll('.rvs-a').forEach(a=>rvsFit(a,261,false));
+    s.classList.remove('rvs-mis');document.body.classList.add('rvp');window.print()});
   return true}
 addEventListener('afterprint',()=>{if(!document.body.classList.contains('rvp'))return;document.body.classList.remove('rvp');
-  const s=$('#rvStampa');s.hidden=true;s.innerHTML='';if(RV.titoloPag){document.title=RV.titoloPag;RV.titoloPag=''}});
+  const s=$('#rvStampa');s.hidden=true;s.innerHTML='';s.classList.remove('rvs-mis');if(RV.titoloPag){document.title=RV.titoloPag;RV.titoloPag=''}});
 function renderNotiziario(){$('#v-notiziario').classList.toggle('nzrv',NZ_T==='g');if(NZ_T==='g')return renderRivista();
   const lead=document.querySelector('#v-notiziario .lead');if(lead&&RV_LEAD_NEWS)lead.textContent=RV_LEAD_NEWS;return rvNews()}
 function rvChiedi(i){const a=(RV.cur?.articoli||[])[i];if(!a)return;
