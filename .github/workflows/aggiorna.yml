@@ -149,7 +149,7 @@ jobs:
           # tabelle ufficiali dei codici tributo dell'Agenzia delle Entrate (se l'Agenzia non risponde resta il file del giorno prima)
           rclone copy "$MOTORE" precedente --include "pagina_tabelle_tributi.json.gz.txt" || true
           [ -s precedente/pagina_tabelle_tributi.json.gz.txt ] && cp precedente/pagina_tabelle_tributi.json.gz.txt pubblica/archivio/tabelle_tributi.json.gz.txt || true
-          timeout 5m python scripts/tabelle_tributi.py pubblica/archivio --precedente precedente/pagina_tabelle_tributi.json.gz.txt \
+          timeout 15m python scripts/tabelle_tributi.py pubblica/archivio --precedente precedente/pagina_tabelle_tributi.json.gz.txt \
             || echo "::warning::tabelle dei codici tributo non aggiornate"
           # codici tributo F24: tabelle ufficiali (se ci sono) più quelli ricavati dalle risoluzioni dell'archivio
           python scripts/codici_tributo.py pubblica/archivio || echo "::warning::codici tributo non preparati"

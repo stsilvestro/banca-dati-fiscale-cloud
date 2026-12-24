@@ -164,6 +164,19 @@ class ConTabelleUfficiali(unittest.TestCase):
         self.assertEqual(self.cod["1632"][3], [])
         self.assertEqual(self.cod["1632"][1], "Credito per famiglie numerose")
 
+    def test_f24_ordinario_prima_di_ep_e_nota_conservata(self):
+        tab = {"agg": "2026-12-24", "tabelle": {
+            "ep": {"nome": "F24 EP", "modello": "F24 EP", "codici": [
+                ["2505", "ERARIO", "D", "BOLLO VIRTUALE - RATA (EP)", "indicare anche codice ufficio e codice atto"],
+                ["111E", "ERARIO", "D", "RITENUTE SU CONGUAGLIO", "dal 1° gennaio 2017 soppresso"]]},
+            "erel": {"nome": "Erariali", "modello": "F24", "codici": [["2505", "Erario", "D", "BOLLO VIRTUALE - RATA"]]},
+            "inps": {"nome": "Causali INPS", "modello": "F24 sezione INPS", "codici": [["AF", "INPS", "E", "Artigiani"]]}}}
+        cod = {c[0]: c for c in costruisci(ATTI, lambda a: TESTI[a["k"]][a["id"]], tabelle=tab)["codici"]}
+        self.assertEqual([u[0] for u in cod["2505"][3]], ["erel", "ep"])         # prima il modello F24 ordinario
+        self.assertEqual(cod["2505"][1], "BOLLO VIRTUALE - RATA")
+        self.assertEqual(cod["111E"][3][0], ["ep", "ERARIO", "D", "RITENUTE SU CONGUAGLIO", "dal 1° gennaio 2017 soppresso"])
+        self.assertEqual(cod["AF"][1], "Artigiani")                                 # causale INPS di 2 lettere
+
     def test_dati_delle_tabelle_senza_elenco(self):
         self.assertEqual(self.dati["tabelle"]["erel"], {"nome": "Codici tributo erariali e regionali",
                                                         "url": "https://ade/erel.xlsx", "data": "2026-11-24", "n": 2})

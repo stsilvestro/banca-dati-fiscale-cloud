@@ -9,8 +9,8 @@ Per ogni codice: la denominazione più recente trovata nei testi e tutte le riso
 soppresso, rinominato) non viene calcolato: si legge dal titolo delle risoluzioni.
 
 Se c'è archivio/tabelle_tributi.json.gz.txt (le tabelle ufficiali dell'Agenzia, scritte da tabelle_tributi.py),
-ogni codice riceve anche le righe ufficiali [tabella, tipo tributo, modalità, descrizione] e la descrizione
-ufficiale diventa il nome principale; entrano anche i codici presenti solo nelle tabelle. Senza quel file
+ogni codice riceve anche le righe ufficiali [tabella, tipo tributo, modalità, descrizione(, nota)] e la descrizione
+ufficiale diventa il nome principale (prima le tabelle del modello F24 ordinario, poi INPS, Accise e F24 EP); entrano anche i codici presenti solo nelle tabelle. Senza quel file
 il risultato resta quello delle sole risoluzioni.
 
 Lancio: python scripts/codici_tributo.py <cartella archivio>
@@ -25,6 +25,8 @@ from pathlib import Path
 
 NOME_FILE = "codici_tributo.json.gz.txt"
 FILE_TABELLE = "tabelle_tributi.json.gz.txt"
+# prima le tabelle del modello F24 ordinario (danno il nome principale), poi INPS, Accise e F24 EP
+ORDINE_TABELLE = ["erel", "elide", "36bis", "locali", "inps", "accise", "ep"]
 MAX_DESCR = 700
 
 # codice tra virgolette: 4 caratteri, lettere maiuscole e cifre ("6830", "PF11", "994I"); di sole lettere ("NRPP", "TEFA")
@@ -137,9 +139,10 @@ def costruisci(atti: list, testo_di, oggi: str | None = None, tabelle: dict | No
         for c in sorted(citati):
             rif.setdefault(c, []).append([aid, definiti[aid].get(c, "")])
     uff: dict = {}
-    for tid, tab in ((tabelle or {}).get("tabelle") or {}).items():
-        for cod, tipo, mod, descr in tab.get("codici", []):
-            uff.setdefault(cod, []).append([tid, tipo, mod, descr])
+    tabs = ((tabelle or {}).get("tabelle") or {}).items()
+    for tid, tab in sorted(tabs, key=lambda x: ORDINE_TABELLE.index(x[0]) if x[0] in ORDINE_TABELLE else 99):
+        for riga in tab.get("codici", []):                 # [codice, tipo, modalità, descrizione(, nota)]
+            uff.setdefault(riga[0], []).append([tid, *riga[1:]])
     codici = []
     for c in sorted(set(rif) | set(uff)):
         r, u = rif.get(c, []), uff.get(c, [])

@@ -80,9 +80,70 @@ PAGINA_ERARIALI = (
     '<a href="/portale/documents/20143/448357/Tabella_TRIBUTI_36bis_36ter_tasseAuto_02_10_2026.xlsx/cc?t=3">36bis</a>'
     '<a href="/portale/documents/20143/448357/Tabella_versamenti_con_elementi_identificativi_24_11_2026_codice_tributo.xlsx/dd?t=4">elide</a>')
 PAGINA_LOCALI = '<a href="/portale/documents/20143/448384/Tabella_IMU_ICI+e+altri+tributi+comunali_27_03_2026.pdf/ee?t=5">IMU</a>'
+PAGINA_INDICE = ('<a href="/portale/documents/20143/448330/T2_prov_ita_24_11_2026.pdf/17?t=1">T2</a>'
+                 '<a href="/portale/documents/20143/448330/Tabella+codici+tributo+F24EP+aggiornata+al+1+ottobre+2026.pdf'
+                 '/319e?t=1">F24 EP</a>')
+PAGINA_ACCISE = ('<a href="/portale/documents/20143/10418342/TABELLA_ACCISE_MONOPOLI_ALTRI_VERSAMENTI_27_10_2026.xlsx'
+                 '/dc8c?t=1">accise</a>')
+PAGINA_INPS = ('<a href="/portale/documents/20143/448438/Causali_INPS_11_11_2026.xls/3b09?t=1">causali</a>'
+               '<a href="/portale/documents/20143/448438/sedi+inail+16_11_2022.pdf/f3b7?t=1">sedi</a>')
 BIS36 = xlsx([
     ["TRIBUTO", "MODALITA' DI UTILIZZO (1)", "TIPO TRIBUTO", "RIFERIMENTO TRIBUTO", None, None, None, None, "DESCRIZIONE"],
     ["999I", "D", "Erario", "0000", "AAAA", None, "SI", "0", "36-BIS Imp sost SANZION"],
+])
+
+
+ACCISE = xlsx([
+    ["ENTE", "CODICE ENTE", "TRIBUTO", "DESCRIZIONE", "ANNO"],
+    ["Imposta sulle assicurazioni", "A", "3385", "Contributo SSN RC Auto \uffc2\uff96 Friuli-Venezia Giulia", "AAAA"],
+    ["Accise", "D", "RUOL", "PAGAMENTO MEDIANTE COMPENSAZIONE DELLE SOMME ISCRITTE A RUOLO", None],
+])
+RIGHE_INPS = [
+    ["Causale", "Tipo Soggetto", "Matricola INPS (cfr. tabella)", "Inizio riferimento", "Fine riferimento",
+     "Modalit\xe0 di utilizzo (1)"],
+    ["DM10", "DM10 attivi, passivi, insoluti", "Formato 1", "MM/AAAA", "0.0", "E"],
+    ["AF-CF", "Artigiani e Commercianti - contributi sul minimale", "Formato 3", "", "", "E"],
+    ["SSDP-SSDD ", "Recupero crediti sanitari", "Formato 1", "", "", "D"],
+    ["Errata", "Non identificato", "Formati 1/2/3", "", "", "D"],
+    ["", "", "", "", "", ""],
+    ["NOTE", "(1)", "L'indicazione del termine D..."],
+    ["ZZZZ", "dopo le note", "", "", "", "D"],
+]
+
+
+def seg_ep(righe: list) -> list:
+    """Segmenti (x, y, testo) di una pagina della tabella F24 EP: per ogni riga la sezione, la modalità
+    e le linee delle celle «codice» e «descrizione», centrate in verticale sulla riga come nel PDF."""
+    out = [(42, 503, "Sezione (Tipo Riga)"), (111, 503, "Codice Tributo/Causale (*)"), (137, 480, "6 bytes"),
+           (43, 483, "1 byte (indicare la"), (31, 476, "lettera/numero in parentesi)")]
+    y = 460.0
+    for sez, codice, descr, mod in righe:
+        alt = max(len(codice), len(descr)) * 7.6
+        centro = y - alt / 2
+        out.append((51, centro, sez))
+        if mod:
+            out.append((676, centro, mod))
+        for col, x in ((codice, 140), (descr, 190)):
+            for i, t in enumerate(col):
+                out.append((x if col is descr or i == 0 else 108, centro + (len(col) - 1) * 3.8 - i * 7.6, t))
+        out.append((288, centro, "NON COMPILARE"))
+        y -= alt
+    return out
+
+
+PAGINA_EP = seg_ep([
+    ("ERARIO (F)", ["181E"], ["Imposta sostitutiva dell'IRPEF e", "delle addizionali regionali e", "comunali sul trattamento",
+                             "economico accessorio erogato al", "personale non dirigenziale delle",
+                             "amministrazioni pubbliche versata", "in Valle d'Aosta e dovuta fuori",
+                             "dalla regione - Sostituto di", "imposta - articolo 1, comma 237,",
+                             "legge 30 dicembre 2025, n. 199"], "D"),
+    ("ERARIO (F)", ["192E"], ["Ritenute operate su trattamenti", "pensionistici e redditi da lavoro"], "D"),
+    ("ERARIO (F)", ["608E"], ["VERSAMENTO IVA MENSILE", "AGOSTO"], "D"),
+    ("ERARIO (F)", ["609E"], ["VERSAMENTO IVA MENSILE", "SETTEMBRE"], "D"),
+    ("ERARIO (F)", ["111E -", "dal 1\xb0 gennaio 2017 soppresso e", "confluito nel codice tributo", "100E"],
+     ["RITENUTE SU CONGUAGLIO", "EFFETTUATO NEI PRIMI", "DUE MESI DELL'ANNO", "SUCCESSIVO"], None),
+    ("ERARIO (F)", ["700E(***)"], ["Sanzione per omesso versamento"], "D"),
+    ("INPS (I)", ["DM10"], ["Contributi dipendenti"], "E"),
 ])
 
 
@@ -110,6 +171,52 @@ class Lettura(unittest.TestCase):
                                        "N. 296 - RISOLUZIONE N. 156 DEL 16 APRILE 2008")
         self.assertEqual(r["3932"][3], "TASSA/CANONE PER L'OCCUPAZIONE TEMPORANEA")   # intestazioni di pagina saltate
         self.assertEqual(r["3944"][3], "TARI - TASSA SUI RIFIUTI")                    # le note non si attaccano
+
+    def test_excel_accise_ente_come_tipo(self):
+        r = tt.leggi_xlsx(ACCISE)
+        self.assertEqual(r[0], ["3385", "Imposta sulle assicurazioni", "", "Contributo SSN RC Auto \u2013 Friuli-Venezia Giulia"])
+        self.assertEqual(r[1][:2], ["RUOL", "Accise"])
+
+    def test_inps_causali_raggruppate_si_dividono(self):
+        r = tt.leggi_righe_inps(RIGHE_INPS)
+        self.assertEqual([x[0] for x in r], ["DM10", "AF", "CF", "SSDP", "SSDD"])      # niente «Errata» né righe dopo NOTE
+        self.assertEqual(r[0], ["DM10", "INPS", "E", "DM10 attivi, passivi, insoluti"])
+        self.assertEqual(r[2], ["CF", "INPS", "E", "Artigiani e Commercianti - contributi sul minimale"])
+
+    def test_inps_senza_intestazione_e_errore(self):
+        with self.assertRaises(ValueError):
+            tt.leggi_righe_inps([["DM10", "x", "", "", "", "E"]])
+
+    def test_ep_celle_centrate_sulla_riga(self):
+        r = {x[0]: x for x in tt.leggi_segmenti_ep([PAGINA_EP])}
+        self.assertEqual(sorted(r), ["111E", "181E", "192E", "608E", "609E", "700E", "DM10"])
+        self.assertTrue(r["181E"][3].endswith("legge 30 dicembre 2025, n. 199"))       # cella alta: tutte le 10 linee
+        self.assertEqual(r["192E"][3], "Ritenute operate su trattamenti pensionistici e redditi da lavoro")
+        self.assertEqual(r["608E"][3], "VERSAMENTO IVA MENSILE AGOSTO")                # righe strette non si mescolano
+        self.assertEqual(r["609E"][3], "VERSAMENTO IVA MENSILE SETTEMBRE")
+        self.assertEqual(r["608E"][1:3], ["ERARIO", "D"])
+        self.assertEqual(r["DM10"][1:3], ["INPS", "E"])
+
+    def test_ep_nota_soppresso_e_asterischi(self):
+        r = {x[0]: x for x in tt.leggi_segmenti_ep([PAGINA_EP])}
+        self.assertEqual(r["111E"][2], "")
+        self.assertEqual(r["111E"][4], "dal 1\xb0 gennaio 2017 soppresso e confluito nel codice tributo 100E")
+        self.assertIn("codice ufficio", r["700E"][4])
+        self.assertEqual(len(r["608E"]), 4)                                           # nessuna nota: 4 elementi
+
+    def test_ep_righe_incomplete_errore(self):
+        rotta = [s for s in PAGINA_EP if s[2] != "VERSAMENTO IVA MENSILE"]
+        rotta = [s for s in rotta if s[2] != "AGOSTO"]                                 # 608E senza descrizione
+        with self.assertRaises(ValueError):
+            tt.leggi_segmenti_ep([rotta])
+
+    def test_data_con_mese_in_lettere(self):
+        u = ("https://www.agenziaentrate.gov.it/portale/documents/20143/448330/"
+             "Tabella+codici+tributo+F24EP+aggiornata+al+1+ottobre+2026.pdf/319e?t=1")
+        self.assertEqual(tt.data_del_link(u), "2026-10-01")
+        pag = f'<a href="{u[len("https://www.agenziaentrate.gov.it"):]}">EP</a>'
+        ep = next(t for t in tt.TABELLE if t[0] == "ep")
+        self.assertEqual(tt.trova_link(pag, ep[2], ep[3]), u)
 
     def test_ripara(self):
         self.assertEqual(tt.ripara("SOLIDARIET\u00ef\u00bf\u0192\u00ef\u00be\u017d TEMP"), "SOLIDARIET\xc0 TEMP")
@@ -147,24 +254,42 @@ class Aggiornamento(unittest.TestCase):
                 return ELIDE
             if "36bis" in url:
                 return BIS36
+            if url == tt.PAG_INDICE:
+                return PAGINA_INDICE.encode()
+            if url == tt.PAG_ACCISE:
+                return PAGINA_ACCISE.encode()
+            if url == tt.PAG_INPS:
+                return PAGINA_INPS.encode()
             if "Tabella_IMU" in url:
                 return b"%PDF finto: lo legge leggi_pdf sostituito in setUp"
+            if "F24EP" in url:
+                return b"%PDF finto: lo legge leggi_pdf_ep sostituito in setUp"
+            if "TABELLA_ACCISE" in url:
+                return ACCISE
+            if "Causali_INPS" in url:
+                return b"xls finto: lo legge leggi_xls_inps sostituito in setUp"
             raise AssertionError(url)
         return scarica
 
     def setUp(self):
-        self._pdf = tt.leggi_pdf
+        self._orig = tt.leggi_pdf, tt.leggi_pdf_ep, tt.leggi_xls_inps
         tt.leggi_pdf = lambda b: tt.leggi_testo_pdf(TESTO_LOCALI.splitlines())
+        tt.leggi_pdf_ep = lambda b: tt.leggi_segmenti_ep([PAGINA_EP])
+        tt.leggi_xls_inps = lambda b: tt.leggi_righe_inps(RIGHE_INPS)
 
     def tearDown(self):
-        tt.leggi_pdf = self._pdf
+        tt.leggi_pdf, tt.leggi_pdf_ep, tt.leggi_xls_inps = self._orig
 
     def test_tutte_le_tabelle(self):
         d, avvisi = tt.aggiorna(None, self.scaricatore(), "2026-12-24")
         self.assertEqual(avvisi, [])
-        self.assertEqual(sorted(d["tabelle"]), ["36bis", "elide", "erel", "locali"])
+        self.assertEqual(sorted(d["tabelle"]), ["36bis", "accise", "elide", "ep", "erel", "inps", "locali"])
         self.assertEqual(d["tabelle"]["erel"]["data"], "2026-11-24")
+        self.assertEqual(d["tabelle"]["ep"]["data"], "2026-10-01")
         self.assertEqual(len(d["tabelle"]["locali"]["codici"]), 4)
+        self.assertEqual(len(d["tabelle"]["inps"]["codici"]), 5)
+        self.assertEqual(d["tabelle"]["ep"]["modello"], "F24 EP")
+        self.assertEqual(d["tabelle"]["erel"]["modello"], "F24")
 
     def test_tabella_non_scaricata_resta_quella_di_ieri(self):
         ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-23")
@@ -195,7 +320,7 @@ class Aggiornamento(unittest.TestCase):
         ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-23")
         log = []
         tt.aggiorna(ieri, self.scaricatore(log=log), "2026-12-24")
-        self.assertEqual(sorted(log), sorted([tt.PAG_ERARIALI, tt.PAG_LOCALI]))
+        self.assertEqual(sorted(log), sorted([tt.PAG_ERARIALI, tt.PAG_LOCALI, tt.PAG_INDICE, tt.PAG_ACCISE, tt.PAG_INPS]))
 
     def test_troppe_righe_in_meno_si_scarta(self):
         ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-23")
@@ -208,7 +333,7 @@ class Aggiornamento(unittest.TestCase):
     def test_agenzia_irraggiungibile_senza_precedente(self):
         d, avvisi = tt.aggiorna(None, self.scaricatore(rotti=("agenziaentrate",)), "2026-12-24")
         self.assertEqual(d["tabelle"], {})
-        self.assertEqual(len(avvisi), 4)
+        self.assertEqual(len(avvisi), 7)
 
 
 if __name__ == "__main__":

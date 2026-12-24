@@ -33,20 +33,29 @@ PAG_ERARIALI = ("https://www.agenziaentrate.gov.it/portale/Strumenti/Codici+atti
                 "F24+Codici+tributo+per+i+versamenti/Tabelle+dei+codici+tributo+e+altri+codici+per+il+modello+F24/"
                 "Tabella+codici+tributo+erariali+e+regionali/")
 PAG_LOCALI = _TABELLE_PAG + "/tabelle-codici-per-tributi-locali"
+PAG_INDICE = _TABELLE_PAG
+PAG_ACCISE = _TABELLE_PAG + "/tabella-codici-tributo-accise-monopoli-altri-versamenti-non-ammessi-in-compensazione"
+PAG_INPS = _TABELLE_PAG + "/tabelle-codici-inps-e-enti-previdenziali-ed-assicurativi"
 
-# id, nome mostrato sul sito, pagina, nome del file nel link (le date nel nome cambiano), formato
+# id, nome mostrato sul sito, pagina, nome del file nel link (le date nel nome cambiano), formato, modello F24
 TABELLE = [
     ("erel", "Codici tributo erariali e regionali", PAG_ERARIALI,
-     r"TABELLA_EREL[^\"/]*codice_tributo\.xlsx", "xlsx"),
+     r"TABELLA_EREL[^\"/]*codice_tributo\.xlsx", "xlsx", "F24"),
     ("elide", "Codici tributo F24 con elementi identificativi (F24 ELIDE)", PAG_ERARIALI,
-     r"Tabella_versamenti_con_elementi_identificativi[^\"/]*codice_tributo\.xlsx", "xlsx"),
+     r"Tabella_versamenti_con_elementi_identificativi[^\"/]*codice_tributo\.xlsx", "xlsx", "F24 ELIDE"),
     ("36bis", "Codici tributo da controlli 36-bis/36-ter e tasse automobilistiche", PAG_ERARIALI,
-     r"Tabella_TRIBUTI_36bis[^\"/]*\.xlsx", "xlsx"),
+     r"Tabella_TRIBUTI_36bis[^\"/]*\.xlsx", "xlsx", "F24"),
     ("locali", "Codici tributo IMU e altri tributi locali", PAG_LOCALI,
-     r"Tabella_IMU[^\"/]*\.pdf", "pdf"),
+     r"Tabella_IMU[^\"/]*\.pdf", "pdf", "F24"),
+    ("inps", "Causali contributo INPS (sezione INPS del modello F24)", PAG_INPS,
+     r"Causali_INPS[^\"/]*\.xls/", "xls", "F24 sezione INPS"),
+    ("accise", "Codici tributo F24 Accise/Monopoli e altri versamenti non ammessi in compensazione", PAG_ACCISE,
+     r"TABELLA_ACCISE[^\"/]*\.xlsx", "xlsx", "F24 Accise"),
+    ("ep", "Codici tributo e causali del modello F24 EP (enti pubblici)", PAG_INDICE,
+     r"Tabella[+ _]codici[+ _]tributo[+ _]F24[+ _]?EP[^\"/]*\.pdf", "ep", "F24 EP"),
 ]
 MIN_QUOTA = 0.7          # sotto il 70% delle righe del giorno prima la tabella nuova si scarta
-VERSIONE = 1             # da aumentare quando cambia la lettura: le tabelle già lette si rileggono
+VERSIONE = 2             # da aumentare quando cambia la lettura: le tabelle già lette si rileggono
 _CODICE = re.compile(r"^[0-9A-Z]{4}$")
 
 # ------------------------------------------------------------------ lettere rovinate nei file
@@ -76,7 +85,7 @@ def ripara(testo: str) -> str:
             return "\xc0" if prima.isupper() else "\xe0"
         return r
     t = _SEQ.sub(sost, testo or "")
-    t = t.replace("\xa0", " ")
+    t = t.replace("\uffc2\uff96", " \u2013 ").replace("\xa0", " ")   # trattino salvato male (tabella accise)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -120,7 +129,8 @@ def leggi_xlsx(dati: bytes) -> list:
             des = next((k for k, v in testa.items() if v.startswith("DESCRIZIONE")), None)
             if cod and des:
                 colonne = {"cod": cod, "des": des,
-                           "tipo": next((k for k, v in testa.items() if v.startswith("TIPO TRIBUTO")), None),
+                           "tipo": next((k for k, v in testa.items() if v.startswith("TIPO TRIBUTO")),
+                                        next((k for k, v in testa.items() if v == "ENTE"), None)),   # tabella accise
                            "mod": next((k for k, v in testa.items() if v.startswith("MODALITA")), None)}
             continue
         codice = (c.get(colonne["cod"]) or "").strip()
@@ -173,6 +183,169 @@ def leggi_pdf(dati: bytes) -> list:
     return leggi_testo_pdf("\n".join(p.extract_text() or "" for p in pagine).splitlines())
 
 
+# ------------------------------------------------------------------ causali INPS (vecchio formato .xls)
+
+_CAUSALE = re.compile(r"^[A-Z0-9]{2,4}$")
+
+
+def leggi_righe_inps(righe: list) -> list:
+    """[[causale, "INPS", modalità, descrizione]] dalle righe della tabella delle causali INPS.
+    Le celle con più causali («AF-CF», «DMDP-DMDD») danno una riga per causale; le righe finiscono alle NOTE."""
+    righe = [[str(c).strip() for c in r] for r in righe]
+    i_testa = next((i for i, r in enumerate(righe) if r and r[0].upper() == "CAUSALE"), None)
+    if i_testa is None:
+        raise ValueError("intestazione «Causale» non trovata")
+    testa = [c.upper() for c in righe[i_testa]]
+    i_des = next((i for i, c in enumerate(testa) if c.startswith("TIPO SOGGETTO")), 1)
+    i_mod = next((i for i, c in enumerate(testa) if c.startswith("MODALIT")), None)
+    out = []
+    for r in righe[i_testa + 1:]:
+        if not r or not r[0]:
+            continue
+        if r[0].upper() == "NOTE":
+            break
+        descr = ripara(r[i_des] if len(r) > i_des else "")
+        mod = r[i_mod] if i_mod is not None and len(r) > i_mod else ""
+        for c in r[0].split("-"):
+            c = c.strip()
+            if _CAUSALE.match(c) and descr:
+                out.append([c, "INPS", mod if mod in ("D", "R", "E") else "", descr])
+    return out
+
+
+def leggi_xls_inps(dati: bytes) -> list:
+    import xlrd                                   # solo dove si scarica (aggiorna.yml): requirements.txt
+    foglio = xlrd.open_workbook(file_contents=dati).sheet_by_index(0)
+    return leggi_righe_inps([foglio.row_values(i) for i in range(foglio.nrows)])
+
+
+# ------------------------------------------------------------------ tabella del modello F24 EP (PDF)
+
+# Il PDF è una tabella: ogni riga ha la sezione (es. «ERARIO (F)») a sinistra e le celle sono centrate in
+# verticale sulla riga. Si leggono i pezzi di testo con la loro posizione (x, y) e si assegnano alle righe.
+_EP_SEZIONE = re.compile(r"^(.+?)\s*\(([A-Z0-9])\)$")
+_EP_CODICE = re.compile(r"^([0-9A-Z]{2,6})\s*(\(\*+\)|\*+)?\s*-?\s*(.*)$")
+_EP_ASTERISCHI = {
+    2: "indicare anche il «codice atto» reperibile nella comunicazione ricevuta",
+    3: "indicare anche «codice ufficio» e «codice atto» reperibili nell'atto dell'Agenzia delle entrate",
+    4: "indicare anche il codice dell'ufficio di riferimento dell'Agenzia delle entrate",
+}
+_EP_X_SEZ, _EP_X_COD, _EP_X_DES, _EP_X_FINE_DES = 100, 186, 186, 270
+_EP_X_MOD = (650, 700)
+
+
+def _celle_centrate(linee: list, righe_y: list) -> list:
+    """Divide le linee di una colonna (dall'alto in basso) fra le righe della pagina: ogni riga riceve un
+    gruppo di linee consecutive che la «copre» (cima sopra, fondo sotto la riga). Fra le divisioni possibili
+    si sceglie quella con le celle più centrate sulla riga e i tagli negli spazi più larghi fra le linee.
+    Ogni riga deve avere almeno una linea e tutte le linee devono andare a una riga, altrimenti ValueError."""
+    L = sorted(linee, key=lambda s: (-s[1], s[0]))
+    ys = sorted({round(s[1], 1) for s in L}, reverse=True)          # linee alla stessa altezza vanno insieme
+    n, m = len(ys), len(righe_y)
+    if m == 0:
+        return []
+    INF = float("inf")
+    # costo[j][k]: righe 0..j-1 sistemate con le altezze 0..k-1
+    costo = [[INF] * (n + 1) for _ in range(m + 1)]
+    da = [[0] * (n + 1) for _ in range(m + 1)]
+    costo[0][0] = 0.0
+    for j, y in enumerate(righe_y, 1):
+        for k in range(1, n + 1):
+            fondo = ys[k - 1]
+            if fondo > y + 2 or y - fondo > 80:
+                continue
+            spazio = (fondo - ys[k]) if k < n else 0.0
+            for i in range(k - 1, -1, -1):
+                cima = ys[i]
+                if cima - y > 80:
+                    break
+                if cima < y - 2 or costo[j - 1][i] == INF:
+                    continue
+                c = costo[j - 1][i] + abs(cima + fondo - 2 * y) - spazio
+                if c < costo[j][k]:
+                    costo[j][k], da[j][k] = c, i
+    if costo[m][n] == INF:
+        raise ValueError("linee non divisibili fra le righe")
+    tagli, k = [], n
+    for j in range(m, 0, -1):
+        tagli.append((da[j][k], k))
+        k = da[j][k]
+    celle = []
+    for i, k in reversed(tagli):
+        quote = set(ys[i:k])
+        celle.append([s for s in L if round(s[1], 1) in quote])
+    return celle
+
+
+def leggi_segmenti_ep(pagine: list) -> list:
+    """[[codice, sezione, modalità, descrizione(, nota)]] dai pezzi di testo (x, y, testo) di ogni pagina.
+    Se una riga resta senza codice o descrizione, si ferma con errore (meglio la tabella di ieri che una sbagliata)."""
+    out, problemi = [], []
+    for n, seg in enumerate(pagine, 1):
+        testa = [s[1] for s in seg if s[0] < _EP_X_SEZ and s[2].startswith(("Sezione", "1 byte", "lettera/numero"))]
+        limite = min(testa) - 2 if testa else 10 ** 6            # sotto l'intestazione della tabella
+        seg = [s for s in seg if s[1] < limite]
+        sinistra = [s for s in seg if s[0] < _EP_X_SEZ]
+        mod = [s for s in seg if _EP_X_MOD[0] <= s[0] < _EP_X_MOD[1] and s[2] in ("D", "R", "E")]
+        sez = []
+        for s in sinistra:
+            if not _EP_SEZIONE.match(s[2]):
+                continue
+            # sezione su due linee («CONTRIBUTI FONDI» / «PENSIONE T.AA. (W)»): si unisce la linea sopra
+            sopra = [t for t in sinistra if 0 < t[1] - s[1] < 9 and not _EP_SEZIONE.match(t[2])]
+            nome = (sopra[0][2] + " " + s[2]) if sopra else s[2]
+            # la riga è all'altezza della modalità (D/R/E), se c'è; altrimenti a quella della sezione
+            m = min(mod, key=lambda t: abs(t[1] - s[1]), default=None)
+            y = m[1] if m and abs(m[1] - s[1]) < 6 else s[1]
+            sez.append((s[0], y, nome))
+        sez.sort(key=lambda s: -s[1])
+        if not sez:
+            continue
+        righe_y = [s[1] for s in sez]
+        fine = righe_y[-1] - 80                                  # note in fondo all'ultima pagina: escluse
+        cod = [s for s in seg if _EP_X_SEZ <= s[0] < _EP_X_COD and s[1] > fine]
+        des = [s for s in seg if _EP_X_DES <= s[0] < _EP_X_FINE_DES and s[1] > fine]
+        try:
+            celle_cod = _celle_centrate(cod, righe_y)
+            celle_des = _celle_centrate(des, righe_y)
+        except ValueError as e:
+            problemi.append(f"pag. {n}: {e}")
+            continue
+        for s, cc, cd in zip(sez, celle_cod, celle_des):
+            testo_cod = " ".join(x[2] for x in cc)
+            m = _EP_CODICE.match(testo_cod)
+            descr = ripara(" ".join(x[2] for x in cd))
+            if not m or not descr:
+                problemi.append(f"pag. {n}: riga senza codice o descrizione ({testo_cod!r}, {descr[:30]!r})")
+                continue
+            codice, stelle, resto = m.group(1), m.group(2) or "", ripara(m.group(3))
+            note = [resto] if resto else []
+            if stelle.count("*") in _EP_ASTERISCHI:
+                note.append(_EP_ASTERISCHI[stelle.count("*")])
+            mm = next((x[2] for x in mod if abs(x[1] - s[1]) < 2), "")
+            riga = [codice, _EP_SEZIONE.match(s[2]).group(1).strip(), mm, descr]
+            if note:
+                riga.append("; ".join(note))
+            out.append(riga)
+    if problemi:
+        raise ValueError(f"{len(problemi)} righe non lette: " + "; ".join(problemi[:3]))
+    return out
+
+
+def leggi_pdf_ep(dati: bytes) -> list:
+    from pypdf import PdfReader
+    pagine = []
+    for p in PdfReader(io.BytesIO(dati)).pages:
+        seg = []
+
+        def vedi(testo, cm, tm, *_):
+            if testo.strip():
+                seg.append((tm[4] * cm[0] + cm[4], tm[5] * cm[3] + cm[5], testo.strip()))
+        p.extract_text(visitor_text=vedi)
+        pagine.append(seg)
+    return leggi_segmenti_ep(pagine)
+
+
 # ------------------------------------------------------------------ pagine e link
 
 
@@ -183,10 +356,24 @@ def trova_link(pagina_html: str, base: str, schema: str) -> str | None:
     return None
 
 
+_MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
+         "settembre", "ottobre", "novembre", "dicembre"]
+
+
 def data_del_link(url: str) -> str:
-    """AAAA-MM-GG dalla data nel nome del file (es. …_24_11_2026_… o …_27_03_2026.pdf)."""
-    m = re.search(r"(\d{2})_(\d{2})_(\d{4})", urllib.parse.unquote(url))
-    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else ""
+    """AAAA-MM-GG dalla data nel nome del file (es. …_24_11_2026_…, …_27_03_2026.pdf, …al+1+ottobre+2026.pdf)."""
+    nome = urllib.parse.unquote(url)
+    m = re.search(r"(\d{2})_(\d{2})_(\d{4})", nome)
+    if m:
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+    m = re.search(r"(?i)\b(\d{1,2})[+ _](" + "|".join(_MESI) + r")[+ _](\d{4})", nome)
+    if m:
+        return f"{m.group(3)}-{_MESI.index(m.group(2).lower()) + 1:02d}-{int(m.group(1)):02d}"
+    return ""
+
+
+_LETTORI = {"xlsx": lambda d: leggi_xlsx(d), "pdf": lambda d: leggi_pdf(d),
+            "xls": lambda d: leggi_xls_inps(d), "ep": lambda d: leggi_pdf_ep(d)}
 
 
 def _scarica(url: str) -> bytes:
@@ -207,7 +394,7 @@ def aggiorna(precedente: dict | None, scarica, oggi: str) -> tuple:
     prec = (precedente or {}).get("tabelle", {})
     pagine: dict = {}                                   # testo della pagina, oppure l'errore (ogni pagina si prova una volta)
     tabelle, avvisi = {}, []
-    for tid, nome, pag, schema, formato in TABELLE:
+    for tid, nome, pag, schema, formato, modello in TABELLE:
         vecchia = prec.get(tid)
         try:
             if pag not in pagine:
@@ -224,12 +411,12 @@ def aggiorna(precedente: dict | None, scarica, oggi: str) -> tuple:
                 tabelle[tid] = {**vecchia, "controllata": oggi}   # stesso file del giorno prima
                 continue
             dati = scarica(url)
-            righe = leggi_xlsx(dati) if formato == "xlsx" else leggi_pdf(dati)
+            righe = _LETTORI[formato](dati)
             if not righe:
                 raise ValueError("nessun codice letto")
             if vecchia and len(righe) < MIN_QUOTA * len(vecchia.get("codici", [])):
                 raise ValueError(f"solo {len(righe)} codici contro {len(vecchia['codici'])} del giorno prima")
-            tabelle[tid] = {"nome": nome, "url": url, "pagina": pag, "data": data_del_link(url),
+            tabelle[tid] = {"nome": nome, "modello": modello, "url": url, "pagina": pag, "data": data_del_link(url),
                             "letta": oggi, "controllata": oggi, "v": VERSIONE, "codici": righe}
         except Exception as e:
             avvisi.append(f"{nome}: {e}")
