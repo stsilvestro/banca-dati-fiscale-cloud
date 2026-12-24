@@ -1095,7 +1095,7 @@ nav.tabs a[href="#ultimi"]{order:7}
 .attabs{overflow-y:hidden}
 
 /* STILE FISCO AI, gruppo 3 (23/12/2026): Strumenti e Utility a schede, Fonti a schede per fonte, Schede operative con barra filtri */
-#v-strumenti>.pghead,#v-utility>.pghead,#v-fonti>.pghead,#v-schede>.pghead{margin-bottom:1rem}
+#v-strumenti>.pghead,#v-utility>.pghead,#v-fonti>.pghead,#v-schede>.pghead,#v-bandi>.pghead,#v-scadenze>.pghead,#v-notiziario>.pghead{margin-bottom:1rem}
 /* pannello con schede di categoria + barra di ricerca (Strumenti, Utility) */
 .fxtabpan{padding:0!important;overflow:hidden}
 .fxtabpan .attabs,.fxtabpan .utcat{display:flex;flex-wrap:wrap;gap:.25rem;overflow-x:auto;overflow-y:hidden;margin:0;padding:.4rem 1rem 0;border-bottom:1px solid var(--rule);scrollbar-width:thin}
@@ -1211,6 +1211,150 @@ body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
   .fxhelp{padding:.9rem}
   #v-fonti .kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 }
+
+/* ===== gruppo 4: Bandi, Notiziario, Scadenze, Schede operative (stile FISCO AI) ===== */
+/* --- riquadri di sintesi riusabili --- */
+.fxkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.9rem;margin:0 0 1.25rem}
+body:not(.home) main .fxkpi>.amet{display:flex;flex-direction:column;background:var(--card)!important;color:var(--ink);border:1px solid var(--rule);border-radius:12px}
+.fxkpi>.amet .mf{color:var(--mute)}
+/* --- schede a pillole (segmentate) --- */
+.fxseg{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;border-radius:.6rem;background:light-dark(#eef2f6,#1b2740);margin:0 0 1rem}
+body:not(.home) main .fxseg button{min-height:2.1rem!important;padding:0 .95rem!important;border:0!important;border-radius:.45rem!important;background:transparent!important;color:var(--mute)!important;font:500 .86rem/1 var(--sans)!important;box-shadow:none!important}
+body:not(.home) main .fxseg button:hover{color:var(--ink)!important}
+body:not(.home) main .fxseg button[aria-selected=true],body:not(.home) main .fxseg button.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgb(0 0 0/.08)!important}
+/* --- pulsanti piccoli a contorno --- */
+body:not(.home) main .fxbtns{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+body:not(.home) main .fxbtns :is(button,a){display:inline-flex;align-items:center;gap:.3rem;min-height:1.9rem!important;padding:0 .7rem!important;border:1px solid var(--rule)!important;border-radius:.4rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .78rem/1 var(--sans)!important;text-decoration:none;box-shadow:none!important}
+body:not(.home) main .fxbtns :is(button,a):hover{border-color:#2563eb!important;color:#2563eb!important}
+body:not(.home) main .fxbtns .pri{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+body:not(.home) main .fxbtns .pri:hover{background:#1d4ed8!important;color:#fff!important}
+
+/* ===== BANDI ===== */
+#v-bandi .fxkpi{margin-bottom:1rem}
+#v-bandi .bnnb{margin:0 0 1rem;padding:.7rem .9rem;border:1px solid light-dark(#dbeafe,#1d3557);border-radius:10px;background:light-dark(#eff6ff,#13203a);font-size:.84rem}
+#v-bandi .bnpan{display:block}
+#v-bandi .bnpan .atbar{display:flex;margin:0 0 .7rem}
+#v-bandi .bnpan .atsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.5rem}
+#v-bandi .bnpan .atsel label{min-width:0}
+#v-bandi .bnpan .atsel label span{flex:none}
+#v-bandi .bnpan .atsel select{max-width:none;flex:1;min-width:0}
+#v-bandi .bnc .bnk{font:500 .8rem/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--mute)}
+#v-bandi .bnc:has(details[open]) .bnd2{display:none}
+body:not(.home) main #v-bandi .bnst{letter-spacing:0;text-transform:none}
+#v-bandi #bnStat{margin:.2rem 0 .7rem}
+#bnList,#bnCris{display:grid;gap:.7rem}
+body:not(.home) main #v-bandi article.bnc{display:grid;gap:.45rem;padding:.95rem 1.1rem;margin:0;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+body:not(.home) main #v-bandi article.bnc:hover{border-color:light-dark(#bfdbfe,#2b4370)}
+.bnh{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:space-between}
+.bnsrc{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center;min-width:0;font-size:.8rem;color:var(--mute)}
+.bnsrc .bnk{color:var(--mute);font-weight:500}
+#v-bandi .bnsrc .fxtag{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.bnr{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-left:auto;font-size:.8rem;color:var(--mute)}
+.bnr b{color:var(--ink);font-weight:600}
+#v-bandi .bnc h3{margin:0;font:600 1rem/1.35 var(--sans);color:var(--ink);letter-spacing:0}
+#v-bandi .bnd2{margin:0;font-size:.86rem;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bnmeta{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.8rem;color:var(--mute)}
+.bnmeta b{color:var(--ink);font-weight:600}
+#v-bandi .bnc .bnfoot{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-top:.15rem}
+#v-bandi .bnc details{margin:0}
+#v-bandi .bnc details summary{cursor:pointer;font-size:.8rem;font-weight:600;color:#2563eb}
+#v-bandi .bnc details dl{margin:.6rem 0 0;padding-top:.6rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:max-content 1fr;gap:.3rem .9rem;font-size:.82rem}
+#v-bandi .bnc details dt{font-weight:600;color:var(--mute)}
+#v-bandi .bnc details dd{margin:0}
+#v-bandi .bnc details .bnd{font-size:.84rem;margin:.6rem 0 0}
+#v-bandi .bnc>.note{margin:0;font-size:.82rem}
+body:not(.home) main #v-bandi .bnst{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .55rem;border-radius:99px;font:600 .74rem/1.2 var(--sans);border:1px solid transparent}
+body:not(.home) main #v-bandi .bnst::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:currentColor}
+body:not(.home) main #v-bandi .bnst.ap{background:light-dark(#ecfdf5,#123224);color:light-dark(#047857,#86efac);border-color:light-dark(#a7f3d0,#1d4d36)}
+body:not(.home) main #v-bandi .bnst.ur{background:light-dark(#fef2f2,#3a1717);color:light-dark(#b91c1c,#fecaca);border-color:light-dark(#fecaca,#5b2222)}
+body:not(.home) main #v-bandi .bnst.pr{background:light-dark(#fffbeb,#3a2c10);color:light-dark(#b45309,#fde68a);border-color:light-dark(#fde68a,#5c4416)}
+body:not(.home) main #v-bandi .bnst.ch{background:light-dark(#f3f4f6,#1f2937);color:var(--mute);border-color:var(--rule)}
+#v-bandi .bnfonte{margin-top:1rem;font-size:.8rem}
+@media(max-width:640px){
+  .bnr{margin-left:0}
+  #v-bandi .bnc details dl{grid-template-columns:1fr}
+  #v-bandi .bnpan .atsel label{flex:1 1 100%}
+}
+
+/* ===== SCADENZE: stessa tabella, solo cornice e colori ===== */
+#v-scadenze{--teal:#2563eb;--tealbg:light-dark(#eff6ff,#13203a)}
+body:not(.home) main #v-scadenze .sdflt{padding:1rem 1.1rem;margin:0 0 1.25rem}
+#v-scadenze .sdflt label,#v-scadenze .sdfg{font:600 .78rem/1.2 var(--sans);color:var(--mute)}
+#v-scadenze .sdflt select{min-height:2.3rem;border:1px solid var(--rule);border-radius:.55rem;background:var(--card);color:var(--ink);font:500 .86rem/1.2 var(--sans);padding:0 .6rem}
+body:not(.home) main #v-scadenze .sdchips button{min-height:1.9rem!important;padding:0 .7rem!important;border-radius:99px!important;font:500 .8rem/1 var(--sans)!important}
+body:not(.home) main #v-scadenze .sdpan{padding:1rem 1.1rem 1.1rem}
+#v-scadenze .sdnav{margin:0 0 .9rem}
+#v-scadenze .sdnav h3{font:600 1.25rem/1.2 var(--sans)!important;letter-spacing:-.01em}
+body:not(.home) main #v-scadenze .sdnav button{min-height:2rem!important;padding:0 .8rem!important;border:1px solid var(--rule)!important;border-radius:.45rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .82rem/1 var(--sans)!important;box-shadow:none!important}
+body:not(.home) main #v-scadenze .sdnav button:hover:not(:disabled){border-color:#2563eb!important;color:#2563eb!important}
+body:not(.home) main #v-scadenze .sddet{border-radius:12px;padding:1rem 1.1rem}
+#v-scadenze .sddet h3{font:600 1.05rem/1.3 var(--sans)!important}
+#v-scadenze .sdcal .d{border-radius:8px}
+#v-scadenze #sdFonte{font-size:.82rem}
+#v-scadenze>.note{font-size:.82rem}
+
+/* ===== NOTIZIARIO ===== */
+#v-notiziario .nzpan{display:grid;gap:.8rem}
+#v-notiziario .nzhead{margin:0}
+body:not(.home) main #v-notiziario .seg{display:flex;flex-wrap:wrap;gap:.4rem;border:0;border-radius:0;overflow:visible;background:none}
+body:not(.home) main #v-notiziario .seg button{min-height:2.1rem!important;padding:0 1rem!important;border:1px solid var(--rule)!important;border-radius:99px!important;background:var(--card)!important;color:var(--ink)!important;font:500 .84rem/1 var(--sans)!important}
+body:not(.home) main #v-notiziario .seg button.on{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+body:not(.home) main #v-notiziario #nzPrint{min-height:2.1rem!important;padding:0 .9rem!important;border:1px solid var(--rule)!important;border-radius:.45rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .82rem/1 var(--sans)!important}
+body:not(.home) main #v-notiziario .nvbar{margin:0;padding:.5rem 0 0;border:0!important;border-top:1px solid var(--rule)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#v-notiziario .nvwk h3{font:600 1.05rem/1.3 var(--sans)!important}
+body:not(.home) main #v-notiziario .nvstep{border:1px solid var(--rule)!important;border-radius:.45rem!important;background:var(--card)!important}
+/* notizie delle testate: materie come pillole in alto, notizie come schede */
+#v-notiziario:not(.nzrv) .nvgrid{display:block}
+body:not(.home) main #v-notiziario:not(.nzrv) .nvidx{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:.4rem;max-height:none;overflow:visible;padding:0;margin:0 0 1.1rem;border:0;background:none;box-shadow:none}
+body:not(.home) main #v-notiziario:not(.nzrv) .nvidx a{flex:none;display:inline-flex;gap:.4rem;align-items:center;padding:.35rem .8rem;border:1px solid var(--rule);border-radius:99px;background:var(--card);color:var(--ink);font:500 .8rem/1.2 var(--sans);text-decoration:none}
+body:not(.home) main #v-notiziario:not(.nzrv) .nvidx a:hover{border-color:#2563eb;color:#2563eb;background:var(--card)}
+#v-notiziario:not(.nzrv) .nvidx a .n{color:var(--mute);font-size:.74rem}
+#v-notiziario .nvgrp h3{font:600 1.02rem/1.3 var(--sans)!important;color:var(--ink)!important;margin:0 0 .7rem}
+#v-notiziario .nvgrp h3 .n{padding:.1rem .5rem;border-radius:99px;background:light-dark(#dbeafe,#1d3557);color:light-dark(#1d4ed8,#c9dbff);font-size:.74rem}
+#v-notiziario .nvgrp+.nvgrp{margin-top:1.6rem}
+body:not(.home) main #v-notiziario .nvgrp .nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.8rem;padding:0;border:0;background:none;box-shadow:none}
+body:not(.home) main #v-notiziario .nvgrp .nlist>li{display:flex;flex-direction:column;gap:.35rem;padding:.9rem 1rem;border:1px solid var(--rule)!important;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+body:not(.home) main #v-notiziario .nvgrp .nlist>li:hover{border-color:light-dark(#bfdbfe,#2b4370)!important}
+#v-notiziario .nvgrp .nlist .src{font-size:.76rem;color:var(--mute)}
+#v-notiziario .nvgrp .nlist .src b{color:var(--mute);font-weight:500}
+#v-notiziario .nvgrp .nlist h4{margin:0;font:600 .95rem/1.35 var(--sans)}
+body:not(.home) main #v-notiziario .nvgrp .nlist h4 a{color:var(--ink);text-decoration:none}
+body:not(.home) main #v-notiziario .nvgrp .nlist h4 a:hover{color:#2563eb;text-decoration:underline}
+#v-bandi .bnpan .atsel select{text-overflow:ellipsis}
+#v-notiziario .nvgrp .nlist p{font-size:.84rem;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#v-notiziario .nvgrp .nlist .mt{margin-top:auto;padding-top:.4rem}
+#v-notiziario .nvgrp .nlist .mt button{font:500 .74rem/1.6 var(--sans);border-radius:.35rem}
+/* rivista del giorno: copertina e primo piano come schede in evidenza */
+body:not(.home) main #v-notiziario .rvcop{padding:1.2rem 1.3rem;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+#v-notiziario .rvcop h3{font:600 1.35rem/1.3 var(--sans)!important;letter-spacing:-.01em}
+#v-notiziario .rv .alabel{font:600 .72rem/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+body:not(.home) main #v-notiziario .rva{padding:1.1rem 1.2rem;border:1px solid var(--rule);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+body:not(.home) main #v-notiziario .rva.rvp{border-color:light-dark(#bfdbfe,#2b4370);box-shadow:var(--shadow)}
+#v-notiziario .rva h4{font:600 1.05rem/1.35 var(--sans)!important}
+#v-notiziario .rva.rvp h4{font-size:1.3rem!important}
+#v-notiziario .rva.rvp .alabel{display:inline-block;padding:.15rem .5rem;border-radius:.35rem;background:light-dark(#dcfce7,#163a26);color:light-dark(#15803d,#bbf7d0);letter-spacing:.04em}
+body:not(.home) main #v-notiziario .rvsom{border-radius:12px;background:var(--card)}
+#v-notiziario .rvact{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--rule)}
+body:not(.home) main #v-notiziario .rvact button{min-height:1.9rem!important;padding:0 .75rem!important;border:1px solid var(--rule)!important;border-radius:.4rem!important;background:var(--card)!important;color:var(--ink)!important;font:500 .78rem/1 var(--sans)!important}
+body:not(.home) main #v-notiziario .rvact button:first-child{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+#v-notiziario .nzfoot{font-size:.8rem;color:var(--mute)}
+body.nzp #v-notiziario .nzpan{border:0!important;padding:0!important;box-shadow:none!important}
+@media(max-width:640px){
+  body:not(.home) main #v-notiziario .nvgrp .nlist{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ===== SCHEDE OPERATIVE (mockup «Schede operative»): elenco in un riquadro, icona a sinistra ===== */
+#v-schede .scelenco>h3{margin:0 0 .15rem}
+#v-schede .scelenco>.sub{margin:0 0 .9rem;font-size:.84rem;color:var(--mute)}
+#v-schede .scelenco #sStat{margin:0 0 .6rem}
+#v-schede .scelenco .nday{margin:1.1rem 0 .55rem;font:600 .9rem/1.3 var(--sans);color:var(--ink)}
+#v-schede .scelenco .nday:first-of-type{margin-top:0}
+body:not(.home) main #v-schede .slist>li{position:relative;padding-left:3.7rem!important;box-shadow:none}
+#v-schede .slist>li::before{content:"";position:absolute;left:1rem;top:.95rem;width:1.9rem;height:1.9rem;border:1px solid var(--rule);border-radius:.45rem;background:light-dark(#f8fafc,#111a2e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h6'/%3E%3C/svg%3E") center/1.05rem no-repeat}
+@media(max-width:640px){
+  body:not(.home) main #v-schede .slist>li{padding-left:1rem!important}
+  #v-schede .slist>li::before{display:none}
+}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
@@ -1266,15 +1410,16 @@ body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
   </section>
 
   <section class="view" id="v-scadenze" aria-labelledby="sdT">
-    <div class="pghead"><p class="aeye">Calendario fiscale</p><h2 class="sec" id="sdT">Scadenze</h2><div class="achips"><span class="achip">Agenzia delle Entrate</span><span class="achip">INPS · INAIL · Camera di commercio · IMU</span><span class="achip mint">festivi: primo giorno lavorativo</span></div></div>
-    <p class="lead">Scadenzario fiscale dell'Agenzia delle Entrate per i mesi pubblicati, più le scadenze INPS, INAIL, Camera di commercio e IMU del calendario dello studio. Per i mesi non ancora pubblicati, le scadenze principali dello studio, provvisorie.</p>
+    <div class="pghead"><p class="aeye">Calendario fiscale</p><h2 class="sec" id="sdT">Scadenze</h2><p class="atxt">Scadenzario fiscale dell'Agenzia delle Entrate per i mesi pubblicati, più le scadenze INPS, INAIL, Camera di commercio e IMU del calendario dello studio. Per i mesi non ancora pubblicati, le scadenze principali dello studio, provvisorie.</p><div class="achips"><span class="achip">Agenzia delle Entrate</span><span class="achip">INPS · INAIL · Camera di commercio · IMU</span><span class="achip mint">festivi: primo giorno lavorativo</span></div></div>
     <div class="sdflt">
       <label>Tipo di cliente<select id="sdCli"><option value="">Tutti i tipi di cliente</option><option value="A">Dipendenti e pensionati</option><option value="B">Imprenditori, artigiani, commercianti</option><option value="C">Professionisti e lavoratori autonomi</option><option value="D">Società di persone</option><option value="E">Società di capitali ed enti commerciali</option><option value="F">Banche e intermediari</option><option value="G">Enti non commerciali</option><option value="H">Amministrazioni dello Stato</option><option value="I">Altri soggetti</option></select></label>
       <div class="sdfg"><span id="sdMl">Materia</span><div class="sdchips" role="group" aria-labelledby="sdMl"><button type="button" class="sdm-red" data-sdm="red" aria-pressed="true">Imposte sui redditi</button><button type="button" class="sdm-iva" data-sdm="iva" aria-pressed="true">IVA</button><button type="button" class="sdm-lav" data-sdm="lav" aria-pressed="true">Ritenute e lavoro</button><button type="button" class="sdm-loc" data-sdm="loc" aria-pressed="true">Tributi locali e registro</button><button type="button" class="sdm-alt" data-sdm="alt" aria-pressed="true">Altri adempimenti</button></div></div>
       <div class="sdfg"><span id="sdAl">Tipo di adempimento</span><div class="sdchips" role="group" aria-labelledby="sdAl"><button type="button" data-sda="V" aria-pressed="true">Versamenti</button><button type="button" data-sda="D" aria-pressed="true">Dichiarazioni</button><button type="button" data-sda="C" aria-pressed="true">Comunicazioni</button><button type="button" data-sda="I" aria-pressed="true">Istanze</button></div></div>
     </div>
+    <section class="fxpanel sdpan" aria-label="Calendario del mese">
     <div class="sdnav"><button type="button" id="sdPrev" class="ghost"></button><h3 id="sdMese" aria-live="polite"></h3><button type="button" id="sdNext" class="ghost"></button><button type="button" id="sdOggi" class="ghost">Oggi</button><button type="button" id="sdPrint" class="ghost">Stampa il mese</button></div>
     <div class="sdcal" id="sdCal"></div>
+    </section>
     <div class="sddet" id="sdGiorno" aria-live="polite"></div>
     <p id="sdFonte"></p>
     <p class="note">Sabati, domeniche e festivi in grigio: le scadenze che vi cadono passano al primo giorno lavorativo. Controlla sempre la scheda ufficiale prima di comunicare una data al cliente. <a href="https://www1.agenziaentrate.gov.it/servizi/scadenzario/" target="_blank" rel="noopener noreferrer">Scadenzario sul sito dell'Agenzia delle Entrate</a></p>
@@ -1282,24 +1427,19 @@ body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
   </section>
 
   <section class="view" id="v-bandi" aria-labelledby="bnT">
-    <div class="pghead"><p class="aeye">Agevolazioni alle imprese</p><h2 class="sec" id="bnT">Bandi e incentivi</h2><div class="achips" id="bnChips"><span class="achip">Dati aperti del Ministero delle Imprese</span></div></div>
-    <p class="lead">Bandi e agevolazioni pubblicati sul portale nazionale degli incentivi, con i dati aperti del Ministero delle Imprese e del made in Italy. Prima di proporre un bando a un cliente controlla sempre requisiti e scadenze sul sito ufficiale.</p>
-    <div class="bntabs" role="tablist" aria-label="Viste dei bandi">
+    <div class="pghead"><p class="aeye">Agevolazioni alle imprese</p><h2 class="sec" id="bnT">Bandi, contributi e agevolazioni</h2><p class="atxt">Bandi e agevolazioni pubblicati sul portale nazionale degli incentivi, con i dati aperti del Ministero delle Imprese e del made in Italy. Prima di proporre un bando a un cliente controlla sempre requisiti e scadenze sul sito ufficiale.</p><div class="achips" id="bnChips"><span class="achip">Dati aperti del Ministero delle Imprese</span></div></div>
+    <div class="fxkpi" id="bnKpi"></div>
+    <div class="bntabs fxseg" role="tablist" aria-label="Viste dei bandi">
       <button type="button" role="tab" id="bnTabA" aria-selected="true" data-bntab="a">Archivio</button>
       <button type="button" role="tab" id="bnTabC" aria-selected="false" data-bntab="c">Clienti</button>
       <button type="button" role="tab" id="bnTabE" aria-selected="false" data-bntab="e">Novità dagli enti</button>
     </div>
     <div id="bnA">
       <p class="note bnnb">Puoi anche fare domande libere sui bandi aperti con NotebookLM di Google: <a id="bnNbVai" href="https://notebook.google.com/notebook/39807574-5393-48aa-a8fa-cab09e9d4046" target="_blank" rel="noopener noreferrer">Chiedi a NotebookLM sui bandi aperti</a>. Il taccuino è pubblico, si apre con il tuo account Google e contiene i bandi aperti al 21/12/2026 dagli open data del Ministero: non si aggiorna da solo, per i bandi più recenti usa l'archivio qui sotto.</p>
-      <div class="filters bnf">
-        <input id="bnQ" type="search" autocomplete="off" placeholder="Cerca per titolo, ente o descrizione…" aria-label="Cerca nei bandi">
-        <select id="bnStato" aria-label="Stato"><option value="aperti">Aperti</option><option value="prossimi">In apertura</option><option value="chiusi">Chiusi</option><option value="tutti">Tutti</option></select>
-        <select id="bnReg" aria-label="Regione"></select>
-        <select id="bnForma" aria-label="Forma di agevolazione"></select>
-        <select id="bnOb" aria-label="Finalità"></select>
-        <select id="bnDim" aria-label="Dimensione dell'impresa"></select>
-        <select id="bnScad" aria-label="Scadenza"><option value="">Qualsiasi scadenza</option><option value="30">Scadenza entro 30 giorni</option><option value="60">Scadenza entro 60 giorni</option><option value="90">Scadenza entro 90 giorni</option></select>
-      </div>
+      <section class="fxpanel bnpan bnf" aria-label="Filtra i bandi">
+        <div class="atbar"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="bnQ" type="search" autocomplete="off" placeholder="Cerca tra i bandi per titolo, ente o descrizione…" aria-label="Cerca nei bandi"></label></div>
+        <div class="atsel"><label><span>Stato</span><select id="bnStato"><option value="aperti">Aperti</option><option value="prossimi">In apertura</option><option value="chiusi">Chiusi</option><option value="tutti">Tutti</option></select></label><label><span>Regione</span><select id="bnReg"></select></label><label><span>Forma</span><select id="bnForma"></select></label><label><span>Finalità</span><select id="bnOb"></select></label><label><span>Dimensione</span><select id="bnDim"></select></label><label><span>Scadenza</span><select id="bnScad"><option value="">Qualsiasi scadenza</option><option value="30">Entro 30 giorni</option><option value="60">Entro 60 giorni</option><option value="90">Entro 90 giorni</option></select></label></div>
+      </section>
       <p class="note" id="bnStat" role="status">Apri la sezione per caricare i bandi…</p>
       <div id="bnList"></div>
       <p><button type="button" class="ghost" id="bnPiu" hidden>Mostra altri</button></p>
@@ -1431,8 +1571,8 @@ body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
   </section>
 
   <section class="view" id="v-notiziario" aria-labelledby="nzT">
-    <div class="pghead"><p class="aeye">Rassegna per materia</p><h2 class="sec" id="nzT">Notiziario</h2><div class="achips" id="nzChips"></div></div>
-    <p class="lead">Le notizie del giorno, della settimana o del mese, raccolte per materia. Di ogni notizia ci sono titolo, testata, data, sintesi pubblicata dalla testata e link: l'articolo completo si legge sul sito della testata. Le notizie aiutano a individuare le novità: per applicarle conta l'atto ufficiale, da cercare nell'archivio.</p>
+    <div class="pghead"><p class="aeye">Rassegna per materia</p><h2 class="sec" id="nzT">Notiziario fiscale</h2><p class="atxt lead">Le notizie del giorno, della settimana o del mese, raccolte per materia. Di ogni notizia ci sono titolo, testata, data, sintesi pubblicata dalla testata e link: l'articolo completo si legge sul sito della testata. Le notizie aiutano a individuare le novità: per applicarle conta l'atto ufficiale, da cercare nell'archivio.</p><div class="achips" id="nzChips"></div></div>
+    <section class="fxpanel nzpan" aria-label="Scegli il notiziario">
     <div class="nzhead">
       <div class="seg" role="group" aria-label="Tipo di notiziario"><button type="button" class="on" data-nz="g" aria-pressed="true">Giornaliero</button><button type="button" data-nz="s" aria-pressed="false">Settimanale</button><button type="button" data-nz="m" aria-pressed="false">Mensile</button></div>
       <button type="button" class="ghost" id="nzPrint">Stampa o salva in PDF</button>
@@ -1442,6 +1582,7 @@ body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
       <div class="nvwk"><h3 id="nzTit">Notiziario</h3><p class="note" id="nzStat" role="status">Caricamento notizie…</p></div>
       <button type="button" class="ghost nvstep" id="nzNext" aria-label="Periodo successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
     </div>
+    </section>
     <div class="nvgrid">
       <nav class="nvidx" id="nzIdx" aria-label="Materie del notiziario" hidden></nav>
       <div id="nzList"></div>
@@ -1468,8 +1609,10 @@ body:not(.home) main #v-schede .slist .open a:hover{text-decoration:underline}
       <div class="atbar"><label class="atq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="sQ" name="schede" type="search" autocomplete="off" placeholder="Cerca nelle schede per parola o adempimento…" aria-label="Cerca nelle schede"></label></div>
       <div class="atsel"><label><span>Fonte</span><select id="sFonte"></select></label><label><span>Area</span><select id="sGruppo"></select></label><label><span>Materia</span><select id="sArea"></select></label></div>
     </section>
+    <section class="fxpanel scelenco" aria-labelledby="scElT"><h3 id="scElT">Schede operative e approfondimenti</h3><p class="sub">Guide pratiche su adempimenti, dichiarazioni, pagamenti e pratiche, raccolte per fonte e argomento.</p>
     <p class="note" id="sStat" role="status">Caricamento schede…</p>
     <div id="sList"></div>
+    </section>
   </section>
 
   <section class="view" id="v-archivio">
@@ -2193,7 +2336,7 @@ const bnEuro=v=>v==null?'':Number(v).toLocaleString('it-IT',{style:'currency',cu
 function bnRange(a,b){if(a&&b)return bnEuro(a)+' – '+bnEuro(b);if(b)return'fino a '+bnEuro(b);if(a)return'da '+bnEuro(a);return''}
 const bnLink=u=>/^https?:\/\//i.test(u||'')?u:'';
 async function bnApri(){
-  if(!BN.carica){BN.carica=getJSON('archivio/bandi.json.gz.txt').then(d=>{BN.dati=d;bnFiltri();bnRender();
+  if(!BN.carica){BN.carica=getJSON('archivio/bandi.json.gz.txt').then(d=>{BN.dati=d;bnFiltri();bnKpi();bnRender();
       $('#bnFonte').textContent=`Fonte: ${d.fonte||'open data MIMIT'}. Dati aggiornati al ${d.aggiornato||'—'}. Le informazioni riportate sono quelle pubblicate dalle amministrazioni sul portale: fanno fede il bando e il sito ufficiale.`;
       if(BN.cli.length)bnConfronta();if(!$('#bnE').hidden)bnEnti()})
     .catch(()=>{BN.carica=null;$('#bnStat').textContent='Elenco dei bandi non disponibile in questo momento: riprova più tardi.'});
@@ -2207,18 +2350,29 @@ function bnFiltri(){const B=BN.dati.bandi,cnt=k=>[...new Set(B.flatMap(b=>b[k]||
 function bnCard(b,o,nota,cli){const s=bnStato(b,o),g=b.dc?bnGiorni(b.dc):null,ur=s==='ap'&&g!==null&&g<=15;
   const st=s==='pr'?`<span class="bnst pr">Apre il ${esc(bnData(b.da))}</span>`:s==='ch'?'<span class="bnst ch">Chiuso</span>':`<span class="bnst ${ur?'ur':'ap'}">${ur?(g===0?'Scade oggi':'Scade tra '+g+' giorni'):'Aperto'}</span>`;
   const reg=b.r&&b.r[0]==='*'?'Tutta Italia':b.loc?'Ente locale: ambito da verificare':(b.r||[]).join(', ');
-  const ag=bnRange(b.amin,b.amax),sp=bnRange(b.smin,b.smax),l=bnLink(b.l),lp=bnLink(b.lp);
+  const ag=bnRange(b.amin,b.amax),sp=bnRange(b.smin,b.smax),l=bnLink(b.l),lp=bnLink(b.lp),sog=b.sog||[],fo=b.f||[];
   const at=b.at==='*'?'Tutti i settori ammissibili':Array.isArray(b.at)?(b.at.length>12?b.at.slice(0,12).join(', ')+` e altri ${b.at.length-12}`:b.at.join(', ')):'';
-  return `<article class="bnc"><div class="bnm">${st}<span class="bnk">${esc(b.e||'')}</span></div><h3>${esc(b.t)}</h3>
-   <div class="bnm"><span>${esc(reg)}</span>${b.da?`<span>Apertura ${esc(bnData(b.da))}</span>`:''}<span>${b.dc?'Chiusura '+esc(bnData(b.dc)):'Senza scadenza indicata'}</span>${(b.f||[]).length?`<span>${esc(b.f.join(', '))}</span>`:''}${ag?`<span>Agevolazione ${esc(ag)}</span>`:''}</div>
+  return `<article class="bnc"><div class="bnh"><div class="bnsrc"><span class="bnk">${esc(b.e||'')}</span>${reg?`<span class="fxtag c1">${esc(reg.length>60?reg.slice(0,57)+'…':reg)}</span>`:''}${fo.length?`<span class="fxtag">${esc(fo.join(' · '))}</span>`:''}</div><div class="bnr">${b.st?`<span>Stanziamento: <b>${esc(bnEuro(b.st))}</b></span>`:''}${st}</div></div>
+   <h3>${esc(b.t)}</h3>${b.d?`<p class="bnd2">${esc(b.d)}</p>`:''}
    ${nota?`<p class="note">${esc(nota)}</p>`:''}
-   <details><summary>Dettagli</summary>${b.d?`<p class="bnd">${esc(b.d)}</p>`:''}<dl>
-   ${(b.sog||[]).length?`<dt>Beneficiari</dt><dd>${esc(b.sog.join(', '))}</dd>`:''}${(b.dim||[]).length?`<dt>Dimensione</dt><dd>${esc(b.dim.join(', '))}</dd>`:''}
+   <div class="bnfoot"><div class="bnmeta">${b.da?`<span><b>Apertura:</b> ${esc(bnData(b.da))}</span>`:''}<span><b>Chiusura:</b> ${b.dc?esc(bnData(b.dc)):'senza scadenza indicata'}</span>${sog.length?`<span><b>Beneficiari:</b> ${esc(sog.slice(0,3).join(', ')+(sog.length>3?' e altri':''))}</span>`:''}${ag?`<span><b>Agevolazione:</b> ${esc(ag)}</span>`:''}</div>
+   <div class="bnl fxbtns"><button type="button" class="pri" data-bnask="${esc(b.id)}" data-bncl="${cli?1:''}">Chiedi all'AI</button>${cli?'':`<button type="button" data-bnnb="${esc(b.id)}">Chiedi a NotebookLM</button>`}${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina del bando <span aria-hidden="true">↗</span></a>`:''}${lp?`<a href="${esc(lp)}" target="_blank" rel="noopener noreferrer">Piattaforma per la domanda <span aria-hidden="true">↗</span></a>`:''}</div></div>
+   <details><summary>Tutti i dettagli</summary>${b.d?`<p class="bnd">${esc(b.d)}</p>`:''}<dl>
+   ${reg?`<dt>Territorio</dt><dd>${esc(reg)}</dd>`:''}${fo.length?`<dt>Forma</dt><dd>${esc(fo.join(', '))}</dd>`:''}${ag?`<dt>Agevolazione</dt><dd>${esc(ag)}</dd>`:''}
+   ${sog.length?`<dt>Beneficiari</dt><dd>${esc(sog.join(', '))}</dd>`:''}${(b.dim||[]).length?`<dt>Dimensione</dt><dd>${esc(b.dim.join(', '))}</dd>`:''}
    ${(b.ob||[]).length?`<dt>Finalità</dt><dd>${esc(b.ob.join(', '))}</dd>`:''}${(b.set||[]).length?`<dt>Settori</dt><dd>${esc(b.set.join(', '))}</dd>`:''}
    ${at?`<dt>ATECO</dt><dd>${esc(at)}</dd>`:''}${(b.amb||[]).length?`<dt>Ambito</dt><dd>${esc(b.amb.join(', '))}</dd>`:''}
    ${(b.c||[]).length?`<dt>Comuni</dt><dd>${esc(b.c.length>30?b.c.slice(0,30).join(', ')+` e altri ${b.c.length-30}`:b.c.join(', '))}</dd>`:''}
-   ${sp?`<dt>Spesa ammessa</dt><dd>${esc(sp)}</dd>`:''}${b.st?`<dt>Stanziamento</dt><dd>${esc(bnEuro(b.st))}</dd>`:''}</dl>
-   <div class="bnl"><button type="button" class="ghost" data-bnask="${esc(b.id)}" data-bncl="${cli?1:''}">Chiedi all'AI</button>${cli?'':`<button type="button" class="ghost" data-bnnb="${esc(b.id)}">Chiedi a NotebookLM</button>`}${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">Pagina ufficiale del bando</a>`:''}${lp?`<a href="${esc(lp)}" target="_blank" rel="noopener noreferrer">Piattaforma per la domanda</a>`:''}</div></details></article>`}
+   ${sp?`<dt>Spesa ammessa</dt><dd>${esc(sp)}</dd>`:''}${b.st?`<dt>Stanziamento</dt><dd>${esc(bnEuro(b.st))}</dd>`:''}</dl></details></article>`}
+/* riquadri di sintesi in alto: conteggi calcolati sull'archivio dei bandi */
+function bnKpi(){const K=$('#bnKpi');if(!K||!BN.dati)return;const o=bnOggi();let ap=0,pr=0,s30=0,naz=0;
+  for(const b of BN.dati.bandi){const s=bnStato(b,o);if(s==='pr')pr++;if(s!=='ap')continue;ap++;if(b.dc&&bnGiorni(b.dc)<=30)s30++;if((b.r||[])[0]==='*')naz++}
+  const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const R=[[ic('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'),'Bandi aperti',ap,'aperti oggi nell\'archivio'],
+    [ic('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'In apertura',pr,'con data di apertura futura'],
+    [ic('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/>'),'In scadenza',s30,'aperti che chiudono entro 30 giorni'],
+    [ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),'Per tutta Italia',naz,'aperti senza limiti di regione']];
+  K.innerHTML=R.map(([i,l,n,f])=>`<div class="amet"><span class="mh">${i}${esc(l)}</span><strong>${n.toLocaleString('it-IT')}</strong><span class="mf">${esc(f)}</span></div>`).join('')}
 function bnRender(){if(!BN.dati)return;const o=bnOggi(),q=norm($('#bnQ').value.trim()).split(/\s+/).filter(Boolean),st=$('#bnStato').value,
   reg=$('#bnReg').value,fo=$('#bnForma').value,ob=$('#bnOb').value,di=$('#bnDim').value,sc=+$('#bnScad').value||0;
   let L=BN.dati.bandi.filter(b=>{const s=bnStato(b,o);
@@ -2625,7 +2779,7 @@ async function renderRivista(){
     ${rub.map(g=>`<section class="rvrub" aria-label="${rvEsc(g.n)}">${g.n!=='In primo piano'?`<h3 class="rvrh">${rvEsc(g.n)}</h3>`:''}${g.a.map(([a,i])=>rvArticolo(a,i,u.data)).join('')}</section>`).join('')}
     <p class="rvnota">Articoli redatti con l'AI dalle fonti ufficiali della banca dati${u.redatto?' il '+rvEsc(rvGiorno(String(u.redatto).slice(0,10)))+' alle '+rvEsc(String(u.redatto).slice(11,16)):''}: da verificare sull'atto ufficiale prima di applicarli al caso concreto. Le notizie delle testate citate sono solo segnalazioni: l'articolo completo si legge sul sito della testata.</p></div>`}
 const rvNews=renderNotiziarioNews;
-function renderNotiziario(){if(NZ_T==='g')return renderRivista();
+function renderNotiziario(){$('#v-notiziario').classList.toggle('nzrv',NZ_T==='g');if(NZ_T==='g')return renderRivista();
   const lead=document.querySelector('#v-notiziario .lead');if(lead&&RV_LEAD_NEWS)lead.textContent=RV_LEAD_NEWS;return rvNews()}
 function rvChiedi(i){const a=(RV.cur?.articoli||[])[i];if(!a)return;
   const f=(a.fonti||[]).map(x=>x.titolo).filter(Boolean).slice(0,3).join('; ');
