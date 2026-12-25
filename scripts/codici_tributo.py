@@ -26,7 +26,7 @@ from pathlib import Path
 NOME_FILE = "codici_tributo.json.gz.txt"
 FILE_TABELLE = "tabelle_tributi.json.gz.txt"
 # prima le tabelle del modello F24 ordinario (danno il nome principale), poi INPS, Accise e F24 EP
-ORDINE_TABELLE = ["erel", "elide", "36bis", "locali", "inps", "accise", "ep"]
+ORDINE_TABELLE = ["erel", "elide", "36bis", "locali", "inps", "accise", "ep", "casse"]
 MAX_DESCR = 700
 
 # codice tra virgolette: 4 caratteri, lettere maiuscole e cifre ("6830", "PF11", "994I"); di sole lettere ("NRPP", "TEFA")

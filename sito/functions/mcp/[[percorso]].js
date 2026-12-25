@@ -76,7 +76,7 @@ const STRUMENTI = [
   {
     name: "cerca_codice_tributo",
     title: "Cerca un codice tributo F24",
-    description: "Cerca nei codici tributo F24 e nelle causali INPS: tabelle ufficiali dell'Agenzia delle Entrate scaricate ogni notte (erariali e regionali, F24 ELIDE, controlli 36-bis, IMU e tributi locali, causali INPS, F24 Accise, F24 EP) più le risoluzioni dell'archivio che li istituiscono o li modificano. Con uno o più codici (es. \"1040\", \"111E\", \"DM10\") restituisce per ognuno la descrizione ufficiale, il modello F24, l'uso (a debito o in compensazione), le note (es. soppressione) e le risoluzioni; con delle parole (es. \"ravvedimento IRAP\") restituisce i codici più pertinenti. Non comprende le tabelle di altre casse ed enti.",
+    description: "Cerca nei codici tributo F24 e nelle causali INPS: tabelle ufficiali dell'Agenzia delle Entrate scaricate ogni notte (erariali e regionali, F24 ELIDE, controlli 36-bis, IMU e tributi locali, causali INPS, F24 Accise, F24 EP, causali delle casse di previdenza e di altri enti come Cassa Forense, Inarcassa, CNPADC ed ENPALS) più le risoluzioni dell'archivio che li istituiscono o li modificano. Con uno o più codici (es. \"1040\", \"111E\", \"DM10\") restituisce per ognuno la descrizione ufficiale, il modello F24, l'uso (a debito o in compensazione), le note (es. soppressione) e le risoluzioni; con delle parole (es. \"ravvedimento IRAP\") restituisce i codici più pertinenti. Non comprende le tabelle di altre casse ed enti.",
     inputSchema: {
       type: "object",
       properties: {
@@ -238,9 +238,9 @@ async function cercaNotizie(env, base, a) {
 
 // codici tributo F24: file preparati da scripts/mcp_indice.py (codici_connettore) in /mcp-dati/ct/
 const CT_NOMI = { erel: "erariali e regionali", elide: "F24 ELIDE", "36bis": "controlli 36-bis/36-ter", locali: "IMU e tributi locali",
-  inps: "causali INPS", accise: "F24 Accise", ep: "F24 EP" };
+  inps: "causali INPS", accise: "F24 Accise", ep: "F24 EP", casse: "casse e altri enti previdenziali" };
 const CT_ORDINARI = ["F24", "F24 ELIDE", "F24 sezione INPS"];
-const CT_FUORI = "Non sono comprese le tabelle di altre casse ed enti (Cassa Forense, Inarcassa, Cassa dei commercialisti, ENPALS, INAIL…).";
+const CT_FUORI = "Non sono comprese INAIL (premi con numero di riferimento e causale «P»), INPDAP, i Consigli provinciali dei Consulenti del Lavoro, i fondi pensione del Trentino-Alto Adige e le casse non presenti nelle tabelle dell'Agenzia.";
 function ctUso(m) {
   const s = String(m || "").replace(/\s+/g, ""), b = s.replace(/\(C\)/i, "");
   const t = { D: "solo per versare importi a debito", R: "solo per usare crediti in compensazione", E: "sia per versare importi a debito sia per usare crediti in compensazione" }[b];

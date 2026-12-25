@@ -36,6 +36,7 @@ PAG_LOCALI = _TABELLE_PAG + "/tabelle-codici-per-tributi-locali"
 PAG_INDICE = _TABELLE_PAG
 PAG_ACCISE = _TABELLE_PAG + "/tabella-codici-tributo-accise-monopoli-altri-versamenti-non-ammessi-in-compensazione"
 PAG_INPS = _TABELLE_PAG + "/tabelle-codici-inps-e-enti-previdenziali-ed-assicurativi"
+PAG_ALTRI = PAG_INPS + "/altri-enti-previdenziali_assicurativi"
 
 # id, nome mostrato sul sito, pagina, nome del file nel link (le date nel nome cambiano), formato, modello F24
 TABELLE = [
@@ -53,6 +54,8 @@ TABELLE = [
      r"TABELLA_ACCISE[^\"/]*\.xlsx", "xlsx", "F24 Accise"),
     ("ep", "Codici tributo e causali del modello F24 EP (enti pubblici)", PAG_INDICE,
      r"Tabella[+ _]codici[+ _]tributo[+ _]F24[+ _]?EP[^\"/]*\.pdf", "ep", "F24 EP"),
+    ("casse", "Causali delle casse di previdenza e di altri enti (sezione «Altri enti previdenziali e assicurativi»)",
+     PAG_ALTRI, None, "casse", "F24 sezione Altri enti"),
 ]
 MIN_QUOTA = 0.7          # sotto il 70% delle righe del giorno prima la tabella nuova si scarta
 VERSIONE = 2             # da aumentare quando cambia la lettura: le tabelle già lette si rileggono
@@ -346,6 +349,113 @@ def leggi_pdf_ep(dati: bytes) -> list:
     return leggi_segmenti_ep(pagine)
 
 
+
+# ------------------------------------------------------------------ causali delle casse e di altri enti (xls e pdf)
+
+# id, ente, codice ente (dalla tabella «Codici altri enti» dell'Agenzia), nome del file nel link, formato,
+# forma dei codici, pagina che contiene il link
+_P_ENPALS = PAG_ALTRI + "/enpals"
+ENTI_CASSE = [
+    ("enpaia", "ENPAIA", "0014", r"Causali_ENPAIA[^\"/]*\.xls/", "xls", r"E\d{3}", PAG_ALTRI),
+    ("enpals", "ENPALS", "0001", r"Causali_contributo_ENPALS[^\"/]*\.pdf", "pdf", r"[A-Z]{4}", _P_ENPALS),
+    ("enpacl", "ENPACL", "0006", r"Causali[+_]ENPACL[^\"/]*\.pdf", "pdf", r"E\d{3}", PAG_ALTRI),
+    ("enpap", "ENPAP", "0007", r"Causali_ENPAP[^\"/]*\.pdf", "pdf", r"E[A-Z0-9]{3}", PAG_ALTRI),
+    ("epap", "EPAP", "0008", r"Causali[+_]EPAP[^\"/]*\.pdf", "pdf", r"E\d{3}", PAG_ALTRI),
+    ("eppi", "EPPI", "0009", r"Causali_EPPI[^\"/]*\.xls/", "xls", r"E\d{3}", PAG_ALTRI),
+    ("cnpr", "CNPR", "0010", r"Causali[+_]CNPR[^\"/]*\.pdf", "pdf", r"E\d{3}", PAG_ALTRI),
+    ("inarcassa", "INARCASSA", "0011", r"Causali_INARCASSA[^\"/]*\.xls/", "xls", r"E\d{3}", PAG_ALTRI),
+    ("enpab", "ENPAB", "0012", r"Causali_ENPAB[^\"/]*\.pdf", "pdf", r"E\d{3}", PAG_ALTRI),
+    ("forense", "Cassa Forense", "0013", r"Causali_CASSA_FORENSE[^\"/]*\.pdf", "pdf", r"E\d{3}", PAG_ALTRI),
+    ("cnpadc", "CNPADC - dottori commercialisti", "0015", r"Causali_CNPADC[^\"/]*\.pdf", "pdf", r"E\d{3}", PAG_ALTRI),
+]
+# dove, nei file in PDF, finisce la descrizione e comincia la colonna dei periodi di riferimento
+_FINE_DESCR = re.compile(r"\s*(?:Formato\s|MM/AAAA|=\s*01/AAAA|Valorizzato)")
+
+
+def leggi_righe_causali_xls(righe: list, ente: str, cod_ente: str, rx: str) -> list:
+    """[[causale, «ente (codice ente NNNN)», «», descrizione]] dalle righe di una tabella in Excel (colonne Codice, Descrizione)."""
+    righe = [[str(c).strip() for c in r] for r in righe]
+    i = next((n for n, r in enumerate(righe) if r and r[0].lower() == "codice"), None)
+    if i is None:
+        raise ValueError("intestazione «Codice» non trovata")
+    des = next((k for k, c in enumerate(righe[i]) if c.lower().startswith("descrizione")), 1)
+    out = []
+    for r in righe[i + 1:]:
+        if not r or not r[0]:
+            break
+        d = ripara(r[des] if len(r) > des else "")
+        if not re.fullmatch(rx, r[0]) or not d:
+            raise ValueError(f"riga non leggibile ({r[0]!r})")
+        out.append([r[0], f"{ente} (codice ente {cod_ente})", "", d])
+    return out
+
+
+def leggi_righe_causali_pdf(linee: list, ente: str, cod_ente: str, rx: str) -> list:
+    """Come sopra, dal testo di un PDF: una causale comincia a inizio linea, la descrizione può occupare più linee
+    e finisce dove comincia la colonna dei periodi («Formato MMAAAA…», «MM/AAAA…»)."""
+    inizio = next((n for n, l in enumerate(linee) if l.strip().lower().startswith("codice")), None)
+    if inizio is None:
+        raise ValueError("intestazione «Codice» non trovata")
+    voci, chiusa = [], True
+    for l in linee[inizio + 1:]:
+        m = re.match(rf"^({rx})(?:\s+(.*))?$", l.strip())
+        if m:
+            voci.append([m.group(1), m.group(2) or ""])
+            chiusa = False
+        elif voci and not chiusa:
+            voci[-1][1] += " " + l.strip()
+        else:
+            continue
+        taglio = _FINE_DESCR.search(voci[-1][1])
+        if taglio:
+            voci[-1][1] = voci[-1][1][:taglio.start()]
+            chiusa = True
+    out = []
+    for c, d in voci:
+        d = ripara(d)
+        if not d:
+            raise ValueError(f"causale {c} senza descrizione")
+        out.append([c, f"{ente} (codice ente {cod_ente})", "", d])
+    if len({r[0] for r in out}) != len(out):
+        raise ValueError("causali ripetute: tabella letta male")
+    return out
+
+
+def _leggi_xls_righe(dati: bytes) -> list:
+    import xlrd                                   # solo dove si scarica (aggiorna.yml): requirements.txt
+    f = xlrd.open_workbook(file_contents=dati).sheet_by_index(0)
+    return [f.row_values(i) for i in range(f.nrows)]
+
+
+def _leggi_pdf_linee(dati: bytes) -> list:
+    from pypdf import PdfReader
+    return [l for p in PdfReader(io.BytesIO(dati)).pages for l in (p.extract_text() or "").splitlines()]
+
+
+def leggi_casse(trovati: list, scarica, vecchie: list) -> tuple:
+    """(righe, problemi). trovati = [(riga di ENTI_CASSE, link o None)]. Se un ente non si legge restano le sue righe del
+    giorno prima (vecchie), se ce n'erano; gli altri enti si aggiornano comunque."""
+    righe, problemi = [], []
+    for (eid, ente, cod, _s, fmt, rx, _p), url in trovati:
+        tipo = f"{ente} (codice ente {cod})"
+        try:
+            if not url:
+                raise ValueError("link al file non trovato")
+            dati = scarica(url)
+            r = (leggi_righe_causali_xls(_leggi_xls_righe(dati), ente, cod, rx) if fmt == "xls"
+                 else leggi_righe_causali_pdf(_leggi_pdf_linee(dati), ente, cod, rx))
+            if not r:
+                raise ValueError("nessuna causale letta")
+            d = data_del_link(url)
+            if d:
+                r = [x + [f"tabella dell'ente aggiornata al {d[8:]}/{d[5:7]}/{d[:4]}"] for x in r]
+            righe += r
+        except Exception as e:
+            problemi.append(f"{ente}: {e}")
+            righe += [x for x in vecchie if x[1] == tipo]
+    return righe, problemi
+
+
 # ------------------------------------------------------------------ pagine e link
 
 
@@ -404,19 +514,43 @@ def aggiorna(precedente: dict | None, scarica, oggi: str) -> tuple:
                     pagine[pag] = e
             if isinstance(pagine[pag], Exception):
                 raise pagine[pag]
-            url = trova_link(pagine[pag], pag, schema)
-            if not url:
-                raise ValueError("link al file non trovato nella pagina")
+            if formato == "casse":
+                trovati = []
+                for ente in ENTI_CASSE:
+                    pg = ente[6]
+                    if pg not in pagine:
+                        try:
+                            pagine[pg] = scarica(pg).decode("utf-8", "replace")
+                        except Exception as e:
+                            pagine[pg] = e
+                    trovati.append((ente, None if isinstance(pagine[pg], Exception) else trova_link(pagine[pg], pg, ente[3])))
+                url = "|".join(u or "-" for _, u in trovati)
+                if all(u is None for _, u in trovati):
+                    raise ValueError("nessun link ai file delle casse trovato")
+            else:
+                url = trova_link(pagine[pag], pag, schema)
+                if not url:
+                    raise ValueError("link al file non trovato nella pagina")
             if vecchia and vecchia.get("url") == url and vecchia.get("codici") and vecchia.get("v") == VERSIONE:
                 tabelle[tid] = {**vecchia, "controllata": oggi}   # stesso file del giorno prima
                 continue
-            dati = scarica(url)
-            righe = _LETTORI[formato](dati)
+            if formato == "casse":
+                righe, problemi = leggi_casse(trovati, scarica, (vecchia or {}).get("codici", []))
+                avvisi += [f"{nome}: {p}" for p in problemi]
+                if problemi:
+                    url += "|incompleta"                  # così domani si riprova a leggere anche l'ente che non si è letto
+            else:
+                dati = scarica(url)
+                righe = _LETTORI[formato](dati)
             if not righe:
                 raise ValueError("nessun codice letto")
             if vecchia and len(righe) < MIN_QUOTA * len(vecchia.get("codici", [])):
                 raise ValueError(f"solo {len(righe)} codici contro {len(vecchia['codici'])} del giorno prima")
-            tabelle[tid] = {"nome": nome, "modello": modello, "url": url, "pagina": pag, "data": data_del_link(url),
+            data_tabella = data_del_link(url)
+            if formato == "casse":
+                gen = trova_link(pagine[pag], pag, r"Codici_ALTRI_ENTI[^\"/]*\.pdf") if not isinstance(pagine[pag], Exception) else None
+                data_tabella = data_del_link(gen) if gen else max((data_del_link(u or "") for _, u in trovati), default="")
+            tabelle[tid] = {"nome": nome, "modello": modello, "url": url, "pagina": pag, "data": data_tabella,
                             "letta": oggi, "controllata": oggi, "v": VERSIONE, "codici": righe}
         except Exception as e:
             avvisi.append(f"{nome}: {e}")

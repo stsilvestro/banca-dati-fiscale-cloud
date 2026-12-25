@@ -63,7 +63,7 @@ def scrivi(p: Path, d):
 NCT, NCI, NCN, MAX_RIS, BREVE = 64, 512, 64, 10, 180
 # modello F24 di ogni tabella ufficiale, se il file non lo dice (come nella pagina del sito)
 MODELLI = {"erel": "F24", "elide": "F24 ELIDE", "36bis": "F24", "locali": "F24", "inps": "F24 sezione INPS",
-           "accise": "F24 Accise", "ep": "F24 EP"}
+           "accise": "F24 Accise", "ep": "F24 EP", "casse": "F24 sezione Altri enti"}
 
 
 def codici_connettore(arch: Path, out: Path):

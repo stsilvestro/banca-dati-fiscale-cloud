@@ -147,6 +147,49 @@ PAGINA_EP = seg_ep([
 ])
 
 
+# ---- casse e altri enti: esempi del testo vero (prova in cloud del 25/12/2026)
+FORM = "Formato MMAAAA = mese/anno di inizio del periodo di riferimento - Non pu\xf2 essere superiore a \u201cfine periodo di riferimento\u201d"
+LINEE_FORENSE = [
+    "Codice Descrizione Tipo inizio periodo riferimento Tipo fine periodo di riferimento",
+    "E100 CASSA FORENSE - CONTRIBUTO SOGGETTIVO MINIMO " + FORM,
+    "E102", "CASSA FORENSE - CONTRIBUTO", "SOGGETTIVO AUTOLIQUIDAZIONE", "(MOD. 5)",
+    "Formato MMAAAA = mese/anno di inizio del ", "periodo di riferimento - Non pu\xf2 essere superiore ", "a \u201cfine periodo di riferimento\u201d",
+    "E107 CASSA FORENSE \u2013 CONTRIBUTO MINIMO GARANTITO " + FORM,
+    "Causali CASSA FORENSE",
+]
+LINEE_ENPAP = [
+    "Codice Descrizione Tipo inizio periodo riferimento",
+    "ECTR ENPAP - Contributi (Acconto/Saldo) Formato AAAA >= 1996 e <= anno di riscossione",
+    "EAPR", "ENPAP - Riscatto anni di esercizio ", "professionale precedenti la fondazione ", "dell'Ente",
+    "Formato AAAA >= 1996 e <= anno di ", "riscossione",
+    "ERC2 ENPAP \u2013 regolarizzazione contributiva Formato AAAA >= 1996 e <= anno di riscossione",
+    "Causali ENPAP",
+]
+LINEE_ENPALS = [
+    "Codice Descrizione Tipo inizio periodo riferimento Tipo fine periodo di riferimento",
+    "RCSP Recupero Contributi Sportivi Professionisti MM/AAAA con AAAA<=AAAA fine periodo riferimento  (E) MM/AAAA>=MM/AAAA",
+    "CALS Versamento deposito cauzionale MM/AAAA Valorizzato a 0",
+    "RTSP Sportivi professionisti: versamento ", "pregiudiziale alla domanda di rateazione ", "e versamento rate provvisorie e ", "definitive ",
+    "MM/AAAA MM/AAAA>=MM/AAAA inizio periodo di riferimento",
+    "TPLS Lavoratori dello spettacolo: trattenute ai ", "pensionati MM/AAAA Valorizzato a 0",
+    "Causali contributo ENPALS",
+]
+RIGHE_INARCASSA = [
+    ["Causali INARCASSA", "", "", ""],
+    ["Codice", "Descrizione", "Tipo inizio periodo riferimento", "Tipo fine periodo di riferimento"],
+    ["E085", "INARCASSA - CONTRIBUZIONE SOGGETTIVA MINIMA        ", FORM, ""],
+    ["E089", "INARCASSA - CONTRIBUZIONE PER MATERNITA'/PATERNITA'", FORM, ""],
+    ["", "", "", ""],
+    ["E999", "dopo la tabella", "", ""],
+]
+PAGINA_ALTRI = "".join(f'<a href="/portale/documents/20143/448465/{n}?t=1">x</a>' for n in [
+    "Causali_ENPAIA_01_07_2025_.xls/a1", "Codici_ALTRI_ENTI_28_04_2026.pdf/a2", "Causali+ENPACL_Causali_ENPACL_30_05_2014.pdf/a3",
+    "Causali_ENPAP_21_01_2022.pdf/a4", "Causali+EPAP_Causali_EPAP_13_02_2015.pdf/a5", "Causali_EPPI_26_06_2024.xls/a6",
+    "Causali+CNPR_Causali_CNPR_06_12_2016.pdf/a7", "Causali_INARCASSA_05_12_2023.xls/a8", "Causali_ENPAB_30_07_2020.pdf/a9",
+    "Causali_CASSA_FORENSE_05_06_2023.pdf/b1", "Causali_CNPADC+-+codice++0015.pdf/b2"])
+PAGINA_ENPALS = '<a href="/portale/documents/20143/448492/Causali_contributo_ENPALS_20_10_2025.pdf/c1?t=1">x</a>'
+
+
 class Lettura(unittest.TestCase):
     def test_excel_colonne_note_e_celle_vuote(self):
         r = tt.leggi_xlsx(EREL)
@@ -210,6 +253,39 @@ class Lettura(unittest.TestCase):
         with self.assertRaises(ValueError):
             tt.leggi_segmenti_ep([rotta])
 
+    def test_casse_pdf_descrizione_su_piu_linee_e_periodi_esclusi(self):
+        r = tt.leggi_righe_causali_pdf(LINEE_FORENSE, "Cassa Forense", "0013", r"E\d{3}")
+        self.assertEqual([x[0] for x in r], ["E100", "E102", "E107"])
+        self.assertEqual(r[0], ["E100", "Cassa Forense (codice ente 0013)", "", "CASSA FORENSE - CONTRIBUTO SOGGETTIVO MINIMO"])
+        self.assertEqual(r[1][3], "CASSA FORENSE - CONTRIBUTO SOGGETTIVO AUTOLIQUIDAZIONE (MOD. 5)")
+        self.assertEqual(r[2][3], "CASSA FORENSE \u2013 CONTRIBUTO MINIMO GARANTITO")      # niente «Causali CASSA FORENSE» in fondo
+
+    def test_casse_pdf_codici_con_lettere(self):
+        r = tt.leggi_righe_causali_pdf(LINEE_ENPAP, "ENPAP", "0007", r"E[A-Z0-9]{3}")
+        self.assertEqual([x[0] for x in r], ["ECTR", "EAPR", "ERC2"])
+        self.assertEqual(r[1][3], "ENPAP - Riscatto anni di esercizio professionale precedenti la fondazione dell'Ente")
+        r = tt.leggi_righe_causali_pdf(LINEE_ENPALS, "ENPALS", "0001", r"[A-Z]{4}")
+        self.assertEqual([x[0] for x in r], ["RCSP", "CALS", "RTSP", "TPLS"])
+        self.assertEqual(r[2][3], "Sportivi professionisti: versamento pregiudiziale alla domanda di rateazione e versamento rate provvisorie e definitive")
+        self.assertEqual(r[3][3], "Lavoratori dello spettacolo: trattenute ai pensionati")
+
+    def test_casse_pdf_errori(self):
+        with self.assertRaises(ValueError):
+            tt.leggi_righe_causali_pdf(["niente intestazione"], "X", "0001", r"E\d{3}")
+        with self.assertRaises(ValueError):                    # causale senza descrizione
+            tt.leggi_righe_causali_pdf(["Codice Descrizione", "E100 Formato MMAAAA"], "X", "0001", r"E\d{3}")
+        with self.assertRaises(ValueError):                    # causale ripetuta
+            tt.leggi_righe_causali_pdf(["Codice Descrizione", "E100 uno", "E100 due"], "X", "0001", r"E\d{3}")
+
+    def test_casse_excel_righe_fino_alla_prima_vuota(self):
+        r = tt.leggi_righe_causali_xls(RIGHE_INARCASSA, "INARCASSA", "0011", r"E\d{3}")
+        self.assertEqual([x[0] for x in r], ["E085", "E089"])
+        self.assertEqual(r[0][3], "INARCASSA - CONTRIBUZIONE SOGGETTIVA MINIMA")
+        with self.assertRaises(ValueError):
+            tt.leggi_righe_causali_xls([["Codice", "Descrizione"], ["XX", "codice strano"]], "X", "0001", r"E\d{3}")
+        with self.assertRaises(ValueError):
+            tt.leggi_righe_causali_xls([["niente"]], "X", "0001", r"E\d{3}")
+
     def test_data_con_mese_in_lettere(self):
         u = ("https://www.agenziaentrate.gov.it/portale/documents/20143/448330/"
              "Tabella+codici+tributo+F24EP+aggiornata+al+1+ottobre+2026.pdf/319e?t=1")
@@ -260,6 +336,14 @@ class Aggiornamento(unittest.TestCase):
                 return PAGINA_ACCISE.encode()
             if url == tt.PAG_INPS:
                 return PAGINA_INPS.encode()
+            if url == tt.PAG_ALTRI:
+                return PAGINA_ALTRI.encode()
+            if url == tt.PAG_ALTRI + "/enpals":
+                return PAGINA_ENPALS.encode()
+            if "Causali_" in url and ("ENPAIA" in url or "EPPI" in url or "INARCASSA" in url):
+                return b"xls finto: lo legge _leggi_xls_righe sostituito in setUp"
+            if "Causali" in url and ".pdf" in url and "Codici_ALTRI" not in url:
+                return b"%PDF finto " + url.encode()
             if "Tabella_IMU" in url:
                 return b"%PDF finto: lo legge leggi_pdf sostituito in setUp"
             if "F24EP" in url:
@@ -272,24 +356,53 @@ class Aggiornamento(unittest.TestCase):
         return scarica
 
     def setUp(self):
-        self._orig = tt.leggi_pdf, tt.leggi_pdf_ep, tt.leggi_xls_inps
+        self._orig = tt.leggi_pdf, tt.leggi_pdf_ep, tt.leggi_xls_inps, tt._leggi_xls_righe, tt._leggi_pdf_linee
+        tt._leggi_xls_righe = lambda b: RIGHE_INARCASSA
+        tt._leggi_pdf_linee = lambda b: (LINEE_ENPALS if b"ENPALS" in b else LINEE_ENPAP if b"ENPAP" in b else LINEE_FORENSE)
         tt.leggi_pdf = lambda b: tt.leggi_testo_pdf(TESTO_LOCALI.splitlines())
         tt.leggi_pdf_ep = lambda b: tt.leggi_segmenti_ep([PAGINA_EP])
         tt.leggi_xls_inps = lambda b: tt.leggi_righe_inps(RIGHE_INPS)
 
     def tearDown(self):
-        tt.leggi_pdf, tt.leggi_pdf_ep, tt.leggi_xls_inps = self._orig
+        tt.leggi_pdf, tt.leggi_pdf_ep, tt.leggi_xls_inps, tt._leggi_xls_righe, tt._leggi_pdf_linee = self._orig
 
     def test_tutte_le_tabelle(self):
         d, avvisi = tt.aggiorna(None, self.scaricatore(), "2026-12-24")
         self.assertEqual(avvisi, [])
-        self.assertEqual(sorted(d["tabelle"]), ["36bis", "accise", "elide", "ep", "erel", "inps", "locali"])
+        self.assertEqual(sorted(d["tabelle"]), ["36bis", "accise", "casse", "elide", "ep", "erel", "inps", "locali"])
         self.assertEqual(d["tabelle"]["erel"]["data"], "2026-11-24")
         self.assertEqual(d["tabelle"]["ep"]["data"], "2026-10-01")
         self.assertEqual(len(d["tabelle"]["locali"]["codici"]), 4)
         self.assertEqual(len(d["tabelle"]["inps"]["codici"]), 5)
         self.assertEqual(d["tabelle"]["ep"]["modello"], "F24 EP")
         self.assertEqual(d["tabelle"]["erel"]["modello"], "F24")
+
+    def test_casse_tutti_gli_enti_con_data_della_tabella(self):
+        d, avvisi = tt.aggiorna(None, self.scaricatore(), "2026-12-25")
+        self.assertEqual(avvisi, [])
+        t = d["tabelle"]["casse"]
+        self.assertEqual(t["modello"], "F24 sezione Altri enti")
+        self.assertEqual(t["data"], "2026-04-28")                       # data del file «Codici altri enti»
+        tipi = {r[1] for r in t["codici"]}
+        self.assertEqual(len(tipi), len(tt.ENTI_CASSE))
+        forense = [r for r in t["codici"] if r[1] == "Cassa Forense (codice ente 0013)"]
+        self.assertEqual(forense[0][4], "tabella dell'ente aggiornata al 05/06/2023")
+
+    def test_casse_un_ente_non_letto_resta_quello_di_ieri(self):
+        ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-24")
+        ieri["tabelle"]["casse"]["url"] = "vecchio"                  # così oggi si rilegge
+        tt._leggi_pdf_linee = lambda b: ["pagina cambiata"] if b"FORENSE" in b else LINEE_ENPAP if b"ENPAP" in b else LINEE_ENPALS if b"ENPALS" in b else LINEE_FORENSE
+        oggi, avvisi = tt.aggiorna(ieri, self.scaricatore(), "2026-12-25")
+        self.assertTrue(any("Cassa Forense" in a for a in avvisi))
+        forense = [r for r in oggi["tabelle"]["casse"]["codici"] if r[1] == "Cassa Forense (codice ente 0013)"]
+        self.assertEqual(forense, [r for r in ieri["tabelle"]["casse"]["codici"] if r[1] == "Cassa Forense (codice ente 0013)"])
+        self.assertTrue(oggi["tabelle"]["casse"]["url"].endswith("|incompleta"))      # domani si riprova
+
+    def test_casse_pagina_senza_link(self):
+        sc = self.scaricatore()
+        d, avvisi = tt.aggiorna(None, lambda u: b"<html></html>" if u.startswith(tt.PAG_ALTRI) else sc(u), "2026-12-25")
+        self.assertNotIn("casse", d["tabelle"])
+        self.assertTrue(any("casse" in a.lower() for a in avvisi))
 
     def test_tabella_non_scaricata_resta_quella_di_ieri(self):
         ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-23")
@@ -320,7 +433,8 @@ class Aggiornamento(unittest.TestCase):
         ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-23")
         log = []
         tt.aggiorna(ieri, self.scaricatore(log=log), "2026-12-24")
-        self.assertEqual(sorted(log), sorted([tt.PAG_ERARIALI, tt.PAG_LOCALI, tt.PAG_INDICE, tt.PAG_ACCISE, tt.PAG_INPS]))
+        self.assertEqual(sorted(log), sorted([tt.PAG_ERARIALI, tt.PAG_LOCALI, tt.PAG_INDICE, tt.PAG_ACCISE, tt.PAG_INPS,
+                                              tt.PAG_ALTRI, tt.PAG_ALTRI + "/enpals"]))
 
     def test_troppe_righe_in_meno_si_scarta(self):
         ieri, _ = tt.aggiorna(None, self.scaricatore(), "2026-12-23")
@@ -333,7 +447,7 @@ class Aggiornamento(unittest.TestCase):
     def test_agenzia_irraggiungibile_senza_precedente(self):
         d, avvisi = tt.aggiorna(None, self.scaricatore(rotti=("agenziaentrate",)), "2026-12-24")
         self.assertEqual(d["tabelle"], {})
-        self.assertEqual(len(avvisi), 7)
+        self.assertEqual(len(avvisi), 8)
 
 
 if __name__ == "__main__":
