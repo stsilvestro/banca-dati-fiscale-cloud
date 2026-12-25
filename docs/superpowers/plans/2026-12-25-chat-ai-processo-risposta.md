@@ -59,3 +59,11 @@
 
 ### Dopo l'OK (procedura della skill pagina-banca-dati, passi 5-6)
 `get_artifact` → `edit_version` con lo stesso JSON → copia di prova su `banca-dati-pagina\index.html` → nota in memoria. L'utente prova su claude.ai una domanda reale e le «Domande di prova».
+
+## Aggiornamento 25/12/2026 (decisioni dell'utente passo per passo)
+- Risposta in quattro parti: Introduzione, Analisi dettagliata, Implicazioni pratiche, Conclusioni (sostituisce «In breve» e «Passi da fare»); circa 400 parole; forma impersonale.
+- Ordine di affidabilità: norma vigente, tabelle e provvedimenti ufficiali, prassi, pagine web (solo indizio).
+- Web automatico: dopo la banca dati Claude decide `nessuna | rapida | ragionamento | approfondita` (`chDecidiWeb`); menu «Automatica» / «Solo banca dati»; tempi massimi 60 s (rapida, Pro ragionamento) e 240 s (Pro approfondita); riga «Ricerca web: … Motivo: …» sotto la risposta; se il web fallisce, avviso in cima e «da verificare».
+- `chFasi()` con fase web mostrata solo se serve (`F.web`, `F.fase('b'|'w'|'s')`); `chWeb()` condivisa da chat e «Domande di prova».
+- Siti non più esclusi dalla ricerca web: NT+ Fisco, Fondazione OIC, sentenze Cassazione (restano esclusi SEAC e CNEL).
+- Prova locale (mock `CH.sample`/`CH.mcp`): scenari A-G tutti OK, telefono 375 px senza scorrimento orizzontale. Script di costruzione: `crea_modifiche_proc.py` in scratchpad.
