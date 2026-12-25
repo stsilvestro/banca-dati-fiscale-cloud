@@ -1429,6 +1429,7 @@ body.rvp #rvStampa{display:block!important;position:static;width:auto;page:rvs}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
+<script>(function(){var R=document.documentElement;function f(){var w=innerWidth;R.style.setProperty('--fs',(w<=900?1:w>=1600?.88:1-.12*(w-900)/700).toFixed(3))}f();addEventListener('resize',f);R.style.fontSize='calc(16px*var(--fs,1))';function g(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.cssRules&&!r.style){if(!(r.media&&/print/.test(r.media.mediaText)))g(r.cssRules);continue}var s=r.style;if(!s)continue;var v=s.getPropertyValue('font-size'),m=/^(\d*\.?\d+)px$/.exec(v);if(m){s.setProperty('font-size','calc('+m[1]+'px*var(--fs,1))',s.getPropertyPriority('font-size'));continue}if(!v){var a=s.getPropertyValue('font');if(a&&/var\(/.test(a)){var b=a.replace(/(^|\s)(\d*\.?\d+)px(?=[\s\/]|$)/,function(x,y,z){return y+'calc('+z+'px*var(--fs,1))'});if(b!==a)s.setProperty('font',b,s.getPropertyPriority('font'))}}}}for(var k=0;k<document.styleSheets.length;k++){try{g(document.styleSheets[k].cssRules)}catch(e){}}})()</script>
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
