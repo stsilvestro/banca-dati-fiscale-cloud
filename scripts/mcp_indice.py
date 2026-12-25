@@ -9,6 +9,9 @@ leggere tutto l'archivio a ogni ricerca. Qui si prepara un indice diviso in file
   m/NNN.json   id -> estremi dell'atto (256 pezzi)
   t/NNNN.json  id -> testo dell'atto, a sezioni (4096 pezzi); i testi lunghi: id -> numero di parti, in t/x/
   info.json    categorie, tipi, data di aggiornamento, conteggi
+  ct/          codici tributo F24 per lo strumento cerca_codice_tributo (da archivio/codici_tributo.json.gz.txt):
+               ct/info.json tabelle ufficiali lette; ct/c/NN.json codice -> voce (64 pezzi); ct/i/NNNN.json parola -> codici (512 pezzi);
+               ct/n/NN.json codice -> [denominazione breve, modelli] per l'elenco dei risultati (64 pezzi)
 Le parole sono normalizzate (minuscole, senza accenti) e troncate a 7 caratteri, così
 "detrazione" e "detrazioni" coincidono. Il connettore usa le stesse regole (vedi mcp.js).
 """
@@ -55,6 +58,65 @@ def carica(p: Path):
 
 def scrivi(p: Path, d):
     p.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+NCT, NCI, NCN, MAX_RIS, BREVE = 64, 512, 64, 10, 180
+# modello F24 di ogni tabella ufficiale, se il file non lo dice (come nella pagina del sito)
+MODELLI = {"erel": "F24", "elide": "F24 ELIDE", "36bis": "F24", "locali": "F24", "inps": "F24 sezione INPS",
+           "accise": "F24 Accise", "ep": "F24 EP"}
+
+
+def codici_connettore(arch: Path, out: Path):
+    """Scrive out/ct/ dai codici tributo del sito (lo stesso file, così sito e chat dicono la stessa cosa).
+    Voce: {"n": denominazione, "u": [[tabella, tipo, modalità, descrizione(, nota)]],
+           "r": [[id, numero, data, titolo, link, denominazione nella risoluzione]] (al massimo MAX_RIS, dalla più recente),
+           "rt": risoluzioni in tutto}. Restituisce il numero di codici, oppure None se il file manca."""
+    f = arch / "codici_tributo.json.gz.txt"
+    if not f.exists():
+        return None
+    d = json.loads(gzip.decompress(base64.b64decode(f.read_text(encoding="utf-8"))))
+    ct = out / "ct"
+    for s in ("c", "i", "n"):
+        (ct / s).mkdir(parents=True, exist_ok=True)
+    atti = d.get("atti") or {}
+    tabelle = d.get("tabelle") or {}
+    modello = {tid: t.get("modello") or MODELLI.get(tid, "") for tid, t in tabelle.items()}
+    brevi = [dict() for _ in range(NCN)]
+    voci = [dict() for _ in range(NCT)]
+    indice = [defaultdict(list) for _ in range(NCI)]
+    for c in d.get("codici", []):
+        cod, nome, ris, uff = c[0], c[1] or "", c[2] or [], c[3] or []
+        r = []
+        for aid, den in ris[:MAX_RIS]:
+            num, data, url, titolo = (list(atti.get(aid) or []) + ["", "", "", ""])[:4]
+            r.append([aid, num, data, titolo, url, den])
+        voci[fnv(cod) % NCT][cod] = {"n": nome, "u": uff, "r": r, "rt": len(ris)}
+        mod = list(dict.fromkeys(modello.get(u[0]) or MODELLI.get(u[0], "") for u in uff))
+        brevi[fnv(cod) % NCN][cod] = [nome if len(nome) <= BREVE else nome[:BREVE - 1] + "…", [m for m in mod if m]]
+        pesi = {}
+        for w in parole(nome):
+            pesi[w] = 3
+        altri = [u[3] for u in uff if len(u) > 3] + [den for _, den in ris] + [u[1] for u in uff if len(u) > 1]
+        for t in altri:
+            for w in parole(t):
+                pesi.setdefault(w, 1)
+        for w, p in pesi.items():
+            indice[fnv(w) % NCI][w].append(f"{cod},{p}")
+    for i, b in enumerate(voci):
+        scrivi(ct / "c" / f"{i:02d}.json", b)
+    df = {w: len(v) for b in indice for w, v in b.items()}
+    troppo = len(d.get("codici", [])) * 0.25  # parole presenti in moltissimi codici: non aiutano a cercare (come per gli atti)
+    for i, b in enumerate(indice):
+        scrivi(ct / "i" / f"{i:04d}.json", {w: v for w, v in b.items() if df[w] <= troppo or w.isdigit()})
+    for i, b in enumerate(brevi):
+        scrivi(ct / "n" / f"{i:02d}.json", b)
+    tab = {tid: {k: t[k] for k in ("nome", "data", "letta", "pagina", "n") if t.get(k)} | {"modello": modello[tid]}
+           for tid, t in tabelle.items()}
+    n = len(d.get("codici", []))
+    lettere = sorted(c[0] for c in d.get("codici", []) if not re.search(r"\d", c[0]))
+    scrivi(ct / "info.json", {"agg": d.get("agg", ""), "codici": n, "risoluzioni": d.get("n", 0), "tabelle": tab, "lettere": lettere,
+                              "attese": list(MODELLI), "pezzi": [NCT, NCI, NCN]})
+    return n
 
 
 def main():
@@ -138,6 +200,12 @@ def main():
             print(f"Notizie per il connettore: {len(righe)}")
         except Exception as e:
             print(f"Notizie per il connettore non preparate: {e}")
+    try:
+        nc = codici_connettore(arch, out)
+        print(f"Codici tributo per il connettore: {nc}" if nc is not None else "Codici tributo per il connettore: file non trovato")
+    except Exception as e:
+        print(f"::warning::codici tributo per il connettore non preparati: {e}")
+        shutil.rmtree(out / "ct", ignore_errors=True)
     tot = sum(f.stat().st_size for f in out.rglob("*.json"))
     print(f"Indice MCP: {len(atti)} atti ({len(teste)} con testo), {len(df)} parole, {tot / 1e6:.0f} MB in {out}")
 

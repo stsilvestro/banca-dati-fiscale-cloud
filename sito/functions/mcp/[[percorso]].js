@@ -16,7 +16,7 @@ non o per piu poi quale quali quando se si sia sono su sul sulla sulle sullo sug
 art artt comma commi n nr lett`.split(/\s+/));
 
 const ISTRUZIONI = `Banca dati fiscale dello studio: oltre 30.000 atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
-Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Per il testo di un articolo del sito (dello studio o del Quotidiano) usa leggi_articolo. Cita tipo, numero, data e link ufficiale.
+Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Per il testo di un articolo del sito (dello studio o del Quotidiano) usa leggi_articolo. Per un codice tributo F24 o una causale INPS (descrizione, modello, uso a debito o in compensazione, risoluzioni) usa cerca_codice_tributo: cita la tabella ufficiale e la sua data; se un codice non compare nelle tabelle consultate, non significa che sia soppresso o inesistente. Cita tipo, numero, data e link ufficiale.
 Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
 
 const STRUMENTI = [
@@ -70,6 +70,21 @@ const STRUMENTI = [
         formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" per avere i dati strutturati (lo usa la pagina della banca dati); predefinito testo" },
       },
       required: ["parole"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "cerca_codice_tributo",
+    title: "Cerca un codice tributo F24",
+    description: "Cerca nei codici tributo F24 e nelle causali INPS: tabelle ufficiali dell'Agenzia delle Entrate scaricate ogni notte (erariali e regionali, F24 ELIDE, controlli 36-bis, IMU e tributi locali, causali INPS, F24 Accise, F24 EP) più le risoluzioni dell'archivio che li istituiscono o li modificano. Con uno o più codici (es. \"1040\", \"111E\", \"DM10\") restituisce per ognuno la descrizione ufficiale, il modello F24, l'uso (a debito o in compensazione), le note (es. soppressione) e le risoluzioni; con delle parole (es. \"ravvedimento IRAP\") restituisce i codici più pertinenti. Non comprende le tabelle di altre casse ed enti.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        cerca: { type: "string", description: "Uno o più codici separati da spazi o virgole (al massimo 5), oppure parole della descrizione" },
+        n: { type: "integer", minimum: 1, maximum: 20, description: "Per la ricerca per parole: quanti codici (predefinito 10)" },
+        formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" restituisce {aggiornato, testo} (lo usa la pagina della banca dati); predefinito testo" },
+      },
+      required: ["cerca"],
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -221,6 +236,110 @@ async function cercaNotizie(env, base, a) {
     top.map((x, i) => `${i + 1}. [${x.id}] ${x.titolo}\n   ${x.testata} · ${x.data}${x.sintesi ? "\n   " + x.sintesi : ""}${x.url ? "\n   Link: " + x.url : ""}`).join("\n\n");
 }
 
+// codici tributo F24: file preparati da scripts/mcp_indice.py (codici_connettore) in /mcp-dati/ct/
+const CT_NOMI = { erel: "erariali e regionali", elide: "F24 ELIDE", "36bis": "controlli 36-bis/36-ter", locali: "IMU e tributi locali",
+  inps: "causali INPS", accise: "F24 Accise", ep: "F24 EP" };
+const CT_ORDINARI = ["F24", "F24 ELIDE", "F24 sezione INPS"];
+const CT_FUORI = "Non sono comprese le tabelle di altre casse ed enti (Cassa Forense, Inarcassa, Cassa dei commercialisti, ENPALS, INAIL…).";
+function ctUso(m) {
+  const s = String(m || "").replace(/\s+/g, ""), b = s.replace(/\(C\)/i, "");
+  const t = { D: "solo per versare importi a debito", R: "solo per usare crediti in compensazione", E: "sia per versare importi a debito sia per usare crediti in compensazione" }[b];
+  return (t || (s ? "modalità di utilizzo " + s : "")) + (/\(C\)/i.test(s) ? " (solo presso l'agente della riscossione competente)" : "");
+}
+const ctUguale = (x) => norm(x).replace(/[^a-z0-9]+/g, "");
+function ctAvvertenza(info) {
+  const T = info.tabelle || {}, mancano = (info.attese || Object.keys(CT_NOMI)).filter(k => !T[k]).map(k => CT_NOMI[k] || k);
+  const letta = Object.values(T).map(t => t.letta).filter(Boolean).sort().pop() || info.agg || "—";
+  return `Fonte: tabelle ufficiali dell'Agenzia delle Entrate lette il ${letta} e risoluzioni dell'archivio (elenco aggiornato al ${info.agg || "—"}). ${CT_FUORI} ` +
+    `Se un codice non compare, non vuol dire che sia soppresso o inesistente: verifica sulla tabella dell'Agenzia.` +
+    (mancano.length ? `\nOggi non è stato possibile leggere: ${mancano.join(", ")}.` : "");
+}
+function ctVoce(info, c, v) {
+  const T = info.tabelle || {}, righe = [`Codice ${c}: ${v.n || "(senza denominazione)"}`];
+  if (v.u && v.u.length) {
+    righe.push("Tabelle ufficiali:");
+    for (const u of v.u) {
+      const t = T[u[0]] || {}, mo = t.modello || "", uso = ctUso(u[2]);
+      righe.push(`- ${mo ? "Modello " + mo + " · " : ""}tabella «${t.nome || CT_NOMI[u[0]] || u[0]}»${t.data ? ` (aggiornamento del ${t.data})` : ""}${u[1] ? " · " + u[1] : ""}${uso ? " · si usa " + uso : ""}` +
+        (u[3] && ctUguale(u[3]) !== ctUguale(v.n) ? `\n  Descrizione in questa tabella: ${u[3]}` : "") +
+        (u[4] ? `\n  Nota della tabella: ${u[4]}` : "") + (t.pagina ? `\n  Pagina dell'Agenzia: ${t.pagina}` : ""));
+    }
+    const mod = [...new Set(v.u.map(u => (T[u[0]] || {}).modello).filter(Boolean))];
+    if (mod.length && !mod.some(m => CT_ORDINARI.includes(m)))
+      righe.push(`Fra le tabelle consultate compare solo in quella del modello ${mod.join(", ")}: verifica prima di usarlo in un altro modello.`);
+  } else righe.push("Non compare nelle tabelle ufficiali consultate: la denominazione viene dalle risoluzioni. Verifica sulla tabella dell'Agenzia.");
+  if (v.r && v.r.length) {
+    righe.push(`Risoluzioni che lo citano (dalla più recente${v.rt > v.r.length ? `, le prime ${v.r.length} delle ${v.rt}` : ""}):`);
+    for (const [id, num, data, titolo, url, den] of v.r)
+      righe.push(`- [${id}] Ris. n. ${num || "—"} del ${data || "—"}${titolo ? " · " + titolo : ""}${den && ctUguale(den) !== ctUguale(v.n) ? `\n  Denominazione nella risoluzione: ${den}` : ""}${url ? "\n  Link: " + url : ""}`);
+  }
+  return righe.join("\n");
+}
+const ctPezzi = (info) => { const [c = 64, i = 512, n = 64] = info.pezzi || []; return { c, i, n }; };
+const CT_MAX = 5, ctForma = (t) => /^[0-9a-z]{2,6}$/i.test(t);
+// schede dei codici richiesti: [testo delle schede trovate, codici non trovati]
+async function ctSchede(env, base, info, cand) {
+  const K = ctPezzi(info);
+  const V = Object.assign({}, ...(await Promise.all([...new Set(cand.map(c => `ct/c/${pad(fnv(c) % K.c, 2)}.json`))].map(p => dati(env, base, p)))).filter(Boolean));
+  return [cand.filter(c => V[c]).map(c => ctVoce(info, c, V[c])), cand.filter(c => !V[c])];
+}
+// ricerca per parole nelle descrizioni: testo dell'elenco, oppure "" se nessun codice
+async function ctParole(env, base, info, q, n) {
+  const P = parole(q);
+  if (!P.length) return "";
+  const N = info.codici || 5000, K = ctPezzi(info);
+  const liste = await Promise.all(P.map(w => dati(env, base, `ct/i/${pad(fnv(w) % K.i, 4)}.json`)));
+  const doc = new Map();
+  P.forEach((w, j) => {
+    const post = (liste[j] && liste[j][w]) || [], idf = Math.log(1 + N / (post.length || 1));
+    for (const s of post) {
+      const [c, p] = s.split(",");
+      let d = doc.get(c); if (!d) doc.set(c, d = { c, sc: 0, hit: 0 });
+      d.sc += +p * idf; d.hit++;
+    }
+  });
+  if (!doc.size) return "";
+  const top = [...doc.values()].sort((x, y) => y.hit - x.hit || y.sc - x.sc || x.c.localeCompare(y.c)).slice(0, n);
+  const B = Object.assign({}, ...(await Promise.all([...new Set(top.map(d => `ct/n/${pad(fnv(d.c) % K.n, 2)}.json`))].map(p => dati(env, base, p)))).filter(Boolean));
+  const righe = top.map((d, i) => {
+    const [nome, mod = []] = B[d.c] || [];
+    return `${i + 1}. ${d.c} — ${nome || "(senza denominazione)"}${mod.length ? " · Modello " + mod.join(", ") : " · solo nelle risoluzioni"}`;
+  });
+  const tutti = [...doc.values()].filter(d => d.hit === P.length).length;
+  return `Codici tributo per «${q}»: ${doc.size} trovati${tutti ? `, ${tutti} con tutte le parole` : ""}. Per i dettagli (tabella, uso, note, risoluzioni) richiama cerca_codice_tributo con il codice.\n\n${righe.join("\n")}`;
+}
+async function cercaCodiceTributo(env, base, a) {
+  const q = String(a.cerca || "").trim(), J = a.formato === "json";
+  if (!q) return "Scrivi un codice tributo (es. 1040, 111E, DM10) oppure delle parole della descrizione.";
+  const info = await dati(env, base, "ct/info.json");
+  if (!info) throw new Error("codici tributo non disponibili");
+  const n = Math.min(Math.max(+a.n || 10, 1), 20);
+  const tok = q.split(/[\s,;]+/).filter(Boolean);
+  const parti = [];
+  // un codice ha una cifra, oppure è fra i codici di sole lettere (AF, COLL, RUOL…); «IRAP» o «saldo» sono parole
+  const lettere = Array.isArray(info.lettere) ? new Set(info.lettere) : null;
+  const codice = (t) => /\d/.test(t) || !lettere || lettere.has(t.toUpperCase());
+  if (tok.every(ctForma) && tok.some(codice)) {
+    // solo codici: si cercano tutti, e si dice quali non ci sono
+    const tutti = [...new Set(tok.map(t => t.toUpperCase()))], cand = tutti.slice(0, CT_MAX), oltre = tutti.slice(CT_MAX);
+    const [schede, mancanti] = await ctSchede(env, base, info, cand);
+    parti.push(...schede);
+    if (mancanti.length) parti.push(`${mancanti.join(", ")} non compare né nelle tabelle ufficiali consultate né nelle risoluzioni dell'archivio.`);
+    if (oltre.length) parti.push(`Cerco al massimo 5 codici per volta: ripeti la ricerca per ${oltre.join(", ")}.`);
+  } else if (!tok.every(ctForma)) {
+    // parole con dentro dei codici: la scheda dei codici che esistono, poi i risultati per parole
+    const cand = [...new Set(tok.filter(t => ctForma(t) && /\d/.test(t)).map(t => t.toUpperCase()))].slice(0, CT_MAX);
+    if (cand.length) parti.push(...(await ctSchede(env, base, info, cand))[0]);
+  }
+  if (!(tok.every(ctForma) && tok.some(codice))) {
+    const elenco = await ctParole(env, base, info, q, n);
+    if (elenco) parti.push(elenco);
+    else if (!parti.length) parti.push(parole(q).length ? `Nessun codice trovato per «${q}». Prova altre parole o un sinonimo.` : "Scrivi almeno una parola significativa o un codice.");
+  }
+  const testo = parti.join("\n\n") + "\n\n" + ctAvvertenza(info);
+  return J ? JSON.stringify({ aggiornato: info.agg || "", testo }) : testo;
+}
+
 const ENTITA = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
 function testoDaHtml(h) {
   return String(h)
@@ -302,6 +421,7 @@ async function rispondi(env, base, m) {
       if (params.name === "cerca_atti") t = await cercaAtti(env, base, a);
       else if (params.name === "leggi_atto") t = await leggiAtto(env, base, a);
       else if (params.name === "cerca_notizie") t = await cercaNotizie(env, base, a);
+      else if (params.name === "cerca_codice_tributo") t = await cercaCodiceTributo(env, base, a);
       else if (params.name === "leggi_articolo") t = await leggiArticolo(env, base, a);
       else return errore(id, -32602, "Strumento sconosciuto: " + params.name);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: t }] } };
