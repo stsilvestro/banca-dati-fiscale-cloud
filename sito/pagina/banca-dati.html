@@ -1469,12 +1469,20 @@ body.rvp #rvStampa{display:block!important;position:static;width:auto;page:rvs}
 #rvStampa .rvs-fh{margin:0 0 1mm;font:700 7.6pt Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1e40af}
 #rvStampa .rvs-fonti ul{margin:0;padding-left:4mm}#rvStampa .rvs-fonti li{margin:.5mm 0}#rvStampa .rvs-u{color:#64748b}
 #rvStampa .rvs-nota{font-size:7.8pt;color:#64748b;margin-top:2mm}
+
+/* sfondo animato colorflow (27/12/2026) */
+html body,html body:not(.home){background:transparent!important}
+.bgflow{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;background:#d9ecfb}
+@media(prefers-color-scheme:dark){.bgflow{filter:brightness(.32) saturate(.85);background:#0e1a2b}}
+@media(prefers-reduced-motion:reduce){.bgflow{display:none}}
+@media print{.bgflow{display:none}}
 </style>
 <meta name="theme-color" content="#eef0f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
 <script>(function(){var R=document.documentElement;function f(){var w=innerWidth;R.style.setProperty('--fs',(w<=900?1:w>=1600?.88:1-.12*(w-900)/700).toFixed(3))}f();addEventListener('resize',f);R.style.fontSize='calc(16px*var(--fs,1))';function g(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.cssRules&&!r.style){if(!(r.media&&/print/.test(r.media.mediaText)))g(r.cssRules);continue}var s=r.style;if(!s)continue;var v=s.getPropertyValue('font-size'),m=/^(\d*\.?\d+)px$/.exec(v);if(m){s.setProperty('font-size','calc('+m[1]+'px*var(--fs,1))',s.getPropertyPriority('font-size'));continue}if(!v){var a=s.getPropertyValue('font');if(a&&/var\(/.test(a)){var b=a.replace(/(^|\s)(\d*\.?\d+)px(?=[\s\/]|$)/,function(x,y,z){return y+'calc('+z+'px*var(--fs,1))'});if(b!==a)s.setProperty('font',b,s.getPropertyPriority('font'))}}}}for(var k=0;k<document.styleSheets.length;k++){try{g(document.styleSheets[k].cssRules)}catch(e){}}})()</script>
 </head>
 <body>
+<video class="bgflow" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="colorflow-animation.mp4" type="video/mp4"></video>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <div class="app">
 <div class="sscrim" id="sScrim" hidden></div>
