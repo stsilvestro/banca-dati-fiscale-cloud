@@ -12,12 +12,16 @@ leggere tutto l'archivio a ogni ricerca. Qui si prepara un indice diviso in file
   ct/          codici tributo F24 per lo strumento cerca_codice_tributo (da archivio/codici_tributo.json.gz.txt):
                ct/info.json tabelle ufficiali lette; ct/c/NN.json codice -> voce (64 pezzi); ct/i/NNNN.json parola -> codici (512 pezzi);
                ct/n/NN.json codice -> [denominazione breve, modelli] per l'elenco dei risultati (64 pezzi)
+  bandi.json   bandi aperti o futuri per lo strumento elenco_bandi (senza descrizione); bandi.rpc.txt lo stesso testo
+               già pronto per la risposta del connettore
 Le parole sono normalizzate (minuscole, senza accenti) e troncate a 7 caratteri, così
 "detrazione" e "detrazioni" coincidono. Il connettore usa le stesse regole (vedi mcp.js).
 """
 import base64, gzip, json, re, shutil, sys, unicodedata
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 NI, NM, NT = 4096, 256, 4096
 GRANDE = 120_000  # oltre questa misura un testo va in file suoi, a parti (t/x/<id>-<n>.json)
@@ -119,6 +123,28 @@ def codici_connettore(arch: Path, out: Path):
     return n
 
 
+CAMPI_BANDO = ("id", "t", "e", "r", "c", "loc", "da", "dc", "f", "dim", "sog", "at", "amin", "amax", "l", "lp")
+
+
+def bandi_connettore(arch: Path, out: Path, oggi: str):
+    """Scrive out/bandi.json per lo strumento elenco_bandi: solo i bandi non chiusi (dc vuota o >= oggi),
+    con i soli campi di CAMPI_BANDO (niente descrizione). "n" sta in testa al file: il connettore lo legge
+    dai primi caratteri senza aprire tutto. Restituisce il numero di bandi, oppure None se il file manca."""
+    f = arch / "bandi.json.gz.txt"
+    if not f.exists():
+        return None
+    d = json.loads(gzip.decompress(base64.b64decode(f.read_text(encoding="utf-8"))))
+    bandi = [{k: b[k] for k in CAMPI_BANDO if k in b} for b in d.get("bandi", [])
+             if b.get("id") and (not b.get("dc") or b["dc"] >= oggi)]
+    testo = json.dumps({"n": len(bandi), "oggi": oggi, "aggiornato": d.get("aggiornato", ""),
+                        "fonte": d.get("fonte", ""), "bandi": bandi}, ensure_ascii=False, separators=(",", ":"))
+    (out / "bandi.json").write_text(testo, encoding="utf-8")
+    # lo stesso testo già scritto come stringa JSON (senza virgolette esterne): il connettore lo mette nella
+    # risposta così com'è, perché preparare 1 MB di testo per la risposta supera i 10 ms di calcolo
+    (out / "bandi.rpc.txt").write_text(json.dumps(testo, ensure_ascii=False)[1:-1], encoding="utf-8")
+    return len(bandi)
+
+
 def main():
     arch, out = Path(sys.argv[1]), Path(sys.argv[2])
     if out.exists():
@@ -206,6 +232,14 @@ def main():
     except Exception as e:
         print(f"::warning::codici tributo per il connettore non preparati: {e}")
         shutil.rmtree(out / "ct", ignore_errors=True)
+    try:
+        oggi = datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d")
+        nb = bandi_connettore(arch, out, oggi)
+        print(f"Bandi per il connettore: {nb}" if nb is not None else "Bandi per il connettore: file non trovato")
+    except Exception as e:
+        print(f"::warning::bandi per il connettore non preparati: {e}")
+        (out / "bandi.json").unlink(missing_ok=True)
+        (out / "bandi.rpc.txt").unlink(missing_ok=True)
     tot = sum(f.stat().st_size for f in out.rglob("*.json"))
     print(f"Indice MCP: {len(atti)} atti ({len(teste)} con testo), {len(df)} parole, {tot / 1e6:.0f} MB in {out}")
 

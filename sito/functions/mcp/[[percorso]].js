@@ -16,7 +16,7 @@ non o per piu poi quale quali quando se si sia sono su sul sulla sulle sullo sug
 art artt comma commi n nr lett`.split(/\s+/));
 
 const ISTRUZIONI = `Banca dati fiscale dello studio: oltre 30.000 atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
-Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Per il testo di un articolo del sito (dello studio o del Quotidiano) usa leggi_articolo. Per un codice tributo F24 o una causale INPS (descrizione, modello, uso a debito o in compensazione, risoluzioni) usa cerca_codice_tributo: cita la tabella ufficiale e la sua data; se un codice non compare nelle tabelle consultate, non significa che sia soppresso o inesistente. Cita tipo, numero, data e link ufficiale.
+Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Per il testo di un articolo del sito (dello studio o del Quotidiano) usa leggi_articolo. Per un codice tributo F24 o una causale INPS (descrizione, modello, uso a debito o in compensazione, risoluzioni) usa cerca_codice_tributo: cita la tabella ufficiale e la sua data; se un codice non compare nelle tabelle consultate, non significa che sia soppresso o inesistente. elenco_bandi serve al programma dello studio (elenco completo con formato json); per cercare un bando usa la pagina Bandi del sito. Cita tipo, numero, data e link ufficiale.
 Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
 
 const STRUMENTI = [
@@ -85,6 +85,18 @@ const STRUMENTI = [
         formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" restituisce {aggiornato, testo} (lo usa la pagina della banca dati); predefinito testo" },
       },
       required: ["cerca"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "elenco_bandi",
+    title: "Elenco dei bandi aperti",
+    description: "Bandi e incentivi pubblici aperti o di prossima apertura (open data incentivi.gov.it, aggiornati ogni notte). Senza formato dice solo quanti sono e la data dei dati; con formato \"json\" restituisce l'elenco completo (circa 1 MB), che serve al programma dello studio per scegliere i bandi dei clienti sul proprio computer. Per cercare un bando con parole usare la pagina Bandi del sito.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        formato: { type: "string", enum: ["testo", "json"], description: "Facoltativo: \"json\" restituisce l'elenco completo; predefinito testo (solo il numero dei bandi)" },
+      },
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -410,6 +422,41 @@ async function leggiArticolo(env, base, a) {
   return nonValido;
 }
 
+async function elencoBandi(env, base, a) {
+  // solo il numero e la data, letti dall'inizio del file preparato di notte (scripts/mcp_indice.py)
+  const r = await env.ASSETS.fetch(new URL("/mcp-dati/bandi.json", base));
+  if (!r.ok) throw new Error("elenco dei bandi non disponibile");
+  const lettore = r.body.getReader();
+  const { value } = await lettore.read();
+  lettore.cancel().catch(() => {});
+  const testa = new TextDecoder().decode(value || new Uint8Array()).slice(0, 400);
+  const n = (testa.match(/"n":(\d+)/) || [])[1] || "?";
+  const agg = (testa.match(/"aggiornato":"([^"]*)"/) || [])[1] || "";
+  return `Bandi aperti o di prossima apertura: ${n} (dati del ${agg}). Per l'elenco completo usare formato json.`;
+}
+
+// Elenco completo (formato json): bandi.rpc.txt è il testo di bandi.json già scritto come stringa JSON, così la
+// risposta si compone attorno al file senza leggerlo né trasformarlo (1 MB non sta nei 10 ms di calcolo).
+async function elencoBandiFlusso(env, base, id) {
+  const r = await env.ASSETS.fetch(new URL("/mcp-dati/bandi.rpc.txt", base));
+  if (!r.ok) throw new Error("elenco dei bandi non disponibile");
+  const enc = new TextEncoder();
+  const testa = enc.encode(`{"jsonrpc":"2.0","id":${JSON.stringify(id)},"result":{"content":[{"type":"text","text":"`);
+  const coda = enc.encode(`"}]}}`);
+  const { readable, writable } = new TransformStream();
+  (async () => {
+    const w = writable.getWriter();
+    try {
+      await w.write(testa);
+      const lettore = r.body.getReader();
+      for (;;) { const { done, value } = await lettore.read(); if (done) break; await w.write(value); }
+      await w.write(coda);
+      await w.close();
+    } catch (e) { await w.abort(e).catch(() => {}); }
+  })();
+  return { id, flusso: readable };
+}
+
 async function uguali(a, b) {
   const enc = new TextEncoder();
   const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(a)), crypto.subtle.digest("SHA-256", enc.encode(b))]);
@@ -435,12 +482,14 @@ async function rispondi(env, base, m) {
   if (method === "tools/call") {
     const a = params.arguments || {};
     try {
+      if (params.name === "elenco_bandi" && a.formato === "json") return await elencoBandiFlusso(env, base, id);
       let t;
       if (params.name === "cerca_atti") t = await cercaAtti(env, base, a);
       else if (params.name === "leggi_atto") t = await leggiAtto(env, base, a);
       else if (params.name === "cerca_notizie") t = await cercaNotizie(env, base, a);
       else if (params.name === "cerca_codice_tributo") t = await cercaCodiceTributo(env, base, a);
       else if (params.name === "leggi_articolo") t = await leggiArticolo(env, base, a);
+      else if (params.name === "elenco_bandi") t = await elencoBandi(env, base, a);
       else return errore(id, -32602, "Strumento sconosciuto: " + params.name);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: t }] } };
     } catch (e) {
@@ -466,9 +515,11 @@ export async function onRequest({ request, env, params }) {
   let corpo;
   try { corpo = await request.json(); } catch { return json(errore(null, -32700, "JSON non valido"), 400); }
   if (Array.isArray(corpo)) {
-    const r = (await Promise.all(corpo.map(m => rispondi(env, request.url, m)))).filter(Boolean);
+    const r = (await Promise.all(corpo.map(m => rispondi(env, request.url, m)))).filter(Boolean)
+      .map(x => x.flusso ? (x.flusso.cancel().catch(() => {}), errore(x.id ?? null, -32600, "elenco_bandi in formato json va chiesto da solo, non in un gruppo di richieste")) : x);
     return r.length ? json(r) : new Response(null, { status: 202 });
   }
   const r = await rispondi(env, request.url, corpo);
+  if (r && r.flusso) return new Response(r.flusso, { headers: INTEST });
   return r ? json(r) : new Response(null, { status: 202 });
 }
