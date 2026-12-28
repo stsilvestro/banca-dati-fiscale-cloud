@@ -182,9 +182,27 @@ async function leggiAtto(env, base, a) {
     if (typeof tutte === "number") tutte = (await Promise.all(Array.from({ length: Math.min(tutte, 40) }, (_, j) => dati(env, base, `t/x/${id}-${j}.json`)))).flat().filter(Boolean);
     const sel = [], selS = [];
     let tot = 0;
-    for (const x of Array.isArray(tutte) ? tutte : []) {
-      const t = String(x[1]), n = norm(t);
-      if (W.length && W.every(w => n.includes(w))) { if (tot + t.length > MAX_TESTO) break; sel.push(t); selS.push([String(x[0] || ""), t]); tot += t.length; }
+    const L = Array.isArray(tutte) ? tutte : [];
+    // se si cerca un articolo («64», «art. 64», «16-bis»), prima tutte le parti delle sezioni con quell'etichetta
+    // («Art. 64.», «Allegato, art. 64», «art. 64 [parte 3/8]»), poi le altre sezioni che contengono le parole
+    const qa = norm(a.trova).trim().match(/^(?:art(?:icolo|t)?\.?\s*)?(\d+(?:[\s-]?[a-z]+)?)\.?$/);
+    const numArt = qa ? qa[1].replace(/\s+/, "-") : "";
+    const etArt = (x) => { const m2 = norm(String(x[0] || "")).replace(/\s*\[parte \d+\/\d+\]\s*$/, "").match(/(?:^|[\s,])art\.?\s*([\w-]+)\.?$/); return m2 ? m2[1].replace(/^0+(?=\d)/, "") : ""; };
+    const prese = new Set();
+    const prendi = (x, k) => { const t = String(x[1]); if (tot + t.length > MAX_TESTO) return false; prese.add(k); sel.push((x[0] ? `[${x[0]}]\n` : "") + t); selS.push([String(x[0] || ""), t]); tot += t.length; return true; };
+    let pieno = false;
+    if (numArt) {
+      // stesso numero in più punti (art. 2 del decreto e art. 2 del testo unico allegato): prima il più breve,
+      // così un articolo lunghissimo non toglie posto a quello cercato
+      const gruppi = new Map();
+      L.forEach((x, k) => { if (etArt(x) !== numArt) return; const g = String(x[0] || "").replace(/\s*\[parte \d+\/\d+\]\s*$/, "");
+        if (!gruppi.has(g)) gruppi.set(g, { k: [], n: 0 }); const G = gruppi.get(g); G.k.push(k); G.n += String(x[1]).length; });
+      for (const G of [...gruppi.values()].sort((p, q) => p.n - q.n)) for (const k of G.k) if (!pieno) pieno = !prendi(L[k], k);
+    }
+    for (let k = 0; k < L.length && !pieno; k++) {
+      if (prese.has(k)) continue;
+      const n = norm(String(L[k][1]));
+      if (W.length && W.every(w => n.includes(w))) pieno = !prendi(L[k], k);
     }
     const testa = `[${id}] ${m.titolo || ""}\n${[m.tipo, m.num && `n. ${m.num}`, m.data].filter(Boolean).join(" · ")}${m.url ? "\nLink ufficiale: " + m.url : ""}`;
     if (J) return JSON.stringify({ id, ...m, trova: a.trova, sezioni: selS });

@@ -110,6 +110,16 @@ LEGGI_BASE = [
     ("Condono edilizio - L. 47/1985", "urn:nir:stato:legge:1985-02-28;47"),
     ("Terzo condono edilizio - DL 269/2003", "urn:nir:stato:decreto.legge:2003-09-30;269"),
     ("Salva casa - DL 69/2024", "urn:nir:stato:decreto.legge:2024-05-29;69"),
+    # testi unici della riforma fiscale (si applicano dal 1° gennaio 2027): arrivano anche dalla collezione
+    # "Testi Unici", ma lì un atto già presente non si riscarica; qui si aggiornano ogni notte
+    ("Testo unico sanzioni tributarie amministrative e penali - D.Lgs. 173/2024", "urn:nir:stato:decreto.legislativo:2024-11-05;173"),
+    ("Testo unico tributi erariali minori - D.Lgs. 174/2024", "urn:nir:stato:decreto.legislativo:2024-11-05;174"),
+    ("Testo unico giustizia tributaria (processo tributario) - D.Lgs. 175/2024", "urn:nir:stato:decreto.legislativo:2024-11-14;175"),
+    ("Testo unico versamenti e riscossione - D.Lgs. 33/2025", "urn:nir:stato:decreto.legislativo:2025-03-24;33"),
+    ("Testo unico imposta di registro e altri tributi indiretti - D.Lgs. 123/2025", "urn:nir:stato:decreto.legislativo:2025-08-01;123"),
+    ("Testo unico IVA (imposta sul valore aggiunto) - D.Lgs. 10/2026", "urn:nir:stato:decreto.legislativo:2026-01-19;10"),
+    ("Testo unico imposte sui redditi - D.Lgs. 117/2026", "urn:nir:stato:decreto.legislativo:2026-06-19;117"),
+    ("Testo unico adempimenti e accertamento - D.Lgs. 141/2026", "urn:nir:stato:decreto.legislativo:2026-08-05;141"),
 ]
 
 
@@ -605,6 +615,24 @@ def indicizza(db, doc_id: int, titolo: str, pezzi: list[tuple[str, str]], nuovo:
             buf += par + "\n"
         if buf.strip():
             parti.append(buf)
+        # un paragrafo troppo lungo (tabelle, articoli di sole modifiche ad altre leggi) resterebbe un pezzo
+        # enorme, che il connettore non riesce a mostrare: si taglia a ~2500 caratteri, a fine frase se possibile
+        tagliate = []
+        for p in parti:
+            while len(p) > 3500:
+                c = -1
+                for sep in (". ", "; ", " "):  # prima a fine frase, poi a fine voce, poi tra due parole
+                    i = p.rfind(sep, 500, 2500)
+                    while sep == ". " and i > 0 and re.search(r"(?i)\b(art|artt|n|nn|lett|co|cfr)$", p[max(0, i - 5):i]):
+                        i = p.rfind(sep, 500, i)  # non dopo «art.», «n.», «lett.»
+                    if i > 0:
+                        c = i + 1
+                        break
+                c = c if c > 0 else 2500
+                tagliate.append(p[:c])
+                p = p[c:]
+            tagliate.append(p)
+        parti = tagliate
         for i, p in enumerate(parti, 1):
             db.execute("INSERT INTO frammenti(testo, titolo, doc_id, posizione) VALUES (?,?,?,?)",
                        (p.strip(), titolo, doc_id, f"{pos} [parte {i}/{len(parti)}]"))
@@ -761,6 +789,28 @@ def articoli_akn(xml: bytes) -> list[tuple[str, str]]:
         testo = "\n".join(righe)
         if testo:
             pezzi.append((etichetta, testo))
+    # Allegati scritti come documenti a parte, senza <article>: i testi unici della riforma fiscale
+    # (un <attachment><doc name="Allegato-art. 64"> per ogni articolo), le tabelle del DPR 633/72,
+    # gli allegati della L. 190/2014, la tariffa del DPR 131/86... Prima si perdevano.
+    for allegato in radice.iter():
+        if loc(allegato) != "attachment":
+            continue
+        for doc in allegato:
+            if loc(doc) != "doc" or any(loc(e) == "article" for e in doc.iter()):
+                continue  # gli allegati con <article> sono già stati letti sopra
+            corpo = next((c for c in doc if loc(c) == "mainBody"), None)
+            if corpo is None:
+                continue
+            # spesso un articolo dell'allegato è un solo <p> con gli «a capo» dentro: si tengono le righe,
+            # così indicizza() può dividere i testi lunghi per comma
+            righe = [t for t in (" ".join(r.split()) for r in "".join(corpo.itertext()).split("\n")) if t]
+            if not righe:
+                continue
+            nome = " ".join((doc.get("name") or "Allegato").split())
+            m = re.search(r"(?i)-\s*art\.?\s*(\S+)$", nome)
+            etichetta = (f"Allegato, art. {m.group(1)}" if m
+                         else nome if nome.lower().startswith("allegat") else f"Allegato, {nome}")
+            pezzi.append((etichetta, "\n".join(righe)))
     return pezzi
 
 
