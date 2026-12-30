@@ -36,6 +36,8 @@ FONTI = [
     ("Notizie – Sole 24 Ore RSS", "https://www.ilsole24ore.com/rss/norme-e-tributi.xml"),
     ("Notizie – Comm. Telematico RSS", "https://www.commercialistatelematico.com/feed"),
     ("Notizie – Informazione Fiscale RSS", "https://www.informazionefiscale.it/spip.php?page=backend"),
+    ("Notizie – Adnkronos Economia RSS", "https://www.adnkronos.com/RSS_Economia.xml"),
+    ("Notizie – Adnkronos Lavoro RSS", "https://www.adnkronos.com/RSS_Labitalia.xml"),
     ("Bandi – MIMIT incentivi RSS", "https://www.mimit.gov.it/it/incentivi?format=feed&type=rss"),
     ("Bandi – Invitalia imprese", "https://www.invitalia.it/per-le-imprese/incentivi-e-strumenti"),
     ("Bandi – Invitalia nuove imprese", "https://www.invitalia.it/per-chi-vuole-fare-impresa/incentivi-e-strumenti"),

@@ -636,6 +636,9 @@ NEWS_FONTI = [
     ("Il Sole 24 Ore - Norme e Tributi", "rss", "https://www.ilsole24ore.com/rss/norme-e-tributi.xml", "Norme e Tributi"),
     ("Commercialista Telematico", "rss", "https://www.commercialistatelematico.com/feed", ""),
     ("Informazione Fiscale", "rss", "https://www.informazionefiscale.it/spip.php?page=backend", ""),
+    # Adnkronos è un'agenzia generalista: si tengono solo le notizie di fisco, lavoro, previdenza e impresa (ADN_TEMA).
+    ("Adnkronos", "adn", "https://www.adnkronos.com/RSS_Economia.xml", "Economia"),
+    ("Adnkronos", "adn", "https://www.adnkronos.com/RSS_Labitalia.xml", "Lavoro"),
     # Gazzetta Ufficiale: sommario dell'ultimo fascicolo della Serie Generale, filtrato sugli atti fiscali,
     # previdenziali e d'impresa (stesso filtro del comando gu). Solo estremi, oggetto e link ELI all'atto.
     ("Gazzetta Ufficiale", "gu", "https://www.gazzettaufficiale.it/rss/SG", "Serie Generale"),
@@ -715,6 +718,19 @@ def _voci_gu(voci: list[dict]) -> list[dict]:
     return tenute
 
 
+ADN_TEMA = re.compile(
+    r"\b(fisc\w+|tass[ae]|tribut\w+|impost[ae]|irpef|ires|irap|iva|imu|tari|f24|redditi|agenzia delle entrate|"
+    r"riscossione|rottamazione|cartelle esattoriali|evasione|detrazion\w+|deduzion\w+|credito d.imposta|bonus|"
+    r"manovra|legge di bilancio|milleproroghe|inps|inail|pension\w+|contribut\w+|previdenz\w+|busta paga|"
+    r"stipend\w+|ccnl|contratt[oi] collettiv\w+|partit[ae] iva|forfettari\w*|commercialist\w+|bancarotta|"
+    r"crisi d.impresa|assegno unico|cassa integrazione|naspi|isee)\b", re.I)
+
+
+def _voci_adn(voci: list[dict]) -> list[dict]:
+    """Voci dei feed Adnkronos: tiene solo quelle sui temi dello studio (titolo o sintesi)."""
+    return [v for v in voci if ADN_TEMA.search(v["titolo"] + " " + v["sintesi"])]
+
+
 def cmd_news(args):
     """Notizie quotidiane da quotidiani e portali fiscali: titolo, data, sintesi e link."""
     base = cartella_dati(args.dir)
@@ -741,6 +757,8 @@ def cmd_news(args):
             continue
         if modo == "gu":
             voci = _voci_gu(voci)
+        elif modo == "adn":
+            voci = _voci_adn(voci)
         nuove = 0
         for v in voci:
             if not v["link"] or not v["titolo"] or v["link"] in noti:
