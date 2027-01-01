@@ -394,6 +394,14 @@ class OrdineDeiPassi(unittest.TestCase):
         self.assertTrue(passi[0][2].get("normattiva"))
         self.assertFalse(passi[1][2].get("normattiva"))
 
+    def test_documenti_dello_studio_nel_primo_giro(self):
+        passi = aggiorna_cloud.passi_completi(2026, True)
+        n = [p[0] for p in passi]
+        self.assertLess(n.index("documenti dello studio"), n.index("ocr pdf scansionati"))
+        # gira anche quando il tempo è finito: i documenti caricati non devono aspettare
+        self.assertTrue(passi[n.index("documenti dello studio")][2].get("finale"))
+        self.assertNotIn("documenti dello studio", self.nomi(lente=True))
+
     def test_senza_fonti_mensili_niente_passi_lenti(self):
         n = [p[0] for p in aggiorna_cloud.passi_completi(2026, False)]
         self.assertIn("corte costituzionale", n)

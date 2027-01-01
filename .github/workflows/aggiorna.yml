@@ -50,6 +50,8 @@ env:
   MOTORE: "gdrive_b:Banca dati fiscale - motore"
   TESTI: "gdrive:Banca dati fiscale"
   PRECEDENTE: "gdrive_b:Banca dati fiscale - motore (precedente)"
+  # documenti caricati dallo studio con il pulsante «Carica documenti» del sito (account principale)
+  DOCUMENTI: "gdrive:Banca dati fiscale - Documenti dello studio"
   # i file sostituiti o eliminati su Drive non vanno nel cestino (occuperebbero spazio per 30 giorni)
   RCLONE_DRIVE_USE_TRASH: "false"
 
@@ -123,6 +125,41 @@ jobs:
           rm -f motore/indice.sqlite.xz motore/indice.sqlite.gz
           [ -f motore/vettori.tar.gz ] && tar -xzf motore/vettori.tar.gz -C dati && rm -f motore/vettori.tar.gz || true
           python -c "import sqlite3; db=sqlite3.connect('dati/indice.sqlite'); print('documenti:', db.execute('select count(*) from documenti').fetchone()[0]); assert db.execute('pragma quick_check').fetchone()[0]=='ok'"
+
+      - name: Documenti dello studio (dal sito a Drive, poi da Drive alla banca dati)
+        # solo nel primo giro: i file caricati dal sito aspettano nel KV di Cloudflare; si tolgono dal KV solo dopo
+        # che la copia su Drive è riuscita. Poi la cartella Drive viene scaricata: il passo «documenti dello studio»
+        # di aggiorna_cloud.py la allinea al database (i file cancellati da Drive escono dalla banca dati).
+        if: contains(steps.tipo.outputs.args, '--mensile')
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          rm -rf nuovi && mkdir -p nuovi
+          python scripts/documenti_studio.py preleva --cartella nuovi || echo "::warning::documenti non prelevati dal KV"
+          N=$(find nuovi -maxdepth 1 -type f ! -name '.*' | wc -l)
+          if [ "$N" -gt 0 ]; then
+            if rclone copy nuovi "$DOCUMENTI" --exclude ".*"; then
+              echo "Copiati su Drive $N documenti"
+              python scripts/documenti_studio.py svuota --cartella nuovi || echo "::warning::documenti non tolti dal KV: verranno ricopiati la prossima notte"
+            else
+              echo "::warning::copia dei documenti su Drive non riuscita: restano sul KV e si riprova la prossima notte"
+            fi
+          fi
+          rm -rf nuovi
+          # cartella assente su Drive = nessun documento caricato finora (non è un errore).
+          # Se la copia non riesce per intero la cartella locale si toglie: senza cartella il database non cambia
+          # (una copia a metà farebbe sparire dalla banca dati i documenti non scaricati).
+          D="$BANCA_DATI_FISCALE/documenti_studio"
+          rm -rf "$D" && mkdir -p "$D"
+          if ! rclone lsf "$DOCUMENTI" --max-depth 1 >/dev/null 2>&1; then
+            echo "Cartella dei documenti dello studio non ancora presente su Drive"; rm -rf "$D"
+          elif rclone copy "$DOCUMENTI" "$D" --max-depth 1; then
+            echo "Documenti dello studio su Drive: $(find "$D" -type f | wc -l)"
+          else
+            echo "::warning::documenti dello studio non scaricati da Drive: la banca dati resta com'era"; rm -rf "$D"
+          fi
 
       - name: Aggiornamento
         # riserva: lo script si ferma da solo dopo 240 minuti di download (270 nel secondo giro)
@@ -217,6 +254,8 @@ jobs:
           printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
           if [ ${#MCP_CHIAVE} -ge 24 ]; then printf '%s' "$MCP_CHIAVE" | $W pages secret put MCP_CHIAVE --project-name "$PROGETTO" >/dev/null
           else echo "::warning::Manca il secret MCP_CHIAVE (almeno 24 caratteri): il connettore MCP resta chiuso"; fi
+          # spazio KV dei documenti caricati dal sito (pulsante «Carica documenti»): creato e collegato se manca
+          python ../scripts/documenti_studio.py prepara-kv || echo "::warning::spazio dei documenti non preparato"
           $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
 
       - name: Salva il database su Drive (la versione precedente va nella cartella "precedente")

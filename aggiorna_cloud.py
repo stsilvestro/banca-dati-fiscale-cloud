@@ -165,6 +165,10 @@ def passi_completi(anno, mensile, lente=False):
         passo("vigenza articoli", ["bdf.py", "vigenza-articoli"], normattiva=True, timeout=60 * 60)
         # le due fonti lente (vigenza; schede e AdER) sono nel secondo giro (--solo-lente)
         # (le delibere comunali girano a parte, il sabato mattina: --solo-delibere)
+    # documenti caricati dal sito e copiati su Drive (cartella scaricata in dati/documenti_studio da aggiorna.yml):
+    # prima dell'OCR, che legge anche le loro scansioni; gira anche a tempo scaduto
+    passo("documenti dello studio", ["documenti_studio.py", "importa", "--dir", str(BASE),
+                                     "--cartella", str(BASE / "documenti_studio")], timeout=15 * 60, finale=True)
     # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
     passo("ocr pdf scansionati", ["ocr_senza_testo.py"], timeout=15 * 60, finale=True)
     passo("vettori", ["bdf.py", "vettori"], timeout=30 * 60, finale=True)

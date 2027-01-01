@@ -90,4 +90,6 @@ jobs:
           printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
           if [ ${#MCP_CHIAVE} -ge 24 ]; then printf '%s' "$MCP_CHIAVE" | $W pages secret put MCP_CHIAVE --project-name "$PROGETTO" >/dev/null
           else echo "::warning::Manca il secret MCP_CHIAVE (almeno 24 caratteri): il connettore MCP resta chiuso"; fi
+          # spazio KV dei documenti caricati dal sito (pulsante «Carica documenti»): creato e collegato se manca
+          python ../scripts/documenti_studio.py prepara-kv || echo "::warning::spazio dei documenti non preparato"
           $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
