@@ -7,10 +7,13 @@ name: Aggiorna banca dati
 # Ogni giorno alle 7:30 un'esecuzione breve (notizie) pubblica anche «Il Quotidiano dello Studio», la rivista scritta
 # alle 7:00 dall'agente di claude.ai (scripts/rivista.py) e salvata su Drive nella sottocartella rivista del motore.
 # Dopo l'aggiornamento rigenera i dati della pagina e pubblica il sito su Cloudflare Pages (cartella sito/).
-# Le fonti lente (vigenza; schede e AdER) girano a turno, una per notte; le delibere comunali hanno un'esecuzione
-# a parte ogni sabato alle 9 (ora solare italiana; 10 con l'ora legale). I download
-# hanno un tempo massimo di 4 ore (--minuti 240), così salvataggio su Drive e sito partono sempre prima del limite del job.
-# L'esecuzione dura da circa 1 a 4 ore e mezza e GitHub la avvia di solito con circa 30 minuti di ritardo:
+# Le fonti lente (vigenza; schede e AdER) hanno dal 01/01/2027 un secondo giro tutto loro («fonti lente»), che il primo
+# giro avvia quando ha salvato il database: girano tutte e due ogni notte, ciascun giro con le sue 6 ore di GitHub.
+# I due giri non si sovrappongono (stesso gruppo di concurrency: il secondo aspetta la fine del primo).
+# Le delibere comunali hanno un'esecuzione a parte ogni sabato alle 9 (ora solare italiana; 10 con l'ora legale). I download
+# hanno un tempo massimo di 4 ore (--minuti 240; 4 ore e mezza nel secondo giro), così salvataggio su Drive e sito
+# partono sempre prima del limite del job.
+# Il primo giro dura circa 2 ore, il secondo da 1 a 5 ore; GitHub avvia il primo di solito con circa 30 minuti di ritardo:
 # la rassegna di claude.ai parte alle 06:30; la pagina claude.ai è solo la Chat AI e legge i dati dal connettore del sito (/mcp).
 # Avvio manuale: Actions → "Aggiorna banca dati" → Run workflow.
 # Le modifiche alla sola pagina (cartella sito/) vanno online in pochi minuti con il workflow pubblica_sito.yml.
@@ -24,7 +27,7 @@ on:
       tipo:
         description: "Cosa aggiornare"
         type: choice
-        options: [settimanale, settimanale e mensile, solo notizie, solo delibere]
+        options: [settimanale, settimanale e mensile, fonti lente, solo notizie, solo delibere]
         default: settimanale
       mail:
         description: "Invia anche la mail con il riepilogo"
@@ -37,6 +40,7 @@ concurrency:
 
 permissions:
   contents: write   # solo per il commit vuoto che tiene attiva la pianificazione
+  actions: write    # per avviare il secondo giro della notte (fonti lente)
 
 env:
   BANCA_DATI_FISCALE: ${{ github.workspace }}/dati
@@ -97,6 +101,7 @@ jobs:
               "solo notizie") echo "args=--solo-notizie" >> $GITHUB_OUTPUT ;;
               "settimanale e mensile") echo "args=--mensile si --minuti 240" >> $GITHUB_OUTPUT ;;
               "solo delibere") echo "args=--solo-delibere --minuti 240" >> $GITHUB_OUTPUT ;;
+              "fonti lente") echo "args=--solo-lente --minuti 270" >> $GITHUB_OUTPUT ;;
               *) echo "args=--mensile no --minuti 240" >> $GITHUB_OUTPUT ;;
             esac
           elif [ "${{ github.event.schedule }}" = "30 6 * * *" ]; then
@@ -120,7 +125,8 @@ jobs:
           python -c "import sqlite3; db=sqlite3.connect('dati/indice.sqlite'); print('documenti:', db.execute('select count(*) from documenti').fetchone()[0]); assert db.execute('pragma quick_check').fetchone()[0]=='ok'"
 
       - name: Aggiornamento
-        timeout-minutes: 270   # riserva: lo script si ferma da solo dopo 240 minuti di download
+        # riserva: lo script si ferma da solo dopo 240 minuti di download (270 nel secondo giro)
+        timeout-minutes: ${{ inputs.tipo == 'fonti lente' && 300 || 270 }}
         run: python aggiorna_cloud.py ${{ steps.tipo.outputs.args }}
 
       - name: Dati del sito (stessa esportazione della pagina)
@@ -237,8 +243,16 @@ jobs:
           rclone deletefile "$PRECEDENTE/vettori.tar.gz" 2>/dev/null || true
           rclone deletefile "$PRECEDENTE/indice.sqlite.gz" 2>/dev/null || true
 
-      - name: Mail con il riepilogo (ogni giorno dopo l'aggiornamento pianificato)
-        if: always() && ((github.event_name == 'schedule' && github.event.schedule != '30 6 * * *') || inputs.mail)
+      - name: Avvia il secondo giro della notte (fonti lente - vigenza e schede)
+        # parte anche se qualcosa è andato storto: il secondo giro riparte dal database che c'è su Drive
+        if: ${{ !cancelled() && github.event_name == 'schedule' && github.event.schedule == '30 23 * * *' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run aggiorna.yml --ref main -f tipo="fonti lente"
+
+      - name: Mail con il riepilogo (ogni giorno dopo l'aggiornamento pianificato e dopo il secondo giro)
+        if: always() && ((github.event_name == 'schedule' && github.event.schedule != '30 6 * * *') || inputs.mail || inputs.tipo == 'fonti lente')
         continue-on-error: true
         env:
           MAIL_UTENTE: ${{ secrets.MAIL_UTENTE }}

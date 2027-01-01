@@ -367,29 +367,69 @@ class NotteConNormattivaGiu(unittest.TestCase):
 
 
 class OrdineDeiPassi(unittest.TestCase):
-    def nomi(self, turno):
-        return [p[0] for p in aggiorna_cloud.passi_completi(2026, True, turno)]
+    def nomi(self, lente=False):
+        return [p[0] for p in aggiorna_cloud.passi_completi(2026, True, lente)]
 
     def test_corte_costituzionale_prima_dei_passi_lenti_di_normattiva(self):
-        for turno in (0, 1):
-            n = self.nomi(turno)
-            for lento in ("leggi-base", "normattiva collezioni", "vigenza articoli"):
-                self.assertLess(n.index("corte costituzionale"), n.index(lento), (turno, lento))
+        n = self.nomi()
+        for lento in ("leggi-base", "normattiva collezioni", "vigenza articoli"):
+            self.assertLess(n.index("corte costituzionale"), n.index(lento), lento)
 
     def test_passi_che_dipendono_da_normattiva(self):
-        for turno in (0, 1):
-            dip = {p[0] for p in aggiorna_cloud.passi_completi(2026, True, turno) if p[2].get("normattiva")}
-            atteso = {"normattiva aggiornati", "leggi-base", "normattiva collezioni", "vigenza articoli"}
-            atteso |= {"vigenza"} if turno == 0 else set()
-            self.assertEqual(dip, atteso, turno)
-            for altro in ("corte costituzionale", "sari", "ateco", "schede", "news", "inps", "mef"):
-                self.assertNotIn(altro, dip)
+        dip = {p[0] for p in aggiorna_cloud.passi_completi(2026, True) if p[2].get("normattiva")}
+        self.assertEqual(dip, {"normattiva aggiornati", "leggi-base", "normattiva collezioni", "vigenza articoli"})
+        for altro in ("corte costituzionale", "sari", "ateco", "news", "inps", "mef"):
+            self.assertNotIn(altro, dip)
+
+    def test_primo_giro_senza_fonti_lente(self):
+        n = self.nomi()
+        self.assertNotIn("vigenza", n)
+        self.assertNotIn("schede", n)
+        self.assertEqual(n[-2:], ["ocr pdf scansionati", "vettori"])
+
+    def test_secondo_giro_solo_fonti_lente_ogni_notte(self):
+        # vigenza e schede tutte e due, ogni notte (niente più turni): prima la vigenza (massimo 2 ore), poi le schede
+        passi = aggiorna_cloud.passi_completi(2026, True, lente=True)
+        self.assertEqual([p[0] for p in passi], ["vigenza", "schede", "ocr pdf scansionati", "vettori"])
+        self.assertTrue(passi[0][2].get("normattiva"))
+        self.assertFalse(passi[1][2].get("normattiva"))
 
     def test_senza_fonti_mensili_niente_passi_lenti(self):
-        n = [p[0] for p in aggiorna_cloud.passi_completi(2026, False, 0)]
+        n = [p[0] for p in aggiorna_cloud.passi_completi(2026, False)]
         self.assertIn("corte costituzionale", n)
         self.assertNotIn("leggi-base", n)
         self.assertNotIn("vigenza", n)
+
+
+class SecondoGiro(NotteConNormattivaGiu):
+    """aggiorna_cloud.py --solo-lente: solo vigenza e schede, poi OCR e vettori."""
+
+    def test_solo_fonti_lente(self):
+        srv = Server()
+        self.addCleanup(srv.chiudi)
+        aggiorna_cloud.SONDA_URL = srv.url + "/ok"
+        sys.argv = ["aggiorna_cloud.py", "--solo-lente"]
+        aggiorna_cloud.main()
+        self.assertEqual(self.chiamate(), ["vigenza", "schede", "vettori"])
+        riep = (self.base / "riepilogo.md").read_text(encoding="utf-8")
+        self.assertIn("Fonti lente", riep)
+        self.assertIn("| schede | ok |", riep)
+
+    def test_normattiva_giu_salta_solo_la_vigenza(self):
+        srv = Server()
+        srv.giu = True
+        self.addCleanup(srv.chiudi)
+        aggiorna_cloud.SONDA_URL = srv.url + "/ok"
+        sys.argv = ["aggiorna_cloud.py", "--solo-lente"]
+        aggiorna_cloud.main()
+        self.assertEqual(self.chiamate(), ["schede", "vettori"])
+        riep = (self.base / "riepilogo.md").read_text(encoding="utf-8")
+        self.assertIn("| vigenza | saltato (Normattiva non raggiungibile) |", riep)
+
+    # i test della notte intera non servono di nuovo qui
+    test_normattiva_giu_per_tutta_la_notte = test_normattiva_torna_durante_la_notte = None
+    test_nessuna_novita_non_scarica_gli_aggiornati = test_con_novita_scarica_gli_aggiornati = None
+    test_controllo_non_riuscito_si_riprova_a_fine_notte = None
 
 
 if __name__ == "__main__":

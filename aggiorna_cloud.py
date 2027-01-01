@@ -4,8 +4,9 @@ Esegue gli stessi download dell'attività settimanale del PC, poi aggiorna i vet
 i file di testo per Google Drive. Scrive un riepilogo in Markdown (riepilogo.md e, se disponibile,
 nel riepilogo del job di GitHub Actions).
 
-Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie] [--solo-delibere] [--minuti N]
-Le due fonti più lente (vigenza, schede e AdER) girano a turno, una per notte;
+Uso:  python aggiorna_cloud.py [--mensile auto|si|no] [--solo-notizie] [--solo-delibere] [--solo-lente] [--minuti N]
+Le due fonti più lente (vigenza; schede e AdER) hanno dal 01/01/2027 un secondo giro tutto loro (--solo-lente),
+avviato ogni notte alla fine del primo: girano tutte e due ogni notte, ciascun giro con il suo tempo;
 le delibere comunali hanno un'esecuzione a parte (--solo-delibere), il sabato mattina.
 --minuti è il tempo massimo dei download: allo scadere i passi restanti vengono saltati (o interrotti)
 e restano solo OCR, vettori ed esportazione, così il workflow salva sempre il lavoro fatto.
@@ -126,16 +127,24 @@ def novita_normattiva():
         return None
 
 
-def passi_completi(anno, mensile, turno):
+def passi_completi(anno, mensile, lente=False):
     """Passi dell'aggiornamento completo, nell'ordine in cui girano: (nome, argomenti, opzioni di esegui()).
+    Con `lente=True` i passi del secondo giro: solo vigenza e schede (più OCR e vettori).
     `normattiva=True` segna i passi che dipendono da api.normattiva.it: se Normattiva non risponde vengono
     saltati tutti subito, così non tolgono tempo alle altre fonti. La Corte costituzionale (altro sito) e le fonti
-    che non usano Normattiva stanno PRIMA dei passi lunghi di Normattiva; la fonte lenta di turno chiude l'elenco."""
+    che non usano Normattiva stanno PRIMA dei passi lunghi di Normattiva."""
     P = []
 
     def passo(nome, argomenti, **opz):
         P.append((nome, argomenti, opz))
 
+    if lente:
+        # secondo giro della notte: prima la vigenza (al massimo 2 ore), poi le schede con tutto il tempo rimasto
+        passo("vigenza", ["bdf.py", "vigenza"], normattiva=True, timeout=2 * 3600)
+        passo("schede", ["bdf.py", "schede"], timeout=5 * 3600)
+        passo("ocr pdf scansionati", ["ocr_senza_testo.py"], timeout=15 * 60, finale=True)
+        passo("vettori", ["bdf.py", "vettori"], timeout=30 * 60, finale=True)
+        return P
     passo("news", ["bdf.py", "news"])
     passo("scarica prassi AdE", ["bdf.py", "scarica", "--anni", f"{anno - 1}-{anno}", "--non-comprimere"])
     passo("inps", ["bdf.py", "inps", "--anni", str(anno), "--tutte-le-gestioni"])
@@ -154,12 +163,8 @@ def passi_completi(anno, mensile, turno):
               normattiva=True, timeout=5 * 3600)
         # date di vigenza per articolo delle norme principali (incrementale: solo gli atti cambiati)
         passo("vigenza articoli", ["bdf.py", "vigenza-articoli"], normattiva=True, timeout=60 * 60)
-        # le due fonti lente (1 e oltre 2 ore) insieme pesano troppo: una per notte, a turno
+        # le due fonti lente (vigenza; schede e AdER) sono nel secondo giro (--solo-lente)
         # (le delibere comunali girano a parte, il sabato mattina: --solo-delibere)
-        if turno == 0:
-            passo("vigenza", ["bdf.py", "vigenza"], normattiva=True, timeout=2 * 3600)
-        else:
-            passo("schede", ["bdf.py", "schede"], timeout=4 * 3600)
     # OCR (Tesseract, italiano) dei PDF scansionati scaricati in questa esecuzione: prima toccava al PC
     passo("ocr pdf scansionati", ["ocr_senza_testo.py"], timeout=15 * 60, finale=True)
     passo("vettori", ["bdf.py", "vettori"], timeout=30 * 60, finale=True)
@@ -176,6 +181,7 @@ def main():
     ap.add_argument("--mensile", choices=["auto", "si", "no"], default="auto")
     ap.add_argument("--solo-notizie", action="store_true", help="solo notizie e Gazzetta Ufficiale (RSS)")
     ap.add_argument("--solo-delibere", action="store_true", help="solo le delibere comunali (sabato mattina)")
+    ap.add_argument("--solo-lente", action="store_true", help="secondo giro della notte: solo vigenza e schede")
     ap.add_argument("--minuti", type=int, default=0, help="tempo massimo dei download (0 = nessun limite)")
     a = ap.parse_args()
     global FINE
@@ -199,10 +205,7 @@ def main():
         esegui("vettori", ["bdf.py", "vettori"], esiti, timeout=30 * 60, finale=True)
     else:
         # anche l'aggiornamento completo (ogni notte) prende notizie e Gazzetta Ufficiale
-        turno = oggi.toordinal() % 2
-        if mensile:
-            print(f"Fonte lenta di stanotte: {['vigenza', 'schede e AdER'][turno]}", flush=True)
-        passi = passi_completi(anno, mensile, turno)
+        passi = passi_completi(anno, mensile, a.solo_lente)
         saltati = []
         for nome, argomenti, opz in (p for p in passi if not p[2].get("finale")):
             serve = opz.pop("normattiva", False)
@@ -247,6 +250,7 @@ def main():
     r = [f"# Aggiornamento banca dati del {oggi.strftime('%d/%m/%Y')}",
          "Solo notizie e Gazzetta Ufficiale" if a.solo_notizie else
          "Solo delibere comunali (sabato)" if a.solo_delibere else
+         "Fonti lente (vigenza e schede): secondo giro della notte" if a.solo_lente else
          ("Completo (con le fonti mensili)" if mensile else "Completo senza le fonti mensili"), "",
          "| Passo | Esito | Minuti | Ultima riga |", "|---|---|---|---|"]
     for nome, codice, minuti, errori, ultima in esiti:
