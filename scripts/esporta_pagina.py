@@ -830,7 +830,7 @@ def main():
         n = n_di(pred)
         if n:
             c = (cop_di(pred) if fid in ("inps", "mef", "gu", "ministeri", "cortecost")
-                 else f"{n} documenti" if fid == "studio" else f"{n} schede")
+                 else (f"{n} documento" if n == 1 else f"{n} documenti") if fid == "studio" else f"{n} schede")
             base_json["fonti"].append({"id": fid, "nome": nome, "cat": cat, "url": url, "copertura": f"{c}. {descr}", "ord": o})
     (arch / "base.json").write_text(json.dumps(base_json, ensure_ascii=False, indent=0), encoding="utf-8")
     tot = sum(f.stat().st_size for f in (arch / "testi").glob("*.json"))

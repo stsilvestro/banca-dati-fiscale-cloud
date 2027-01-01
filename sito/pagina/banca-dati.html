@@ -1774,7 +1774,7 @@ html body,html body:not(.home){background:transparent!important}
         <details><summary>Periodo dell'atto</summary><div class="csgrid c2"><label>Data inizio<input id="aDal" type="date" name="dal"></label><label>Data fine<input id="aAl" type="date" name="al"></label></div></details>
         <details><summary>Collezione, categoria e fonte</summary><div class="csgrid c3">
           <label>Collezione<select id="aColl"></select></label>
-          <label>Categoria<select id="fCat"><option value="">Tutte le categorie</option><option>Normativa</option><option>Prassi</option><option>Giurisprudenza</option><option>Atti locali</option><option>Schede operative</option><option>Guide operative</option></select></label>
+          <label>Categoria<select id="fCat"><option value="">Tutte le categorie</option><option>Normativa</option><option>Prassi</option><option>Giurisprudenza</option><option>Atti locali</option><option>Schede operative</option><option>Guide operative</option><option>Documenti dello studio</option></select></label>
           <label>Fonte<select id="fFonte"></select></label></div></details>
         <details><summary>Materia</summary><div class="csgrid"><label>Materia dell'indice<select id="aMat"></select></label></div></details>
         <label class="incl"><input type="checkbox" id="fAltri"> <span id="altriLbl">Includi anche gli atti normativi fuori dalle materie fiscali, contabili e societarie</span></label>
@@ -1882,7 +1882,7 @@ function filtered(){
     .map(d=>[R?ricPunteggio(d,R.G,R.W,R.E):0,d]).sort((a,b)=>b[0]-a[0]||String(b[1].data).localeCompare(String(a[1].data))).map(x=>x[1]);
 }
 /* Collezioni: una per raccolta di Normattiva, per tipo di prassi e di giurisprudenza, per fonte delle schede */
-const COLL_CAT=['Normativa','Prassi','Giurisprudenza','Atti locali','Schede operative','Guide operative','Atti nascosti'];
+const COLL_CAT=['Normativa','Prassi','Giurisprudenza','Atti locali','Schede operative','Guide operative','Documenti dello studio','Atti nascosti'];
 const COLL_N=['n:fond','n:Codici','n:Testi Unici','n:Leggi finanziarie e di bilancio','n:DL e leggi di conversione','n:DL proroghe','n:Decreti Legislativi',
   'n:Leggi delega e relativi provvedimenti delegati','n:Regolamenti governativi','n:Regolamenti ministeriali','n:Decreti-legge','n:Leggi','n:DPR'];
 const COLL_NOMI={'n:fond':'Norme tributarie fondamentali','n:Decreti Legislativi':'Decreti legislativi','n:Leggi delega e relativi provvedimenti delegati':'Leggi delega e decreti delegati',
@@ -1963,7 +1963,7 @@ function archDash(){if(!$('#atBody')||ADASH===DOCS.length)return;ADASH=DOCS.leng
   $('#atFonte').innerHTML='<option value="">Tutte le fonti</option>'+fo.map(([f,x])=>`<option value="${esc(f)}">${esc(x)}</option>`).join('');
   atRender();ulRender()}
 /* Archivio: elenco a tabella con schede per categoria, filtri propri (non toccano la ricerca), pagine da 25 */
-const AT={cat:'',q:'',anno:'',mat:'',fonte:'',vig:'',ord:'d',pag:0,base:[]},AT_CAT=['Normativa','Prassi','Giurisprudenza','Atti locali','Schede operative','Guide operative'],AT_PP=25;
+const AT={cat:'',q:'',anno:'',mat:'',fonte:'',vig:'',ord:'d',pag:0,base:[]},AT_CAT=['Normativa','Prassi','Giurisprudenza','Atti locali','Schede operative','Guide operative','Documenti dello studio'],AT_PP=25;
 const atHay=d=>typeof d._h==='string'?d._h:hay(d);
 const atOrd=(L,o)=>o==='t'?L.sort((a,b)=>String(a.titolo).localeCompare(String(b.titolo),'it')):o==='a'?L.sort((a,b)=>String(a.data||'9999').localeCompare(String(b.data||'9999'))):L.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
 function atRender(){const B=$('#atBody');if(!B)return;const n=x=>x.toLocaleString('it-IT');
@@ -2669,6 +2669,7 @@ function textBlock(d){const x=TEXTS.get(d.id);if(!x)return'';
     :d.fonte==='ader'?`Testo ${d.tipo==='Documento AdER'?'del PDF pubblicato':'della pagina del sito'} di Agenzia delle entrate-Riscossione alla data del download${d.data?' ('+esc(fmtD(d.data))+')':''}: per importi e scadenze verifica la pagina ufficiale e la norma.`
     :d.fonte==='suap'?`Testo della pagina del portale nazionale impresainungiorno.gov.it alla data del download${d.data?' (aggiornamento indicato: '+esc(fmtD(d.data))+')':''}: per il singolo procedimento vale il SUAP del Comune competente.`
     :d.fonte==='sari'?'Scheda del supporto specialistico SARI della Camera di Commercio di Napoli: le prassi possono variare tra le Camere.'
+    :d.fonte==='studio'?'Documento caricato dallo studio: materiale interno, non è norma né prassi. Va citato come documento dello studio.'
     :'Testo estratto dal PDF ufficiale dell\'Agenzia delle Entrate: tabelle e impaginazione possono risultare alterate.';
   const sub=new Map((d.sez||[]).map(s=>[s[0],safeUrl(s[1])]));
   const body=t=>d.cat==='Schede operative'?rich(t):esc(t);
