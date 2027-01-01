@@ -449,11 +449,14 @@ TIPO_LABEL = {"corte-cost-sentenza": "Sentenza Corte cost.", "corte-cost-ordinan
               "lavoro-direttiva": "Direttiva Min. Lavoro", "lavoro-interpello": "Interpello Min. Lavoro",
               "adm-circolare": "Circolare ADM", "adm-determinazione": "Determinazione ADM", "adm-risoluzione": "Risoluzione ADM",
               "modello-istruzioni": "Istruzioni modello dichiarativo",
-              "dottrina-fiscale": "Dottrina EC News (fiscale)", "dottrina-lavoro": "Dottrina EC News (lavoro)"}
+              "dottrina-fiscale": "Dottrina EC News (fiscale)", "dottrina-lavoro": "Dottrina EC News (lavoro)",
+              "documento-studio": "Documento dello studio"}
 SCHEDE_OP = ("scheda-ade", "cndcec-documento", "sari-scheda", "suap-scheda", "ader-pagina", "ader-documento")  # sezione "Schede operative"
 
 # fonte del documento (campo `fonte` del database) -> id della fonte nella pagina
 def fonte_id(tipo: str, fonte: str) -> str:
+    if tipo == "documento-studio":
+        return "studio"
     if tipo == "norma":
         return "normattiva"
     if tipo.startswith("gu-"):
@@ -485,6 +488,12 @@ def fonte_id(tipo: str, fonte: str) -> str:
         if tipo.startswith(pre):
             return fid
     return "ade"
+
+
+def voce_studio(aid: str, titolo: str, data: str) -> dict:
+    """Documento caricato dallo studio dal sito (scripts/documenti_studio.py): materiale interno, né norma né prassi."""
+    return {"id": aid, "cat": "Documenti dello studio", "fonte": "studio", "tipo": TIPO_LABEL["documento-studio"],
+            "num": "", "data": data or "", "titolo": (titolo or "").strip(), "sintesi": "", "rif": "", "url": ""}
 
 
 def estremi_prassi(tipo: str, titolo: str):
@@ -665,6 +674,8 @@ def main():
                    "num": (re.search(r"n\. ?(\d+)", testa) or [None, ""])[1],
                    "data": data or "", "titolo": (oggetto or titolo or "").strip().rstrip("."),
                    "sintesi": (titolo or "").strip(), "rif": note or "", "url": url or ""}
+        elif tipo == "documento-studio":
+            rec = voce_studio(aid, titolo, data)
         else:
             t, num = estremi_prassi(tipo, titolo or "")
             fid = fonte_id(tipo, fonte or "")
@@ -812,11 +823,14 @@ def main():
          "Il link apre la scheda della pronuncia sul sito della Corte"),
         ("ateco", "ATECO 2025 (InfoCamere/ISTAT)", "Guide operative", "https://ateco.infocamere.it/",
          lambda t: t == "ateco", "Classificazione completa con note di inclusione ed esclusione, una scheda per divisione."),
+        ("studio", "Documenti dello studio", "Documenti dello studio", "", lambda t: t == "documento-studio",
+         "Documenti caricati dallo studio: materiale interno, non è norma né prassi"),
     ]
     for o, (fid, nome, cat, url, pred, descr) in enumerate(extra, 3):
         n = n_di(pred)
         if n:
-            c = cop_di(pred) if fid in ("inps", "mef", "gu", "ministeri", "cortecost") else f"{n} schede"
+            c = (cop_di(pred) if fid in ("inps", "mef", "gu", "ministeri", "cortecost")
+                 else f"{n} documenti" if fid == "studio" else f"{n} schede")
             base_json["fonti"].append({"id": fid, "nome": nome, "cat": cat, "url": url, "copertura": f"{c}. {descr}", "ord": o})
     (arch / "base.json").write_text(json.dumps(base_json, ensure_ascii=False, indent=0), encoding="utf-8")
     tot = sum(f.stat().st_size for f in (arch / "testi").glob("*.json"))

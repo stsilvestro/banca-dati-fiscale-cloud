@@ -17,7 +17,7 @@ art artt comma commi n nr lett`.split(/\s+/));
 
 const ISTRUZIONI = `Banca dati fiscale dello studio: oltre 30.000 atti tra prassi (Agenzia delle Entrate, INPS solo gestioni artigiani e commercianti, autonomi e Gestione separata, MEF), normativa vigente da Normattiva, atti locali (delibere comunali dagli elenchi MEF), schede operative e guide.
 Usa cerca_atti con più formulazioni diverse, poi leggi_atto per leggere i passaggi prima di citarli; per le novità degli ultimi due mesi usa cerca_notizie. Per il testo di un articolo del sito (dello studio o del Quotidiano) usa leggi_articolo. Per un codice tributo F24 o una causale INPS (descrizione, modello, uso a debito o in compensazione, risoluzioni) usa cerca_codice_tributo: cita la tabella ufficiale e la sua data; se un codice non compare nelle tabelle consultate, non significa che sia soppresso o inesistente. elenco_bandi serve al programma dello studio (elenco completo con formato json); per cercare un bando usa la pagina Bandi del sito. Cita tipo, numero, data e link ufficiale.
-Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
+Regole dello studio: distingui la norma (vincolante) dalla prassi (orientamento dell'amministrazione, che non vincola contribuente e giudice; una risposta a interpello vale per il caso dell'istante). Se una norma o un atto risulta abrogato, sostituito o superato da atti più recenti, dillo esplicitamente e indica da cosa. I risultati della categoria "Documenti dello studio" sono materiale interno caricato dallo studio: citali come "Documento dello studio", mai come norma o prassi. Se la banca dati non contiene la risposta, dillo e non inventare riferimenti. Le risposte vanno verificate dal professionista sul caso concreto.`;
 
 const STRUMENTI = [
   {
@@ -28,7 +28,7 @@ const STRUMENTI = [
       type: "object",
       properties: {
         parole: { type: "string", description: "Parole da cercare, in italiano" },
-        categoria: { type: "string", enum: ["Prassi", "Normativa", "Atti locali", "Schede operative", "Guide operative"], description: "Facoltativo: solo questa categoria" },
+        categoria: { type: "string", enum: ["Prassi", "Normativa", "Atti locali", "Schede operative", "Guide operative", "Documenti dello studio"], description: "Facoltativo: solo questa categoria" },
         tipo: { type: "string", description: "Facoltativo: tipo di atto o parte del nome (es. Circolare, Risposta a interpello, Circolare INPS, D.Lgs., Risoluzione)" },
         anno_da: { type: "integer", description: "Facoltativo: anno minimo" },
         anno_a: { type: "integer", description: "Facoltativo: anno massimo" },

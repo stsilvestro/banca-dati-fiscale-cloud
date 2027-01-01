@@ -159,6 +159,19 @@ class Funzioni(unittest.TestCase):
         self.assertEqual(ds.testo_docx(b"non zip"), [])
 
 
+class Esportazione(unittest.TestCase):
+    def test_voce_esportata(self):
+        import esporta_pagina as ep
+        v = ep.voce_studio("d5", "Nota interna", "2027-01-01")
+        self.assertEqual(v["cat"], "Documenti dello studio")
+        self.assertEqual(v["tipo"], "Documento dello studio")
+        self.assertEqual(v["fonte"], "studio")
+        self.assertEqual(v["url"], "")
+        self.assertEqual(v["titolo"], "Nota interna")
+        self.assertEqual(ep.fonte_id("documento-studio", "Documenti dello studio"), "studio")
+        self.assertEqual(ep.TIPO_LABEL["documento-studio"], "Documento dello studio")
+
+
 class FintaApi:
     """KV finto: chiavi doc: con metadata; registra le chiamate."""
 
