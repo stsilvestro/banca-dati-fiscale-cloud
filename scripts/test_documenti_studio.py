@@ -261,6 +261,56 @@ class ControlloFinale(unittest.TestCase):
         finally:
             db.close()
 
+    def test_vigenza_trova_ancora_la_prassi(self):
+        import fonti
+        frase = "Il decreto ministeriale del 5 marzo 2024 è abrogato e non si applica più."
+        (self.cart / "Cliente Rossi.txt").write_text(frase, encoding="utf-8")
+        ds.importa(self.base, self.cart)
+        db = bdf.apri_db(self.base)
+        fonti._inserisci(db, "circolare", "Circolare 9/E", "", "2026-01-01", "https://x/9", None, "AdE", [("p", frase)])
+        db.commit()
+        try:
+            r = fonti._v_dm_locale(db, "2024-03-05", "", set())
+        finally:
+            db.close()
+        self.assertIsNotNone(r)
+        self.assertEqual(r[0], "Circolare 9/E")
+
+    def test_importa_un_file_difettoso_non_ferma_gli_altri(self):
+        (self.cart / "A difettoso.txt").write_text("uno", encoding="utf-8")
+        (self.cart / "B buono.txt").write_text("due", encoding="utf-8")
+        (self.cart / "C buono.txt").write_text("tre", encoding="utf-8")
+        vecchio = ds._pezzi
+
+        def pezzi(f, dati):
+            if f.name.startswith("A"):
+                raise ValueError("file difettoso: A difettoso.txt")
+            return vecchio(f, dati)
+        ds._pezzi = pezzi
+        try:
+            out, _ = self.uscita(ds.importa, self.base, self.cart)
+        finally:
+            ds._pezzi = vecchio
+        self.assertNotIn("difettoso", out)
+        self.assertIn("ValueError", out)
+        db = bdf.apri_db(self.base)
+        n = db.execute("SELECT COUNT(*) FROM documenti WHERE tipo=?", (ds.TIPO,)).fetchone()[0]
+        db.close()
+        self.assertEqual(n, 2)
+
+    def test_ocr_prima_gli_atti_ufficiali(self):
+        import fonti
+        (self.cart / "Scansione.pdf").write_bytes(pdf_vuoto())
+        ds.importa(self.base, self.cart)
+        (self.base / "circ.pdf").write_bytes(pdf_vuoto())
+        db = bdf.apri_db(self.base)
+        fonti._inserisci(db, "circolare", "Circolare 4/E", "", "2026-01-01", "https://x/4", "circ.pdf", "AdE", [],
+                         note="PDF senza testo")
+        db.commit()
+        db.close()
+        out = self._ocr(lambda dati: [])
+        self.assertLess(out.index("Circolare 4/E"), out.index("documento dello studio"))
+
     def _ocr(self, finto):
         import ocr_senza_testo as ocr
         vecchio, vecchi_arg = ocr.ocr_pdf, sys.argv

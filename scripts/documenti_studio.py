@@ -258,20 +258,27 @@ def importa(base: Path, cartella: Path) -> None:
             ignorati += 1
             continue
         presenti[f.name] = f
-    nuovi = 0
-    for nome, f in presenti.items():
-        dati = f.read_bytes()
-        imp = hashlib.sha256(dati).hexdigest()
-        r = db.execute("SELECT impronta, doc_id FROM documenti_studio WHERE nome=?", (nome,)).fetchone()
-        if r and r[0] == imp and db.execute("SELECT 1 FROM documenti WHERE id=? AND tipo=?", (r[1], TIPO)).fetchone():
+    nuovi = errori = 0
+    for pos, (nome, f) in enumerate(presenti.items(), 1):
+        try:
+            dati = f.read_bytes()
+            imp = hashlib.sha256(dati).hexdigest()
+            r = db.execute("SELECT impronta, doc_id FROM documenti_studio WHERE nome=?", (nome,)).fetchone()
+            if r and r[0] == imp and db.execute("SELECT 1 FROM documenti WHERE id=? AND tipo=?", (r[1], TIPO)).fetchone():
+                continue
+            pezzi, pagine, nota = _pezzi(f, dati)
+            data = datetime.fromtimestamp(f.stat().st_mtime).date().isoformat()
+            titolo = nome[:nome.rfind(".")] if "." in nome else nome
+            doc_id = fonti._inserisci(db, TIPO, titolo, "", data, f"studio:documenti/{nome}", f"documenti_studio/{nome}",
+                                      FONTE, pezzi, pagine=pagine, note=nota, sostituisci=True)
+            db.execute("INSERT OR REPLACE INTO documenti_studio(nome, impronta, doc_id) VALUES (?,?,?)", (nome, imp, doc_id))
+            db.commit()
+        except Exception as e:  # noqa: BLE001 - un file difettoso non ferma gli altri; resta in «presenti» (non è cancellato)
+            db.rollback()
+            errori += 1
+            # niente nome (registro pubblico): posizione in ordine alfabetico e tipo di errore
+            print(f"::warning::documento dello studio n. {pos} non importato ({type(e).__name__}): si riprova la prossima notte")
             continue
-        pezzi, pagine, nota = _pezzi(f, dati)
-        data = datetime.fromtimestamp(f.stat().st_mtime).date().isoformat()
-        titolo = nome[:nome.rfind(".")] if "." in nome else nome
-        doc_id = fonti._inserisci(db, TIPO, titolo, "", data, f"studio:documenti/{nome}", f"documenti_studio/{nome}",
-                                  FONTE, pezzi, pagine=pagine, note=nota, sostituisci=True)
-        db.execute("INSERT OR REPLACE INTO documenti_studio(nome, impronta, doc_id) VALUES (?,?,?)", (nome, imp, doc_id))
-        db.commit()
         nuovi += 1
         print(f"  + d{doc_id}" + (" (PDF senza testo: lo legge il passo OCR)" if nota else ""))
     tolti = 0
@@ -287,7 +294,8 @@ def importa(base: Path, cartella: Path) -> None:
     db.commit()
     db.close()
     print(f"Documenti dello studio: {nuovi} nuovi o aggiornati, {tolti} tolti, {len(presenti)} in tutto"
-          + (f" ({ignorati} file di formato non ammesso ignorati)" if ignorati else ""))
+          + (f" ({ignorati} file di formato non ammesso ignorati)" if ignorati else "")
+          + (f", {errori} non importati" if errori else ""))
 
 
 # ------------------------------------------------------------------ comando

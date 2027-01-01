@@ -51,7 +51,9 @@ def main():
     if a.id:
         righe = db.execute(f"SELECT id, titolo, file, tipo FROM documenti WHERE id IN ({','.join('?' * len(a.id))})", a.id).fetchall()
     else:
-        righe = db.execute("SELECT id, titolo, file, tipo FROM documenti WHERE note LIKE '%PDF senza testo%'").fetchall()
+        righe = db.execute("SELECT id, titolo, file, tipo FROM documenti WHERE note LIKE '%PDF senza testo%' "
+                           # prima gli atti ufficiali: una scansione lunga dello studio non deve togliere loro il tempo
+                           "ORDER BY tipo='documento-studio', id").fetchall()
     fatti = assenti = 0
     for did, titolo, file, tipo in righe:
         # documenti caricati dallo studio: il titolo (nome del file) non va nei registri pubblici di GitHub
