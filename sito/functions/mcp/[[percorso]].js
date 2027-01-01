@@ -137,6 +137,10 @@ async function dati(env, base, percorso) {
   return r.json();
 }
 const pad = (n, l) => String(n).padStart(l, "0");
+// documenti caricati dallo studio (scripts/documenti_studio.py): ogni risultato lo dice, anche a chi non legge ISTRUZIONI
+const STUDIO = "Documenti dello studio";
+const AVVISO_STUDIO = "Materiale interno dello studio: non è norma né prassi";
+const avviso = (m) => (m && m.cat === STUDIO ? AVVISO_STUDIO : "");
 
 async function cercaAtti(env, base, a) {
   const P = parole(a.parole);
@@ -171,11 +175,11 @@ async function cercaAtti(env, base, a) {
   const blocchi = [...new Set(top.map(d => fnv(d.id) % PEZZI_M))];
   const M = Object.assign({}, ...(await Promise.all(blocchi.map(b => dati(env, base, `m/${pad(b, 3)}.json`)))).filter(Boolean));
   if (J) return JSON.stringify({ aggiornato: info.aggiornato || "", trovati: doc.size, tutte_le_parole: tutti,
-    atti: top.map(d => ({ id: d.id, ...(M[d.id] || {}) })) });
+    atti: top.map(d => ({ id: d.id, ...(M[d.id] || {}), ...(avviso(M[d.id]) ? { avviso: AVVISO_STUDIO } : {}) })) });
   const righe = top.map((d, i) => {
     const m = M[d.id] || {};
     const estremi = [m.tipo, m.num && `n. ${m.num}`, m.data].filter(Boolean).join(" · ");
-    return `${i + 1}. [${d.id}] ${m.titolo || "(senza titolo)"}\n   ${estremi}${m.cat ? " · " + m.cat : ""}${m.rif ? "\n   Riferimenti: " + m.rif : ""}${m.sintesi ? "\n   " + String(m.sintesi).slice(0, 400) : ""}${m.url ? "\n   Link: " + m.url : ""}`;
+    return `${i + 1}. [${d.id}] ${m.titolo || "(senza titolo)"}\n   ${estremi}${m.cat ? " · " + m.cat : ""}${avviso(m) ? "\n   " + AVVISO_STUDIO : ""}${m.rif ? "\n   Riferimenti: " + m.rif : ""}${m.sintesi ? "\n   " + String(m.sintesi).slice(0, 400) : ""}${m.url ? "\n   Link: " + m.url : ""}`;
   });
   const nota = tutti ? `${tutti} atti contengono tutte le parole` : `Nessun atto contiene tutte le parole: mostro quelli che ne contengono di più`;
   return `Ricerca «${a.parole}»: ${nota} (${doc.size} trovati in tutto). Banca dati aggiornata al ${info.aggiornato || "—"}.\n\n${righe.join("\n\n")}\n\nPer leggere un atto usa leggi_atto con il suo id.`;
@@ -216,8 +220,8 @@ async function leggiAtto(env, base, a) {
       const n = norm(String(L[k][1]));
       if (W.length && W.every(w => n.includes(w))) pieno = !prendi(L[k], k);
     }
-    const testa = `[${id}] ${m.titolo || ""}\n${[m.tipo, m.num && `n. ${m.num}`, m.data].filter(Boolean).join(" · ")}${m.url ? "\nLink ufficiale: " + m.url : ""}`;
-    if (J) return JSON.stringify({ id, ...m, trova: a.trova, sezioni: selS });
+    const testa = `[${id}] ${m.titolo || ""}\n${[m.tipo, m.num && `n. ${m.num}`, m.data].filter(Boolean).join(" · ")}${avviso(m) ? "\n" + AVVISO_STUDIO : ""}${m.url ? "\nLink ufficiale: " + m.url : ""}`;
+    if (J) return JSON.stringify({ id, ...m, ...(avviso(m) ? { avviso: AVVISO_STUDIO } : {}), trova: a.trova, sezioni: selS });
     return sel.length ? `${testa}\n\nSezioni che contengono «${a.trova}» (${sel.length}):\n\n${sel.join("\n\n---\n\n")}` : `${testa}\n\nNessuna sezione contiene «${a.trova}». Prova un'altra forma (es. \"16-bis\" oppure \"16 bis\") o leggi il testo senza 'trova'.`;
   }
   let [parte, off] = String(a.da || "0.0").split(".").map(x => Math.max(0, parseInt(x, 10) || 0));
@@ -231,15 +235,15 @@ async function leggiAtto(env, base, a) {
     const salta = Math.max(0, off | 0);
     for (i = salta; i < L.length; i++) { const t = String(L[i][1]); if (out.length && tot + t.length > MAX_TESTO) break; out.push([String(L[i][0] || ""), t.slice(0, MAX_TESTO)]); tot += t.length; }
     const seg = i < L.length ? `${parte}.${i}` : (parte + 1 < parti ? `${parte + 1}.0` : "");
-    return JSON.stringify({ id, ...m, sezioni: out, sezioni_totali_parte: L.length, parti, seguito: seg });
+    return JSON.stringify({ id, ...m, ...(avviso(m) ? { avviso: AVVISO_STUDIO } : {}), sezioni: out, sezioni_totali_parte: L.length, parti, seguito: seg });
   }
   const testo = Array.isArray(sez) ? sez.map(x => String(x[1])).join("\n\n") : "";
   const pezzo = testo.slice(off, off + MAX_TESTO);
   let seguito = "";
   if (off + MAX_TESTO < testo.length) seguito = `${parte}.${off + MAX_TESTO}`;
   else if (parte + 1 < parti) seguito = `${parte + 1}.0`;
-  const testa = [`[${id}] ${m.titolo || ""}`, [m.tipo, m.num && `n. ${m.num}`, m.data, m.cat].filter(Boolean).join(" · "), m.rif && `Riferimenti: ${m.rif}`, m.url && `Link ufficiale: ${m.url}`].filter(Boolean).join("\n");
-  return `${testa}\n\n${pezzo || "(testo non presente nella banca dati: apri il link ufficiale)"}${seguito ? `\n\n[Il testo continua: richiama leggi_atto con id "${id}" e da "${seguito}"]` : ""}`;
+  const testa = [`[${id}] ${m.titolo || ""}`, [m.tipo, m.num && `n. ${m.num}`, m.data, m.cat].filter(Boolean).join(" · "), avviso(m), m.rif && `Riferimenti: ${m.rif}`, m.url && `Link ufficiale: ${m.url}`].filter(Boolean).join("\n");
+  return `${testa}\n\n${pezzo || (m.url ? "(testo non presente nella banca dati: apri il link ufficiale)" : "(testo non ancora presente nella banca dati)")}${seguito ? `\n\n[Il testo continua: richiama leggi_atto con id "${id}" e da "${seguito}"]` : ""}`;
 }
 
 async function cercaNotizie(env, base, a) {
