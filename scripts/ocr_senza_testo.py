@@ -55,8 +55,7 @@ def main():
     fatti = assenti = 0
     for did, titolo, file, tipo in righe:
         # documenti caricati dallo studio: il titolo (nome del file) non va nei registri pubblici di GitHub
-        if tipo == "documento-studio":
-            titolo = "documento dello studio"
+        etichetta = "documento dello studio" if tipo == "documento-studio" else titolo
         f = base / (file or "")
         if not file or not f.exists():
             assenti += 1  # nel cloud ci sono solo i PDF scaricati in questa esecuzione
@@ -65,16 +64,20 @@ def main():
         pagine = bdf.testo_pdf(dati)  # prima l'estrazione normale (es. PDF cifrati letti ora)
         nota = ""
         if sum(len(p.strip()) for p in pagine) < 100:
-            pagine = ocr_pdf(dati)
+            try:
+                pagine = ocr_pdf(dati)
+            except Exception as e:  # noqa: BLE001 - un PDF rotto o protetto non deve fermare gli altri
+                print(f"  - OCR non riuscito [{did}]: {type(e).__name__}")
+                continue
             nota = "Testo ottenuto con OCR locale da PDF scansionato: possibili errori di lettura"
         if sum(len(p.strip()) for p in pagine) < 100:
-            print(f"  - OCR senza esito [{did}] {titolo}")
+            print(f"  - OCR senza esito [{did}] {etichetta}")
             continue
         bdf.indicizza(db, did, titolo, [(f"pag. {i}", p) for i, p in enumerate(pagine, 1) if p.strip()])
         db.execute("UPDATE documenti SET note=? WHERE id=?", (nota, did))
         db.commit()
         fatti += 1
-        print(f"  + [{did}] {titolo}: {len(pagine)} pagine, {sum(len(p) for p in pagine)} caratteri", flush=True)
+        print(f"  + [{did}] {etichetta}: {len(pagine)} pagine, {sum(len(p) for p in pagine)} caratteri", flush=True)
     print(f"OCR completato: {fatti} documenti su {len(righe)}" + (f" ({assenti} senza il file PDF su questa macchina)" if assenti else ""))
 
 

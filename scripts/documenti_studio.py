@@ -55,10 +55,13 @@ def nome_sicuro(s: str) -> str:
     n = n.lstrip(".").strip()
     if not n:
         return ""
+    i = n.rfind(".")
+    est = n[i:] if i > 0 and len(n) - i <= 10 else ""
     if len(n) > 120:
-        i = n.rfind(".")
-        est = n[i:] if i > 0 and len(n) - i <= 10 else ""
         n = n[:120 - len(est)] + est
+    # al massimo 200 byte: i nomi di file più lunghi di 255 byte non si possono scrivere su disco
+    while len(n.encode("utf-8")) > 200:
+        n = n[:len(n) - len(est) - 1] + est
     return n
 
 
@@ -114,6 +117,8 @@ def api(metodo: str, percorso: str, corpo=None):
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             grezzo = r.read()
+            if "/values/" in percorso:  # contenuto di un documento: sempre i byte, così com'è
+                return grezzo
             if "json" in (r.headers.get("content-type") or ""):
                 return json.loads(grezzo)
             return grezzo
@@ -178,13 +183,25 @@ def preleva(cartella: Path) -> int:
         if not cursore:
             break
     prelevate, nomi = [], set()
-    for k in sorted(chiavi, key=lambda x: x["name"]):  # in ordine di caricamento: a parità di nome vince il più recente
+    for k in sorted(chiavi, key=lambda x: x["name"]):  # in ordine di caricamento
         nome = nome_sicuro((k.get("metadata") or {}).get("nome", ""))
         if not nome or _estensione(nome) not in AMMESSE:
             print(f"::warning::documento con nome non valido lasciato sul KV ({k['name']})")
             continue
-        dati = api("GET", f"/accounts/{conto}/storage/kv/namespaces/{ns}/values/{_valore(k['name'])}")
-        (cartella / nome).write_bytes(dati if isinstance(dati, bytes) else json.dumps(dati).encode())
+        # due documenti con lo stesso nome nella stessa notte: il secondo diventa «nome (2).pdf»
+        # (tra notti diverse, invece, lo stesso nome vale come nuova versione del documento)
+        base, est = nome[:-len(_estensione(nome))], _estensione(nome)
+        n = 2
+        while nome in nomi:
+            nome = f"{base} ({n}){est}"
+            n += 1
+        try:
+            dati = api("GET", f"/accounts/{conto}/storage/kv/namespaces/{ns}/values/{_valore(k['name'])}")
+            (cartella / nome).write_bytes(dati if isinstance(dati, bytes) else json.dumps(dati).encode())
+        except (ErroreApi, OSError, urllib.error.URLError, TimeoutError) as e:
+            # solo la chiave nel registro (pubblico), mai il nome: il documento resta sul KV e si riprova
+            print(f"::warning::documento non prelevato, resta sul KV ({k['name']}: {type(e).__name__})")
+            continue
         prelevate.append(k["name"])
         nomi.add(nome)
     if prelevate:
@@ -246,7 +263,7 @@ def importa(base: Path, cartella: Path) -> None:
         dati = f.read_bytes()
         imp = hashlib.sha256(dati).hexdigest()
         r = db.execute("SELECT impronta, doc_id FROM documenti_studio WHERE nome=?", (nome,)).fetchone()
-        if r and r[0] == imp and db.execute("SELECT 1 FROM documenti WHERE id=?", (r[1],)).fetchone():
+        if r and r[0] == imp and db.execute("SELECT 1 FROM documenti WHERE id=? AND tipo=?", (r[1], TIPO)).fetchone():
             continue
         pezzi, pagine, nota = _pezzi(f, dati)
         data = datetime.fromtimestamp(f.stat().st_mtime).date().isoformat()
@@ -261,8 +278,9 @@ def importa(base: Path, cartella: Path) -> None:
     for nome, doc_id in db.execute("SELECT nome, doc_id FROM documenti_studio").fetchall():
         if nome in presenti:
             continue
-        db.execute("DELETE FROM frammenti WHERE doc_id=?", (doc_id,))
-        db.execute("DELETE FROM documenti WHERE id=? AND tipo=?", (doc_id, TIPO))
+        if db.execute("SELECT 1 FROM documenti WHERE id=? AND tipo=?", (doc_id, TIPO)).fetchone():  # mai altri atti
+            db.execute("DELETE FROM frammenti WHERE doc_id=?", (doc_id,))
+            db.execute("DELETE FROM documenti WHERE id=? AND tipo=?", (doc_id, TIPO))
         db.execute("DELETE FROM documenti_studio WHERE nome=?", (nome,))
         tolti += 1
         print(f"  - d{doc_id} tolto (cancellato da Drive)")
@@ -284,7 +302,11 @@ def main(argv=None) -> int:
     i.add_argument("--cartella", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "importa":
-        importa(bdf.cartella_dati(a.dir), Path(a.cartella))
+        try:
+            importa(bdf.cartella_dati(a.dir), Path(a.cartella))
+        except Exception as e:  # noqa: BLE001 - il messaggio può contenere nomi di file: solo il tipo di errore
+            print(f"::warning::Documenti dello studio (importa) non riuscito: {type(e).__name__}")
+            return 1
         return 0
     if not os.environ.get("CLOUDFLARE_API_TOKEN") or not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
         print(f"::warning::Documenti dello studio ({a.cmd}): mancano i secret di Cloudflare")
@@ -304,7 +326,10 @@ def main(argv=None) -> int:
             print(f"::warning::Documenti dello studio ({a.cmd}): {e}")
         return 1 if a.cmd == "svuota" else 0
     except (urllib.error.URLError, TimeoutError) as e:
-        print(f"::warning::Documenti dello studio ({a.cmd}): Cloudflare non raggiungibile ({e})")
+        print(f"::warning::Documenti dello studio ({a.cmd}): Cloudflare non raggiungibile ({type(e).__name__})")
+        return 1 if a.cmd == "svuota" else 0
+    except Exception as e:  # noqa: BLE001 - il messaggio può contenere nomi di file: solo il tipo di errore
+        print(f"::warning::Documenti dello studio ({a.cmd}) non riuscito: {type(e).__name__}")
         return 1 if a.cmd == "svuota" else 0
     return 0
 

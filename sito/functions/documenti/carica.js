@@ -22,12 +22,14 @@ export function nomeSicuro(s) {
   n = n.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\.\.+/g, ".").trim();
   n = n.replace(/^\.+/, "").trim();
   if (!n) return "";
-  if (n.length > 120) {
-    const i = n.lastIndexOf(".");
-    const est = i > 0 && n.length - i <= 10 ? n.slice(i) : "";
-    n = n.slice(0, 120 - est.length) + est;
-  }
-  return n;
+  const i = n.lastIndexOf(".");
+  const est = i > 0 && n.length - i <= 10 ? n.slice(i) : "";
+  let c = Array.from(n.slice(0, n.length - est.length)); // per carattere: niente emoji spezzate
+  if (c.length + est.length > 120) c = c.slice(0, 120 - est.length);
+  // al massimo 200 byte: i nomi di file più lunghi di 255 byte non si possono scrivere su disco
+  const byte = (s) => new TextEncoder().encode(s).length;
+  while (c.length && byte(c.join("") + est) > 200) c.pop();
+  return c.join("") + est;
 }
 
 function estensione(n) {

@@ -1360,7 +1360,9 @@ def _v_dm_locale(db, data_atto: str, numero: str, escludi: set) -> tuple[str, st
     verbo = re.compile(r"\b(abrogat[oaie]|e' sostituito|è sostituito|sono sostituit|cessa(no)? di avere efficacia|"
                        r"non trova(no)? più applicazione|non si applica(no)? più|superat[oaie])\b", re.I)
     try:
-        righe = db.execute("SELECT testo, doc_id FROM frammenti WHERE frammenti MATCH ?",
+        # i documenti caricati dallo studio non provano un'abrogazione (e il loro titolo non va nei registri pubblici)
+        righe = db.execute("SELECT testo, doc_id FROM frammenti WHERE frammenti MATCH ? AND doc_id NOT IN "
+                           "(SELECT id FROM documenti WHERE tipo='documento-studio')",
                            (f'"{data_txt}" AND (abrogat* OR sostituit* OR cessa OR superat* OR applicazione)',)).fetchall()
     except sqlite3.Error:
         return None

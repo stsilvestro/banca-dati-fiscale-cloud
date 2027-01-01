@@ -228,6 +228,126 @@ class RegistriSenzaNomi(unittest.TestCase):
         self.assertEqual((n_news, n_studio), (0, 1))
 
 
+class ControlloFinale(unittest.TestCase):
+    """Punti emersi dal controllo indipendente del ramo."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.base = Path(self.tmp.name)
+        self.cart = self.base / "documenti_studio"
+        self.cart.mkdir()
+        self.vecchia = ds.api
+        os.environ["CLOUDFLARE_ACCOUNT_ID"] = "C"
+
+    def tearDown(self):
+        ds.api = self.vecchia
+        self.tmp.cleanup()
+
+    def uscita(self, f, *a):
+        from contextlib import redirect_stdout
+        b = io.StringIO()
+        with redirect_stdout(b):
+            r = f(*a)
+        return b.getvalue(), r
+
+    def test_vigenza_ignora_i_documenti_dello_studio(self):
+        import fonti
+        (self.cart / "Cliente Rossi.txt").write_text(
+            "Il decreto ministeriale del 5 marzo 2024 è abrogato e non si applica più.", encoding="utf-8")
+        ds.importa(self.base, self.cart)
+        db = bdf.apri_db(self.base)
+        try:
+            self.assertIsNone(fonti._v_dm_locale(db, "2024-03-05", "", set()))
+        finally:
+            db.close()
+
+    def _ocr(self, finto):
+        import ocr_senza_testo as ocr
+        vecchio, vecchi_arg = ocr.ocr_pdf, sys.argv
+        ocr.ocr_pdf = finto
+        sys.argv = ["ocr_senza_testo.py", "--dir", str(self.base)]
+        try:
+            return self.uscita(ocr.main)[0]
+        finally:
+            ocr.ocr_pdf, sys.argv = vecchio, vecchi_arg
+
+    def test_ocr_conserva_il_titolo_per_la_ricerca(self):
+        (self.cart / "Cliente Rossi.pdf").write_bytes(pdf_vuoto())
+        ds.importa(self.base, self.cart)
+        out = self._ocr(lambda dati: ["Testo letto con OCR " * 10])
+        self.assertNotIn("Rossi", out)
+        db = bdf.apri_db(self.base)
+        titoli = {t for (t,) in db.execute("SELECT titolo FROM frammenti")}
+        db.close()
+        self.assertEqual(titoli, {"Cliente Rossi"})
+
+    def test_ocr_un_pdf_rotto_non_ferma_gli_altri(self):
+        (self.cart / "A rotto.pdf").write_bytes(pdf_vuoto())
+        (self.cart / "B buono.pdf").write_bytes(pdf_vuoto())
+        ds.importa(self.base, self.cart)
+        chiamate = []
+
+        def finto(dati):
+            chiamate.append(1)
+            if len(chiamate) == 1:
+                raise RuntimeError("PDF rotto: A rotto.pdf")
+            return ["Testo letto con OCR " * 10]
+        out = self._ocr(finto)
+        self.assertEqual(len(chiamate), 2)
+        self.assertIn("OCR completato: 1 documenti su 2", out)
+        self.assertNotIn("rotto.pdf", out)
+
+    def test_nome_lungo_in_byte_accorciato(self):
+        n = ds.nome_sicuro("è" * 150 + ".pdf")
+        self.assertLessEqual(len(n.encode("utf-8")), 200)
+        self.assertTrue(n.endswith(".pdf"))
+
+    def test_preleva_un_errore_non_blocca_gli_altri(self):
+        ds.api = FintaApi({"doc:1-a": ({"nome": "Cliente Rossi.pdf"}, ds.ErroreApi(500, "errore")),
+                           "doc:2-b": ({"nome": "Bianchi.pdf"}, b"%PDF")})
+        out, n = self.uscita(ds.preleva, self.base / "nuovi")
+        self.assertEqual(n, 1)
+        self.assertEqual(json.loads((self.base / "nuovi" / ds.PRELEVATI).read_text(encoding="utf-8")), ["doc:2-b"])
+        self.assertNotIn("Rossi", out)
+        self.assertIn("doc:1-a", out)
+
+    def test_nomi_uguali_nella_stessa_notte_restano_entrambi(self):
+        ds.api = FintaApi({"doc:1-a": ({"nome": "verbale.pdf"}, b"%PDF-1"),
+                           "doc:2-b": ({"nome": "verbale.pdf"}, b"%PDF-2")})
+        self.uscita(ds.preleva, self.base / "nuovi")
+        self.assertEqual((self.base / "nuovi" / "verbale.pdf").read_bytes(), b"%PDF-1")
+        self.assertEqual((self.base / "nuovi" / "verbale (2).pdf").read_bytes(), b"%PDF-2")
+
+    def test_errore_imprevisto_senza_nomi(self):
+        vecchio = ds.importa
+
+        def rotto(base, cartella):
+            raise OSError("File name too long: Cliente Rossi.pdf")
+        ds.importa = rotto
+        try:
+            out, r = self.uscita(ds.main, ["importa", "--dir", str(self.base), "--cartella", str(self.cart)])
+        finally:
+            ds.importa = vecchio
+        self.assertEqual(r, 1)
+        self.assertNotIn("Rossi", out)
+        self.assertIn("OSError", out)
+
+    def test_si_cancellano_solo_i_documenti_dello_studio(self):
+        import fonti
+        db = bdf.apri_db(self.base)
+        did = fonti._inserisci(db, "circolare", "Circolare 3/E", "", "2026-01-01", "https://x/3", None, "AdE",
+                               [("p", "testo della circolare")])
+        db.execute("CREATE TABLE IF NOT EXISTS documenti_studio(nome TEXT PRIMARY KEY, impronta TEXT, doc_id INTEGER)")
+        db.execute("INSERT INTO documenti_studio VALUES ('vecchio.txt','x',?)", (did,))  # id riusato da un altro atto
+        db.commit()
+        db.close()
+        ds.importa(self.base, self.cart)
+        db = bdf.apri_db(self.base)
+        n = db.execute("SELECT COUNT(*) FROM frammenti WHERE doc_id=?", (did,)).fetchone()[0]
+        db.close()
+        self.assertGreater(n, 0)
+
+
 class Rivista(unittest.TestCase):
     def test_documenti_dello_studio_esclusi_dal_materiale(self):
         import argparse
@@ -278,7 +398,10 @@ class FintaApi:
                     "result_info": {"cursor": ""}}
         if metodo == "GET" and "/values/" in percorso:
             from urllib.parse import unquote
-            return self.chiavi[unquote(percorso.rsplit("/values/", 1)[1])][1]
+            v = self.chiavi[unquote(percorso.rsplit("/values/", 1)[1])][1]
+            if isinstance(v, Exception):
+                raise v
+            return v
         if metodo == "DELETE" and "/values/" in percorso:
             return {"success": True}
         raise AssertionError(f"chiamata inattesa {metodo} {percorso}")
@@ -308,15 +431,6 @@ class PrelevaSvuota(unittest.TestCase):
         cancellate = [p for m, p in ds.api.chiamate if m == "DELETE"]
         self.assertEqual(len(cancellate), 2)
         self.assertTrue(all("/namespaces/N1/values/doc%3A2027-01-01T" in p for p in cancellate))
-
-    def test_stesso_nome_vince_il_piu_recente(self):
-        ds.api = FintaApi({
-            "doc:2027-01-01T100000.000Z-aaaaaa": ({"nome": "a.txt"}, b"vecchio"),
-            "doc:2027-01-02T100000.000Z-bbbbbb": ({"nome": "a.txt"}, b"nuovo"),
-        })
-        ds.preleva(self.cart)
-        self.assertEqual((self.cart / "a.txt").read_bytes(), b"nuovo")
-        self.assertEqual(len(json.loads((self.cart / ".prelevati.json").read_text(encoding="utf-8"))), 2)
 
     def test_nome_con_percorso_resta_in_cartella(self):
         ds.api = FintaApi({"doc:2027-01-01T100000.000Z-aaaaaa": ({"nome": "../../fuori.txt"}, b"x")})

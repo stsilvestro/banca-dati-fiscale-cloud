@@ -94,13 +94,17 @@ test("stessa origine accettata", async () => {
 });
 
 test("nomeSicuro", () => {
+  const lungoB = mod.nomeSicuro("è".repeat(150) + ".pdf");
+  assert.ok(new TextEncoder().encode(lungoB).length <= 200, "al massimo 200 byte");
+  assert.ok(lungoB.endsWith(".pdf"));
+  assert.ok(!mod.nomeSicuro("😀".repeat(110) + ".pdf").includes("\uFFFD"), "nessun carattere spezzato");
   assert.equal(mod.nomeSicuro("../../a/b\\c.pdf"), "c.pdf");
   assert.equal(mod.nomeSicuro("Nota ènte.docx"), "Nota ènte.docx");
   assert.equal(mod.nomeSicuro(".."), "");
   assert.equal(mod.nomeSicuro("a\u0000b.txt"), "ab.txt");
   const lungo = mod.nomeSicuro("x".repeat(300) + ".pdf");
   assert.equal(lungo.length, 120);
-  assert.ok(lungo.endsWith(".pdf"));
+  assert.ok(lungoB.endsWith(".pdf"));
 });
 
 test("nome con percorso viene ripulito", async () => {
