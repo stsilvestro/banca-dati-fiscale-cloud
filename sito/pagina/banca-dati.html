@@ -1819,6 +1819,7 @@ html body,html body:not(.home){background:transparent!important}
   <section class="view" id="v-fonti" aria-labelledby="fnT">
     <div class="pghead"><p class="aeye">Provenienza degli atti</p><h2 class="sec" id="fnT">Fonti ufficiali</h2><p class="atxt">Le fonti ufficiali da cui provengono gli atti e fin dove sono state caricate. Le notizie di stampa (IPSOA Quotidiano, FiscoOggi, Eutekne.info, FiscoeTasse, Il Sole 24 Ore Norme e Tributi, Commercialista Telematico, Informazione Fiscale, Adnkronos) sono nel <a href="#notiziario">Notiziario</a> e si aggiornano ogni giorno; le schede dell'Agenzia, del CNDCEC e SARI sono nelle <a href="#schede">Schede operative</a>.</p><div class="achips" id="fontiChips"></div></div>
     <section class="fxpanel" aria-labelledby="fnRiT"><h3 id="fnRiT">Riepilogo dell'archivio</h3><div class="kpi" id="kpi"></div></section>
+    <section class="fxpanel dspan" aria-labelledby="fnDsT"><h3 id="fnDsT">I tuoi documenti</h3><p class="note">Solo materiale di studio: non caricare documenti con dati dei clienti.</p><div class="fxbtns"><button type="button" class="pri" id="dsBtn">Carica documenti</button><input type="file" id="dsFile" accept=".pdf,.docx,.txt" hidden></div><p class="note" id="dsEsito" role="status" aria-live="polite"></p></section>
     <div class="fxgrid fngrid" id="fontiCards"></div>
     <section class="fxpanel" aria-labelledby="fnAlT"><h3 id="fnAlT">Altre fonti da consultare</h3>
     <ul class="altrefonti" style="margin:0 0 8px;padding-left:20px;line-height:1.7">
@@ -5304,6 +5305,33 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='utQ'){uq=e.target.value.trim().toLowerCase();disegna();return}const f=e.target.closest('form[data-ut]');if(!f)return;const pr=f.querySelector('pre');if(!pr.hidden)pr.textContent=testo(+f.dataset.ut,f)});
 if(q('#utList'))disegna();
+})();
+</script>
+<script>
+/* DOCUMENTI DELLO STUDIO: pulsante «Carica documenti» nella pagina Fonti. Il file va a /documenti/carica
+   (sito/functions/documenti/carica.js), che lo tiene da parte finché l'aggiornamento notturno lo mette nella banca dati. */
+(()=>{
+const b=document.getElementById('dsBtn'),f=document.getElementById('dsFile'),o=document.getElementById('dsEsito');
+if(!b||!f||!o)return;
+const MAX=25*1024*1024,AMMESSE=['.pdf','.docx','.txt'];
+const dici=t=>{o.textContent=t};
+b.addEventListener('click',()=>f.click());
+f.addEventListener('change',async()=>{
+  const d=f.files&&f.files[0];if(!d)return;f.value='';
+  const est=(d.name.match(/\.[^.]*$/)||[''])[0].toLowerCase();
+  if(!AMMESSE.includes(est)){dici('Formato non ammesso: carica un file PDF, Word (.docx) o di testo (.txt).');return}
+  if(d.size>MAX){dici('Documento troppo grande: il massimo è 25 MB.');return}
+  if(!d.size){dici('Il documento è vuoto.');return}
+  const prima=b.textContent;b.disabled=true;b.textContent='Caricamento in corso…';dici('');
+  try{
+    const r=await fetch('/documenti/carica',{method:'POST',credentials:'same-origin',headers:{'x-nome':encodeURIComponent(d.name),'content-type':'application/octet-stream'},body:d});
+    if(r.status===401){dici('Accesso scaduto: rientra nel sito e riprova.');return}
+    let j={};try{j=await r.json()}catch(e){}
+    if(r.ok&&j.ok)dici('Documento caricato: '+j.nome+'. Entrerà nella banca dati con l\'aggiornamento di stanotte.');
+    else dici((j.errore||'Caricamento non riuscito')+'.');
+  }catch(e){dici('Caricamento non riuscito: controlla la connessione e riprova.')}
+  finally{b.disabled=false;b.textContent=prima}
+});
 })();
 </script>
 </body>
