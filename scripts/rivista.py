@@ -45,7 +45,7 @@ except Exception:  # noqa: BLE001  (Windows senza tzdata)
     ROMA = timezone(timedelta(hours=1))
 # tipi esclusi dal materiale: notizie e dottrina (solo titolo e sintesi delle testate: sono spunti, non fonti),
 # atti locali (la rubrica dei tributi locali non c'è)
-ESCLUSI = re.compile(r"^(news|dottrina|delibera|regolamento|atto-locale)")
+ESCLUSI = re.compile(r"^(news|dottrina|delibera|regolamento|atto-locale|documento-studio)")
 
 
 def oggi() -> str:

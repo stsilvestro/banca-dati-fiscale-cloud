@@ -127,6 +127,16 @@ def novita_normattiva():
         return None
 
 
+def elenco_nuovi(db, max_id):
+    """Atti arrivati in questa esecuzione per il riepilogo, più il numero di notizie e di documenti dello studio.
+    Il riepilogo finisce nel registro pubblico di GitHub: dei documenti dello studio si dà solo il numero."""
+    nuovi = db.execute("SELECT tipo, titolo, oggetto FROM documenti WHERE id > ? AND tipo NOT IN ('news', 'documento-studio') "
+                       "ORDER BY tipo, data DESC", (max_id,)).fetchall()
+    n_news = db.execute("SELECT COUNT(*) FROM documenti WHERE id > ? AND tipo = 'news'", (max_id,)).fetchone()[0]
+    n_studio = db.execute("SELECT COUNT(*) FROM documenti WHERE id > ? AND tipo = 'documento-studio'", (max_id,)).fetchone()[0]
+    return nuovi, n_news, n_studio
+
+
 def passi_completi(anno, mensile, lente=False):
     """Passi dell'aggiornamento completo, nell'ordine in cui girano: (nome, argomenti, opzioni di esegui()).
     Con `lente=True` i passi del secondo giro: solo vigenza e schede (più OCR e vettori).
@@ -246,9 +256,7 @@ def main():
     db = sqlite3.connect(BASE / "indice.sqlite")
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     dopo = conta(db)
-    nuovi = db.execute("SELECT tipo, titolo, oggetto FROM documenti WHERE id > ? AND tipo != 'news' "
-                       "ORDER BY tipo, data DESC", (max_id,)).fetchall()
-    n_news = db.execute("SELECT COUNT(*) FROM documenti WHERE id > ? AND tipo = 'news'", (max_id,)).fetchone()[0]
+    nuovi, n_news, n_studio = elenco_nuovi(db, max_id)
     db.close()
 
     r = [f"# Aggiornamento banca dati del {oggi.strftime('%d/%m/%Y')}",
@@ -262,7 +270,8 @@ def main():
     errori = [(n, e) for n, _, _, ee, _ in esiti for e in ee]
     if errori:
         r += ["", "## Avvisi e errori"] + [f"- {n}: {e.strip()[:200]}" for n, e in errori]
-    r += ["", f"## Nuovi atti: {len(nuovi)}" + (f" (più {n_news} notizie)" if n_news else "")]
+    r += ["", f"## Nuovi atti: {len(nuovi)}" + (f" (più {n_news} notizie)" if n_news else "")
+          + (f" (più {n_studio} documenti dello studio)" if n_studio else "")]
     for tipo, titolo, oggetto in nuovi[:300]:
         r.append(f"- [{tipo}] {titolo}" + (f" - {(oggetto or '')[:150]}" if oggetto and oggetto != titolo else ""))
     variati = {t: dopo.get(t, 0) - prima.get(t, 0) for t in set(prima) | set(dopo) if dopo.get(t, 0) != prima.get(t, 0)}

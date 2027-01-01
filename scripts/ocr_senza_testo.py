@@ -49,11 +49,14 @@ def main():
     base = bdf.cartella_dati(a.dir)
     db = bdf.apri_db(base)
     if a.id:
-        righe = db.execute(f"SELECT id, titolo, file FROM documenti WHERE id IN ({','.join('?' * len(a.id))})", a.id).fetchall()
+        righe = db.execute(f"SELECT id, titolo, file, tipo FROM documenti WHERE id IN ({','.join('?' * len(a.id))})", a.id).fetchall()
     else:
-        righe = db.execute("SELECT id, titolo, file FROM documenti WHERE note LIKE '%PDF senza testo%'").fetchall()
+        righe = db.execute("SELECT id, titolo, file, tipo FROM documenti WHERE note LIKE '%PDF senza testo%'").fetchall()
     fatti = assenti = 0
-    for did, titolo, file in righe:
+    for did, titolo, file, tipo in righe:
+        # documenti caricati dallo studio: il titolo (nome del file) non va nei registri pubblici di GitHub
+        if tipo == "documento-studio":
+            titolo = "documento dello studio"
         f = base / (file or "")
         if not file or not f.exists():
             assenti += 1  # nel cloud ci sono solo i PDF scaricati in questa esecuzione

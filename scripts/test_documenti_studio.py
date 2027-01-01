@@ -41,7 +41,7 @@ def pdf_vuoto() -> bytes:
 
 class Importa(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.base = Path(self.tmp.name)
         self.cart = self.base / "documenti_studio"
         self.cart.mkdir()
@@ -159,6 +159,95 @@ class Funzioni(unittest.TestCase):
         self.assertEqual(ds.testo_docx(b"non zip"), [])
 
 
+class RegistriSenzaNomi(unittest.TestCase):
+    """Il repository è pubblico: nei registri di GitHub (log e riepilogo) non devono comparire i nomi dei documenti."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.base = Path(self.tmp.name)
+        self.cart = self.base / "documenti_studio"
+        self.cart.mkdir()
+        self.vecchia = ds.api
+        os.environ["CLOUDFLARE_ACCOUNT_ID"] = "C"
+
+    def tearDown(self):
+        ds.api = self.vecchia
+        self.tmp.cleanup()
+
+    def uscita(self, f, *a):
+        from contextlib import redirect_stdout
+        b = io.StringIO()
+        with redirect_stdout(b):
+            f(*a)
+        return b.getvalue()
+
+    def test_importa_senza_nomi(self):
+        (self.cart / "Cliente Rossi.txt").write_text("testo", encoding="utf-8")
+        (self.cart / "Bianchi.docx").write_bytes(docx("uno"))
+        (self.cart / "Verdi.jpg").write_bytes(b"x")
+        (self.cart / "Neri.pdf").write_bytes(pdf_vuoto())
+        out = self.uscita(ds.importa, self.base, self.cart)
+        (self.cart / "Cliente Rossi.txt").unlink()
+        out += self.uscita(ds.importa, self.base, self.cart)
+        for n in ("Rossi", "Bianchi", "Verdi", "Neri"):
+            self.assertNotIn(n, out)
+        self.assertIn("1 tolti", out)
+
+    def test_preleva_senza_nomi(self):
+        ds.api = FintaApi({"doc:2027-01-01T100000.000Z-aaaaaa": ({"nome": "Cliente Rossi.pdf"}, b"%PDF")})
+        out = self.uscita(ds.preleva, self.base / "nuovi")
+        self.assertNotIn("Rossi", out)
+        self.assertIn("1", out)
+
+    def test_ocr_senza_nomi(self):
+        import ocr_senza_testo as ocr
+        (self.cart / "Cliente Rossi.pdf").write_bytes(pdf_vuoto())
+        ds.importa(self.base, self.cart)
+        vecchio, vecchi_arg = ocr.ocr_pdf, sys.argv
+        ocr.ocr_pdf = lambda dati: []  # OCR senza esito: è il caso in cui si stampa il titolo
+        sys.argv = ["ocr_senza_testo.py", "--dir", str(self.base)]
+        try:
+            out = self.uscita(ocr.main)
+        finally:
+            ocr.ocr_pdf, sys.argv = vecchio, vecchi_arg
+        self.assertIn("OCR senza esito", out)
+        self.assertNotIn("Rossi", out)
+
+    def test_riepilogo_senza_titoli(self):
+        import aggiorna_cloud
+        (self.cart / "Cliente Rossi.txt").write_text("testo", encoding="utf-8")
+        db = bdf.apri_db(self.base)
+        db.execute("INSERT INTO documenti(tipo,titolo,url) VALUES ('circolare','Circolare 3/E','https://x/3')")
+        db.commit()
+        db.close()
+        ds.importa(self.base, self.cart)
+        db = bdf.apri_db(self.base)
+        nuovi, n_news, n_studio = aggiorna_cloud.elenco_nuovi(db, 0)
+        db.close()
+        self.assertEqual([t for _, t, _ in nuovi], ["Circolare 3/E"])
+        self.assertEqual((n_news, n_studio), (0, 1))
+
+
+class Rivista(unittest.TestCase):
+    def test_documenti_dello_studio_esclusi_dal_materiale(self):
+        import argparse
+        import fonti
+        import rivista
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            base = Path(t)
+            db = bdf.apri_db(base)
+            oggi = __import__("datetime").date.today().isoformat()
+            fonti._inserisci(db, "circolare", "Circolare 1/E", "", oggi, "https://x/1", None, "AdE", [("p", "testo")])
+            fonti._inserisci(db, "documento-studio", "Nota interna", "", oggi, "studio:documenti/Nota interna.txt",
+                             None, "Documenti dello studio", [("testo", "interno")])
+            db.commit()
+            db.close()
+            usc = base / "m.json"
+            rivista.materiale(argparse.Namespace(db=str(base / "indice.sqlite"), giorni=3, caratteri=500, uscita=str(usc)))
+            tipi = [x["tipo"] for x in json.loads(usc.read_text(encoding="utf-8"))["atti"]]
+        self.assertEqual(tipi, ["circolare"])
+
+
 class Esportazione(unittest.TestCase):
     def test_voce_esportata(self):
         import esporta_pagina as ep
@@ -197,7 +286,7 @@ class FintaApi:
 
 class PrelevaSvuota(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.cart = Path(self.tmp.name) / "nuovi"
         self.vecchia = ds.api
         os.environ["CLOUDFLARE_ACCOUNT_ID"] = "C"

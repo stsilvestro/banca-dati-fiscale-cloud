@@ -14,6 +14,8 @@ Sottocomandi:
   importa --dir DATI --cartella DATI/documenti_studio
 
 Variabili: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (mai stampate).
+Il repository è pubblico e i registri di GitHub si leggono da fuori: qui si stampano solo numeri e id,
+mai i nomi dei documenti (potrebbero contenere nomi di persone).
 """
 from __future__ import annotations
 
@@ -175,7 +177,7 @@ def preleva(cartella: Path) -> int:
         cursore = (r.get("result_info") or {}).get("cursor") or ""
         if not cursore:
             break
-    prelevate, nomi = [], []
+    prelevate, nomi = [], set()
     for k in sorted(chiavi, key=lambda x: x["name"]):  # in ordine di caricamento: a parità di nome vince il più recente
         nome = nome_sicuro((k.get("metadata") or {}).get("nome", ""))
         if not nome or _estensione(nome) not in AMMESSE:
@@ -184,11 +186,10 @@ def preleva(cartella: Path) -> int:
         dati = api("GET", f"/accounts/{conto}/storage/kv/namespaces/{ns}/values/{_valore(k['name'])}")
         (cartella / nome).write_bytes(dati if isinstance(dati, bytes) else json.dumps(dati).encode())
         prelevate.append(k["name"])
-        if nome not in nomi:
-            nomi.append(nome)
+        nomi.add(nome)
     if prelevate:
         (cartella / PRELEVATI).write_text(json.dumps(prelevate), encoding="utf-8")
-    print(f"Documenti caricati dal sito: {len(nomi)}" + (" (" + ", ".join(nomi) + ")" if nomi else ""))
+    print(f"Documenti caricati dal sito: {len(nomi)}")
     return len(nomi)
 
 
@@ -232,12 +233,12 @@ def importa(base: Path, cartella: Path) -> None:
         return
     db = bdf.apri_db(base)
     db.execute("CREATE TABLE IF NOT EXISTS documenti_studio(nome TEXT PRIMARY KEY, impronta TEXT, doc_id INTEGER)")
-    presenti = {}
+    presenti, ignorati = {}, 0
     for f in sorted(cartella.iterdir()):
         if not f.is_file() or f.name.startswith("."):
             continue
         if _estensione(f.name) not in AMMESSE:
-            print(f"  - ignorato (formato non ammesso): {f.name}")
+            ignorati += 1
             continue
         presenti[f.name] = f
     nuovi = 0
@@ -255,7 +256,7 @@ def importa(base: Path, cartella: Path) -> None:
         db.execute("INSERT OR REPLACE INTO documenti_studio(nome, impronta, doc_id) VALUES (?,?,?)", (nome, imp, doc_id))
         db.commit()
         nuovi += 1
-        print(f"  + {nome}" + (f" ({nota})" if nota else ""))
+        print(f"  + d{doc_id}" + (" (PDF senza testo: lo legge il passo OCR)" if nota else ""))
     tolti = 0
     for nome, doc_id in db.execute("SELECT nome, doc_id FROM documenti_studio").fetchall():
         if nome in presenti:
@@ -264,10 +265,11 @@ def importa(base: Path, cartella: Path) -> None:
         db.execute("DELETE FROM documenti WHERE id=? AND tipo=?", (doc_id, TIPO))
         db.execute("DELETE FROM documenti_studio WHERE nome=?", (nome,))
         tolti += 1
-        print(f"  - tolto (cancellato da Drive): {nome}")
+        print(f"  - d{doc_id} tolto (cancellato da Drive)")
     db.commit()
     db.close()
-    print(f"Documenti dello studio: {nuovi} nuovi o aggiornati, {tolti} tolti, {len(presenti)} in tutto")
+    print(f"Documenti dello studio: {nuovi} nuovi o aggiornati, {tolti} tolti, {len(presenti)} in tutto"
+          + (f" ({ignorati} file di formato non ammesso ignorati)" if ignorati else ""))
 
 
 # ------------------------------------------------------------------ comando

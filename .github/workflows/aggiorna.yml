@@ -140,7 +140,7 @@ jobs:
           python scripts/documenti_studio.py preleva --cartella nuovi || echo "::warning::documenti non prelevati dal KV"
           N=$(find nuovi -maxdepth 1 -type f ! -name '.*' | wc -l)
           if [ "$N" -gt 0 ]; then
-            if rclone copy nuovi "$DOCUMENTI" --exclude ".*"; then
+            if rclone copy nuovi "$DOCUMENTI" --exclude ".*" >/dev/null 2>&1; then
               echo "Copiati su Drive $N documenti"
               python scripts/documenti_studio.py svuota --cartella nuovi || echo "::warning::documenti non tolti dal KV: verranno ricopiati la prossima notte"
             else
@@ -149,13 +149,14 @@ jobs:
           fi
           rm -rf nuovi
           # cartella assente su Drive = nessun documento caricato finora (non è un errore).
+          # rclone tace (>/dev/null 2>&1): nei suoi errori comparirebbero i nomi dei documenti, e il registro è pubblico.
           # Se la copia non riesce per intero la cartella locale si toglie: senza cartella il database non cambia
           # (una copia a metà farebbe sparire dalla banca dati i documenti non scaricati).
           D="$BANCA_DATI_FISCALE/documenti_studio"
           rm -rf "$D" && mkdir -p "$D"
           if ! rclone lsf "$DOCUMENTI" --max-depth 1 >/dev/null 2>&1; then
             echo "Cartella dei documenti dello studio non ancora presente su Drive"; rm -rf "$D"
-          elif rclone copy "$DOCUMENTI" "$D" --max-depth 1; then
+          elif rclone copy "$DOCUMENTI" "$D" --max-depth 1 >/dev/null 2>&1; then
             echo "Documenti dello studio su Drive: $(find "$D" -type f | wc -l)"
           else
             echo "::warning::documenti dello studio non scaricati da Drive: la banca dati resta com'era"; rm -rf "$D"
@@ -251,11 +252,11 @@ jobs:
           [ "$A" = "ok" ] || { echo "::error::Il token non può gestire Cloudflare Pages su questo account ($A): serve il permesso Account → Cloudflare Pages → Modifica, e l'ID account giusto"; exit 1; }
           W="npx --yes wrangler@4"
           $W pages project list 2>/dev/null | grep -qw "$PROGETTO" || $W pages project create "$PROGETTO" --production-branch main
+          # spazio KV dei documenti caricati dal sito (pulsante «Carica documenti»): creato e collegato se manca
+          python ../scripts/documenti_studio.py prepara-kv || echo "::warning::spazio dei documenti non preparato"
           printf '%s' "$SITO_UTENTI" | $W pages secret put SITO_UTENTI --project-name "$PROGETTO" >/dev/null
           if [ ${#MCP_CHIAVE} -ge 24 ]; then printf '%s' "$MCP_CHIAVE" | $W pages secret put MCP_CHIAVE --project-name "$PROGETTO" >/dev/null
           else echo "::warning::Manca il secret MCP_CHIAVE (almeno 24 caratteri): il connettore MCP resta chiuso"; fi
-          # spazio KV dei documenti caricati dal sito (pulsante «Carica documenti»): creato e collegato se manca
-          python ../scripts/documenti_studio.py prepara-kv || echo "::warning::spazio dei documenti non preparato"
           $W pages deploy ../pubblica --project-name "$PROGETTO" --branch main --commit-dirty=true
 
       - name: Salva il database su Drive (la versione precedente va nella cartella "precedente")
